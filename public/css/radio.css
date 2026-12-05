@@ -1,0 +1,650 @@
+/* radio.css — el módulo Radio: tokens, piezas comunes y la sección «Módulos»
+ * de Configuración (docs/modulos/radio-grafico.md, pantallas A y B).
+ *
+ * Se importa desde app.css justo debajo de laudstats.css, así que hereda sus
+ * variables y su escala. Aquí solo vive lo del módulo: el aspecto de las
+ * pantallas lo añaden los módulos de vista sobre este mismo fichero.
+ */
+
+/* --- 1. Tokens nuevos ------------------------------------------------------ */
+
+:root {
+  /* Fondo neutro del logo de una emisora. Claro por defecto: casi todos los
+     logos de radio están dibujados para fondo blanco. */
+  --radio-logo-fondo: #efeee9;
+  /* El mismo fondo para logos claros (texto blanco sobre transparente). */
+  --radio-logo-fondo-oscuro: #222734;           /* = --ink-3 */
+
+  /* Verde y rojo legibles como TEXTO sobre la noche. */
+  --ok-2: #5cc8a0;                              /* 9,52:1 sobre --ink-0 */
+  --danger-2: #f0a0a0;                          /* el mismo que ya usan .btn.danger y .apunte-error */
+
+  /* Fondos opacos de las insignias (van encima de logos de cualquier color). */
+  --insignia-ok-fondo: #0d2623;                 /* --ok al 18 % sobre --ink-0 */
+  --insignia-mal-fondo: #321c21;                /* --danger al 18 % sobre --ink-0 */
+
+  /* Medidas */
+  --radio-logo-relleno: 12%;                    /* aire del logo dentro de su cuadro */
+  --directo-estado-ancho: 118px;                /* hueco mínimo de «EN DIRECTO» / retraso */
+  --historial-fila: 46px;                       /* = alto de .pista */
+}
+
+/* --- 5.1 Logo de emisora y monograma --------------------------------------- */
+
+.radio-mono {
+  position: absolute; inset: 0;
+  container-type: inline-size;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(155deg,
+    oklch(48% .08 var(--mono-h, 250)),
+    oklch(38% .055 var(--mono-h, 250)));
+  color: var(--paper);
+  font-family: var(--display); font-weight: 800;
+  font-size: 34cqi; line-height: 1; letter-spacing: -.04em;
+  font-variation-settings: 'wdth' 86, 'opsz' 72;
+  user-select: none;
+}
+/* En los huecos pequeños va una sola inicial (la da el JS), más grande. */
+.radio-mono.mini { font-size: 46cqi; letter-spacing: 0; }
+
+/* El logo. `.tarjeta-arte img` (0,1,1) pone object-fit: cover: hace falta
+   subir la especificidad para ganarle. */
+.radio-logo,
+.tarjeta-arte img.radio-logo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; padding: var(--radio-logo-relleno);
+  background: var(--radio-logo-fondo);
+}
+.radio-logo.oscuro,
+.tarjeta-arte img.radio-logo.oscuro { background: var(--radio-logo-fondo-oscuro); }
+
+/* --- 5.2 Insignias --------------------------------------------------------- */
+
+.radio-insignia {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 18px; padding: 0 7px; border-radius: 999px; border: 1px solid;
+  font-size: 10px; font-weight: 650; letter-spacing: .06em; line-height: 16px;
+  text-transform: uppercase; white-space: nowrap;
+}
+.radio-insignia svg { width: 11px; height: 11px; }
+.radio-insignia.caida    { background: var(--insignia-mal-fondo); color: var(--danger-2); border-color: rgb(230 103 103 / .45); }
+.radio-insignia.renovada { background: var(--insignia-ok-fondo);  color: var(--ok-2);     border-color: rgb(25 158 112 / .5); }
+
+/* «La tengo»: es un enlace (lleva al disco), con la misma forma. */
+.radio-tengo {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  height: 20px; padding: 0 8px; border-radius: 999px;
+  background: var(--insignia-ok-fondo); color: var(--ok-2);
+  border: 1px solid rgb(25 158 112 / .5);
+  font-size: 10px; font-weight: 650; letter-spacing: .08em; line-height: 18px;
+  text-transform: uppercase; white-space: nowrap;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.radio-tengo svg { width: 11px; height: 11px; }
+.radio-tengo:hover { background: color-mix(in srgb, var(--ok) 30%, var(--ink-0)); color: var(--paper); border-color: var(--ok); }
+.radio-tengo:active { transform: scale(.96); }
+@media (pointer: coarse) {
+  .radio-tengo { position: relative; }
+  .radio-tengo::after { content: ''; position: absolute; inset: -12px -4px; }  /* acierto de 44 px */
+}
+
+/* --- 5.3 Insignia de tecla 1–9 --------------------------------------------- */
+
+.radio-tecla {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px;
+  background: rgb(10 12 18 / .72);
+  border: 1px solid var(--rule-2);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / .38);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+  line-height: 18px; text-align: center; color: var(--paper);
+  pointer-events: none;
+}
+
+/* --- 5.4 Desplegable (select) ---------------------------------------------- */
+
+.campo-select {
+  -webkit-appearance: none; appearance: none;
+  height: 32px; min-width: 112px; padding: 0 30px 0 11px;
+  background: var(--ink-0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%238a887f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center / 14px 14px;
+  border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  font-size: 13px; font-variant-numeric: tabular-nums; color: var(--paper);
+  cursor: pointer; transition: border-color .15s;
+}
+.campo-select:hover:not(:disabled) { border-color: var(--paper-4); }
+.campo-select:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-color: var(--ember); }
+.campo-select:disabled { opacity: .45; cursor: default; }
+.campo-select option { background: var(--ink-2); color: var(--paper); }
+.modal .campo-select { width: 100%; height: 38px; }
+@media (pointer: coarse) { .campo-select { height: 44px; font-size: 16px; } }  /* 16 px: iOS no hace zoom */
+
+/* --- 5.5 Selector segmentado (origen del logo) ----------------------------- */
+
+.segmento { display: inline-flex; gap: 1px; padding: 2px; background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+.segmento button {
+  height: 28px; padding: 0 11px; border-radius: var(--r-xs);
+  font-size: 12px; font-weight: 550; color: var(--paper-3);
+  transition: color .12s, background .12s;
+}
+.segmento button:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.segmento button[aria-checked="true"] { color: var(--paper); background: var(--ink-3); }
+.segmento button:focus-visible { outline-offset: -2px; }
+@media (pointer: coarse) { .segmento button { height: 40px; } }
+
+/* --- 5.6 Campos con error (diálogos) --------------------------------------- */
+
+.radio-modal label { color: var(--paper-3); }        /* --paper-4 sobre --ink-2 da 3,96:1; --paper-3 da 4,79:1 */
+.field.error input,
+.field.error .campo-select { border-color: var(--danger); }
+.campo-error { margin-top: 5px; font-size: 12px; line-height: 1.45; color: var(--danger-2); }
+
+/* --- A. #/config — sección «Módulos» --------------------------------------- */
+
+.modulo { background: var(--ink-1); border: 1px solid var(--rule); border-radius: var(--r); }
+.modulo + .modulo { margin-top: 10px; }
+.modulo .modulo-cab { background: none; border: 0; border-radius: var(--r); }
+.modulo-icono {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: var(--paper-3);
+  transition: color .16s var(--ease), background .16s var(--ease);
+}
+.modulo-icono svg { width: 18px; height: 18px; }
+.modulo.activo .modulo-icono { color: var(--ember); background: var(--ember-soft); }
+.modulo-cab .config-texto { flex: 1; min-width: 0; }
+
+/* Despliegue: 0fr → 1fr. Plegado, el contenido no es enfocable (visibility). */
+.modulo-opciones {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .22s var(--ease-out);
+}
+.modulo.activo .modulo-opciones { grid-template-rows: 1fr; }
+.modulo-opciones-in { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .22s; }
+.modulo.activo .modulo-opciones-in { visibility: visible; transition-delay: 0s; }
+
+.modulo-opcion {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 12px 16px 12px 70px;          /* 16 + 36 de icono + 18 de hueco: alinea con el texto de la cabecera */
+  border-top: 1px solid var(--rule);
+}
+.modulo-opcion .config-etiqueta { font-size: 13px; }
+/* El control no se encoge nunca: si falta sitio, parte líneas la ayuda. */
+.modulo-opcion .campo-select { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .modulo-opciones { transition: none; } }
+@media (max-width: 480px) {
+  .modulo-opcion { padding-left: 16px; flex-wrap: wrap; }
+  .modulo-opcion .campo-select { margin-left: auto; }
+}
+
+/* --- B. Menú izquierdo ----------------------------------------------------- */
+
+.nav-item[data-ruta="radio"].sonando::after {
+  content: ''; position: absolute; left: 24px; top: 7px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--ink-0);
+}
+
+/* --- C. #/radio ------------------------------------------------------------ */
+
+/* La tarjeta: el botón ocupa el arte; debajo, el pie (nombre + ⋯). El foco va
+   al arte, no al botón entero. */
+.radio-tocar { display: block; width: 100%; padding: 0; text-align: left; border-radius: var(--r-sm); }
+.radio-tocar:focus-visible { outline: none; }
+.radio-tocar:focus-visible .tarjeta-arte { outline: 2px solid var(--ember); outline-offset: 2px; }
+.radio-tocar:focus-visible .tarjeta-play { opacity: 1; translate: 0 0; }
+.radio-tocar:active .tarjeta-arte { transform: translateY(-1px) scale(.985); }
+.radio-tarjeta .tarjeta-play svg { margin-left: 2px; }
+.radio-tarjeta.suena .tarjeta-play svg { margin-left: 0; }        /* pausa centrada */
+.radio-tarjeta.suena .tarjeta-t { color: var(--ember); }
+.radio-tarjeta .tarjeta-barras { z-index: 2; }
+/* La casa pausa con `.tarjeta.pausada`; el JS pone `.pausada` en las barras. */
+.radio-tarjeta .tarjeta-barras.pausada i { animation-play-state: paused; }
+
+.radio-insignias {
+  position: absolute; left: 8px; bottom: 8px; right: 56px; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none;
+}
+
+/* Caída: el logo se apaga; la insignia lo explica. */
+.radio-tarjeta.caida .radio-logo,
+.radio-tarjeta.caida .radio-mono { filter: grayscale(1); opacity: .55; }
+
+/* Conectando: el giro de la casa en el mismo círculo de las barras. */
+.radio-tarjeta .tarjeta-barras .giro { width: 12px; height: 12px; border-width: 2px; }
+
+.radio-pie { display: flex; align-items: flex-start; gap: 4px; }
+.radio-pie-txt { flex: 1; min-width: 0; }
+
+.radio-mas {
+  width: 32px; height: 32px; margin: -6px -6px 0 0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); color: var(--paper-3);
+  opacity: 0; transition: opacity .12s, color .12s, background .12s;
+}
+.radio-mas svg { width: 16px; height: 16px; }
+.radio-tarjeta:hover .radio-mas, .radio-mas:focus-visible, .radio-mas[aria-expanded="true"] { opacity: 1; }
+.radio-mas:hover { color: var(--paper); background: var(--ink-2); }
+@media (hover: none) { .radio-mas { opacity: 1; } }
+@media (pointer: coarse) { .radio-mas { width: 44px; height: 44px; margin: -10px -10px 0 0; } }
+
+/* Carpetas */
+.radio-carpeta { margin-top: 26px; }
+.radio-carpeta-cab {
+  display: flex; align-items: center; gap: 10px;
+  list-style: none; cursor: pointer; margin-bottom: 15px;
+  padding: 4px 0; border-radius: var(--r-xs);
+}
+.radio-carpeta-cab::-webkit-details-marker { display: none; }
+/* Filete de `.disco-sep`: rellena lo que sobra hasta el final de la fila. */
+.radio-carpeta-cab::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.radio-carpeta-flecha { display: flex; color: var(--paper-3); transition: rotate .2s var(--ease-out), color .12s; }
+.radio-carpeta-flecha svg { width: 16px; height: 16px; }
+.radio-carpeta:not([open]) .radio-carpeta-flecha { rotate: -90deg; }
+.radio-carpeta-cab:hover .radio-carpeta-flecha { color: var(--paper); }
+.radio-carpeta-n { font-size: 11.5px; color: var(--paper-3); }
+.radio-carpeta:not([open]) .radio-carpeta-cab { margin-bottom: 0; }
+.radio-carpeta-cab.destino-arrastre {
+  background: color-mix(in srgb, var(--ember) 20%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--ember) 70%, transparent); outline-offset: 2px;
+}
+/* El ⋯ de la carpeta (clase solo del JS): al final de la fila, tras el filete;
+   `order:1` porque el `::after` se genera como último hijo. */
+.radio-carpeta-mas {
+  order: 1; width: 32px; height: 32px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); color: var(--paper-3);
+  transition: color .12s, background .12s;
+}
+.radio-carpeta-mas svg { width: 16px; height: 16px; }
+.radio-carpeta-mas:hover { color: var(--paper); background: var(--ink-2); }
+@media (pointer: coarse) { .radio-carpeta-mas { width: 44px; height: 44px; } }
+
+/* Vacío */
+.radio-vacio-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ARRASTRE PARA ORDENAR. La tarjeta de origen se queda atenuada; al puntero lo
+   sigue el `.drag-ghost` de la casa; el destino se marca con un hueco. */
+.radio-tarjeta.arrastre-fuera { opacity: .4; }
+.radio-rejilla.ordenando { -webkit-user-select: none; user-select: none; }
+.radio-rejilla.ordenando .radio-tarjeta:not(.arrastre-fuera) { transition: transform .17s var(--ease-out); }
+.radio-hueco {
+  aspect-ratio: 1; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ember) 8%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--ember) 70%, transparent); outline-offset: -1.5px;
+}
+/* Una rejilla de carpeta vacía (o plegada) admite que se suelte encima. */
+.radio-rejilla:empty { min-height: 64px; border: 1.5px dashed var(--rule-2); border-radius: var(--r); }
+
+/* No hay teclado: la insignia de tecla 1–9 sobra. */
+@media (hover: none) and (pointer: coarse) { .radio-tecla { display: none; } }
+/* Las barras de «sonando», quietas si se pide menos movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  .radio-tarjeta .tarjeta-barras i { animation: none; transform: none; }
+}
+@media (pointer: coarse) {
+  .radio-acciones .accion { height: 44px; min-width: 44px; border-radius: 22px; }
+}
+
+/* --- D. Diálogo «Buscar emisoras» ----------------------------------------- */
+
+/* Doble clase: radio.css se importa antes de app.css, así que hay que ganar a
+   `.modal` (ancho), `.modal .field` (margen) y `.icono-btn` (tamaño). */
+.radio-modal { display: flex; flex-direction: column; }
+.modal.radio-buscar { width: 680px; height: min(720px, 85vh); }
+.radio-buscar-campos { display: grid; grid-template-columns: minmax(0, 1fr) 170px 170px; gap: 10px; }
+.radio-buscar .radio-buscar-campos .field { margin-bottom: 0; }
+
+.radio-resultados {
+  flex: 1; min-height: 160px; overflow-y: auto; overscroll-behavior: contain;
+  margin: 16px -22px 0; padding: 0 14px; border-top: 1px solid var(--rule);
+}
+.radio-res-cab { padding: 12px 8px 6px; }
+.radio-res-lista { list-style: none; }
+.radio-res {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 32px auto; align-items: center;
+  gap: 12px; height: 56px; padding: 0 8px; border-radius: var(--r-sm);
+  transition: background .1s;
+}
+.radio-res:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+.radio-res.no-compatible { opacity: .55; }
+.radio-res-arte { position: relative; width: 40px; height: 40px; border-radius: var(--r-xs); overflow: hidden; background: var(--ink-3); }
+.radio-res-txt { min-width: 0; }
+.radio-res-t { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-res-s { font-size: 11px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-previa[aria-pressed="true"] { color: var(--ember); }
+.btn.radio-anadir { height: 30px; padding: 0 13px; font-size: 12.5px; }
+.radio-anadir[aria-busy="true"] { pointer-events: none; }       /* lleva un .giro dentro */
+.radio-anadida { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 4px; font-size: 12.5px; font-weight: 550; color: var(--ok-2); }
+.radio-anadida svg { width: 14px; height: 14px; }
+.radio-fuente { margin-right: auto; align-self: center; font-size: 11.5px; color: var(--paper-3); }
+.radio-resultados .nada { padding: 40px 20px; }
+.radio-resultados .cargando { padding: 40px; }
+
+@media (max-width: 900px) {
+  /* El diálogo de búsqueda pasa a hoja a pantalla completa. */
+  .modal-root:has(.modal.radio-buscar) { align-items: stretch; }
+  .modal.radio-buscar {
+    width: 100vw; max-width: none; height: 100dvh; max-height: none;
+    border-radius: 0; border: 0; padding: calc(16px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .radio-buscar-campos { grid-template-columns: 1fr 1fr; }
+  .radio-buscar-campos .rb-nombre { grid-column: 1 / -1; }
+  .radio-resultados { margin: 14px -16px 0; padding: 0 8px; }
+  .radio-res { grid-template-columns: 40px minmax(0, 1fr) 44px auto; height: 60px; gap: 10px; }
+  .icono-btn.radio-previa { width: 44px; height: 44px; }
+  .btn.radio-anadir { height: 44px; }
+  .modal .radio-buscar-campos input[type=text] { height: 44px; font-size: 16px; }
+}
+@media (max-width: 480px) { .radio-buscar-campos { grid-template-columns: 1fr; } }
+
+/* --- E. Diálogos «Añadir por URL» y «Editar emisora» ----------------------- */
+
+.modal.radio-emisora { width: 520px; }
+.editor-arte.radio-editor-arte { background: var(--radio-logo-fondo); }
+.editor-arte img.radio-logo,
+.radio-editor-arte .radio-logo { object-fit: contain; padding: 10%; }
+.radio-label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); margin-bottom: 6px; }
+.radio-logo-url, .radio-emisora .poster-drop { margin-top: 8px; }
+.modal.radio-emisora input[list] { width: 100%; height: 38px; padding: 0 12px; background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+.modal.radio-emisora input[list]:focus { border-color: var(--ember); outline: none; }
+
+.radio-probar { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 14px; }
+.radio-probar .btn { flex-shrink: 0; }
+.radio-prueba {
+  flex: 1; min-width: 0; padding: 9px 12px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  font-size: 12.5px; color: var(--paper-2);
+}
+.radio-prueba:empty { display: none; }
+.radio-prueba-cab { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--paper); }
+.radio-prueba-cab svg { width: 14px; height: 14px; }
+.radio-prueba.ok { border-color: rgb(25 158 112 / .55); }
+.radio-prueba.ok .radio-prueba-cab svg { color: var(--ok-2); }
+.radio-prueba.mal { border-color: rgb(230 103 103 / .55); }
+.radio-prueba.mal .radio-prueba-cab { color: var(--danger-2); }
+.radio-prueba-datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin-top: 7px; }
+.radio-prueba-datos dt { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); line-height: 18px; }
+.radio-prueba-datos dd { color: var(--paper); line-height: 18px; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .radio-emisora .editor { flex-direction: column; }
+  .radio-probar { flex-direction: column; align-items: stretch; }
+}
+@media (pointer: coarse) {
+  .radio-modal input[type=text], .radio-modal input[type=url] { height: 44px; font-size: 16px; }
+  .radio-modal .btn { height: 44px; }
+}
+
+/* --- J. Inicio — estantería «Tus radios» ----------------------------------- */
+
+/* La tarjeta del estante va sin pie de subtítulo ni ⋯. */
+.radio-estante .tarjeta-s { display: none; }
+
+/* --- H. Barra del reproductor en modo radio -------------------------------- */
+
+/* Lo que sobra en radio. `#b-shuffle`, `#b-repeat` y las estrellas siguen en el
+ * HTML (la barra se pinta una sola vez) pero no se enseñan: cada uno conserva su
+ * hueco por si se vuelve a música. */
+.barra.modo-radio #b-shuffle, .barra.modo-radio #b-repeat,
+.barra.modo-radio .barra-estrellas, .barra.modo-radio #b-stars,
+.barra.modo-radio #b-letra, .barra.modo-radio #b-cola,
+.barra.modo-radio #b-t2 { display: none; }
+/* Lo que solo existe en radio. */
+.barra:not(.modo-radio) #b-apuntar, .barra:not(.modo-radio) .directo-estado,
+.barra:not(.modo-radio) .disponible, .escenario:not(.modo-radio) .disponible { display: none; }
+
+/* El logo en la barra: contain sobre el fondo neutro; el monograma, mismo hueco. */
+.barra.modo-radio .barra-arte { object-fit: contain; padding: 5px; background: var(--radio-logo-fondo); }
+.barra.modo-radio .barra-arte.oscuro { background: var(--radio-logo-fondo-oscuro); }
+.barra-mono { position: relative; width: 56px; height: 56px; flex-shrink: 0; border-radius: var(--r-sm); overflow: hidden; cursor: pointer; box-shadow: 0 3px 12px -3px rgb(0 0 0 / .7); }
+.barra.modo-radio.caida .barra-arte, .barra.modo-radio.caida .barra-mono { filter: grayscale(1); opacity: .55; }
+
+.barra-a .radio-vivo:empty { display: none; }
+.radio-vivo { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--paper-2); }
+.radio-vivo.en-directo-mini::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
+
+/* BARRA DE DIRECTO. Todo el ancho = los N minutos configurados. La zona
+   disponible crece desde el borde derecho (el directo) hacia la izquierda.
+   El relleno va del principio de lo disponible hasta el marcador.
+   JS: #b-disp { left: X% }  #b-fill { left: X%; width: (pos − X)% }  #b-knob { left: pos% }. */
+.barra.modo-radio .pista-barra .riel { background: color-mix(in srgb, var(--paper) 10%, transparent); }
+.pista-barra .disponible,
+.escenario-seek .disponible {
+  position: absolute; top: 0; bottom: 0; right: 0; border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 38%, transparent);
+  transition: left .4s linear;
+}
+.barra.modo-radio .pista-barra .relleno { left: 0; }   /* el JS pisa left */
+.barra.modo-radio .pista-barra .tirador { opacity: 1; width: 9px; height: 9px; }
+.barra.modo-radio .pista-barra:hover .tirador,
+.barra.modo-radio .pista-barra.agarrando .tirador { width: 13px; height: 13px; background: var(--ember); }
+
+.directo-burbuja {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0;
+  padding: 3px 7px; border-radius: var(--r-xs);
+  background: var(--ink-3); border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  font-size: 11px; color: var(--paper); white-space: nowrap; pointer-events: none;
+  display: none;
+}
+.agarrando .directo-burbuja { display: block; }
+
+.directo-estado {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  min-width: var(--directo-estado-ancho); flex-shrink: 0;
+}
+.en-directo {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 10px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--paper-2); white-space: nowrap;
+}
+.en-directo::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--danger);
+  animation: vivo 1.8s ease-out infinite;
+}
+@keyframes vivo {
+  0% { box-shadow: 0 0 0 0 rgb(230 103 103 / .55); }
+  70%, 100% { box-shadow: 0 0 0 6px rgb(230 103 103 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .en-directo::before { animation: none; } }
+
+.directo-retraso { font-size: 10.5px; color: var(--paper-2); }
+.ir-directo {
+  position: relative; display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px 0 7px; border-radius: 11px;
+  border: 1px solid rgb(230 103 103 / .5); color: var(--danger-2);
+  font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.ir-directo svg { width: 12px; height: 12px; }
+.ir-directo::after { content: ''; position: absolute; inset: -11px -4px; }   /* acierto de 44 px de alto */
+.ir-directo:hover { background: rgb(230 103 103 / .14); color: var(--paper); border-color: var(--danger); }
+.ir-directo:active { transform: scale(.96); }
+
+.radio-conexion { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--paper-2); white-space: nowrap; }
+.radio-conexion .giro { width: 12px; height: 12px; }
+.radio-conexion.reconectando { color: var(--ember); }
+.radio-conexion.caida { color: var(--danger-2); }
+
+/* El play mientras conecta: giro en tinta sobre papel. */
+.mando-play .giro { width: 14px; height: 14px; border-color: rgb(10 12 18 / .25); border-top-color: var(--ink-0); }
+
+/* Apuntar y temporizador */
+#b-apuntar[aria-pressed="true"] { color: var(--ember); }
+#b-apuntar:disabled { opacity: .35; cursor: default; }
+.dormir.on {
+  width: auto; padding: 0 9px 0 7px; gap: 5px; border-radius: 16px;
+  color: var(--ember); background: var(--ember-soft);
+}
+.dormir-cuenta { font-size: 11px; }
+.dormir:not(.on) .dormir-cuenta { display: none; }
+
+@media (max-width: 1180px) {
+  /* Con la columna central a 300 px, «Ir al directo» se queda en icono. */
+  .ir-directo span { display: none; }
+  .ir-directo { width: 28px; padding: 0; justify-content: center; }
+  :root { --directo-estado-ancho: 96px; }
+}
+
+@media (max-width: 900px) {
+  /* En el móvil, «La tengo», «Apuntar», la barra de directo y el temporizador
+     viven en el escenario; la barra compacta solo lleva emisora y transporte. */
+  .barra.modo-radio .barra-progreso,
+  .barra.modo-radio #b-tengo,
+  .barra.modo-radio #b-apuntar,
+  .barra #b-dormir { display: none; }
+  .barra-mono { width: 46px; height: 46px; }
+  .barra.modo-radio .barra-arte { padding: 4px; }
+  .radio-vivo svg { width: 11px; height: 11px; }
+}
+
+/* --- I. Escenario en modo radio -------------------------------------------- */
+
+.escenario.modo-radio #e-letra { display: none; }
+.escenario.modo-radio .escenario-arte { object-fit: contain; padding: 7%; background: var(--radio-logo-fondo); }
+.escenario.modo-radio .escenario-arte.oscuro { background: var(--radio-logo-fondo-oscuro); }
+.radio-mono-esc { position: relative; overflow: hidden; padding: 0 !important; }
+.escenario.modo-radio .escenario-h1 { -webkit-line-clamp: 2; }
+.escenario .escenario-firma .radio-tengo { margin-left: 4px; }
+
+.radio-ultimos { list-style: none; margin-top: clamp(14px, 2.4dvh, 24px); display: grid; gap: 4px; max-width: 62ch; }
+.radio-ultimos li { display: flex; gap: 12px; align-items: baseline; font-size: 13.5px; line-height: 1.4; color: var(--paper-2); min-width: 0; }
+.radio-ultimos li > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-ultimos .num { flex-shrink: 0; font-size: 11.5px; color: var(--paper-2); }   /* aquí no existen --paper-3 ni --paper-4 */
+
+.escenario.modo-radio .consola-tiempos { align-items: center; }
+.escenario .directo-estado .en-directo { color: var(--paper); }
+.escenario .ir-directo { height: 28px; border-radius: 14px; padding: 0 12px 0 9px; font-size: 10.5px; color: var(--paper); border-color: rgb(230 103 103 / .7); }
+.escenario.modo-radio .escenario-seek .riel { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+.escenario.modo-radio .escenario-seek .tirador { opacity: 1; }
+.escenario-mandos .dormir.on { width: auto; height: 44px; padding: 0 12px 0 10px; }
+
+@media (max-height: 640px) { .radio-ultimos { display: none; } }
+@media (max-width: 900px) {
+  .radio-ultimos li:nth-child(n+4) { display: none; }
+  .radio-ultimos li { font-size: 13px; }
+  .escenario .ir-directo { height: 44px; border-radius: 22px; }
+  .escenario .ir-directo::after { display: none; }
+}
+
+/* --- F. Historial (#/radio/historial) -------------------------------------- */
+
+.radio-chips {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.radio-chips::-webkit-scrollbar { display: none; }
+.radio-chip {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  height: 32px; padding: 0 13px 0 11px; border-radius: 999px;
+  border: 1px solid var(--rule-2); color: var(--paper-3);
+  font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.radio-chip:has(.radio-chip-logo) { padding-left: 5px; }
+.radio-chip:hover { color: var(--paper); border-color: var(--paper-4); }
+.radio-chip[aria-pressed="true"] { color: var(--ink-0); background: var(--ember); border-color: var(--ember); font-weight: 600; }
+.radio-chip-logo { position: relative; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--ink-3); }
+
+.radio-dia { margin-top: 6px; }
+.radio-dia-cab {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: baseline; gap: 10px;
+  margin: 0 -22px; padding: 12px 22px 8px;
+  font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  background: color-mix(in srgb, var(--ink-0) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--rule);
+}
+.radio-dia-cab .num { font-family: var(--mono); font-size: 11.5px; font-weight: 400; color: var(--paper-3); }
+
+.radio-hist { list-style: none; margin-top: 4px; }
+.radio-hist-fila {
+  display: grid; grid-template-columns: 44px 28px minmax(0, 1fr) 124px 32px;
+  align-items: center; gap: 12px; height: var(--historial-fila); padding: 0 12px;
+  border-radius: var(--r-sm); transition: background .1s;
+}
+.radio-hist-fila:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+.radio-hist-hora { font-size: 12px; color: var(--paper-3); }
+.radio-hist-logo { position: relative; width: 28px; height: 28px; border-radius: var(--r-xs); overflow: hidden; background: var(--ink-3); }
+.radio-hist-txt { min-width: 0; font-size: 13px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-hist-a { color: var(--paper-2); }
+.radio-hist-t { color: var(--paper); font-weight: 500; }
+.radio-hist-tengo { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.radio-hist-tengo .icono-btn svg { width: 14px; height: 14px; margin-left: 1px; }
+.radio-apuntar[aria-pressed="true"] { color: var(--ember); }
+.radio-apuntar.pop svg { animation: apuntar-pop .32s var(--ease-out); }
+@keyframes apuntar-pop { 50% { transform: scale(1.22); } }
+@media (prefers-reduced-motion: reduce) { .radio-apuntar.pop svg { animation: none; } }
+
+@media (max-width: 900px) {
+  .radio-dia-cab { margin: 0 -14px; padding: 10px 14px 8px; }
+  .radio-hist-fila { grid-template-columns: 40px minmax(0, 1fr) auto 44px; gap: 8px; height: 56px; padding: 0 4px; }
+  .radio-hist-logo { display: none; }
+  .radio-hist-txt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  .radio-hist-tengo .icono-btn, .icono-btn.radio-apuntar { width: 44px; height: 44px; }
+  .radio-chip { height: 40px; }
+}
+@media (max-width: 480px) {
+  .radio-hist-tengo .radio-tengo { width: 28px; padding: 0; justify-content: center; font-size: 0; letter-spacing: 0; }
+  .radio-hist-tengo .radio-tengo svg { width: 13px; height: 13px; }
+}
+
+/* --- G. Lista de deseos (#/radio/deseos) ----------------------------------- */
+
+.radio-deseos { list-style: none; }
+.radio-deseos-cab, .radio-deseo {
+  grid-template-columns: 96px 168px minmax(0, 1fr) 96px 32px !important;
+}
+.radio-deseo {
+  display: grid; align-items: center; gap: 14px; height: var(--historial-fila); padding: 0 12px;
+  border-radius: var(--r-sm); transition: background .1s;
+}
+.radio-deseo:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+.radio-deseo-fecha { font-size: 12px; color: var(--paper-3); }
+.radio-deseo-emisora { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; color: var(--paper-2); }
+.radio-deseo-emisora > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-deseo-x { opacity: 0; }
+.radio-deseo:hover .radio-deseo-x, .radio-deseo-x:focus-visible { opacity: 1; }
+.radio-deseo-x:hover { color: var(--danger); }
+@media (hover: none) { .radio-deseo-x { opacity: 1; } }
+.radio-deseo.saliendo { opacity: 0; transition: opacity .18s var(--ease); }
+
+@media (max-width: 900px) {
+  .radio-deseos-cab { display: none !important; }
+  .radio-deseo {
+    grid-template-columns: auto minmax(0, 1fr) auto 44px !important;
+    grid-template-areas: "txt txt tengo x" "fecha emisora tengo x";
+    height: auto; min-height: 60px; padding: 8px 4px; gap: 2px 8px;
+  }
+  .radio-deseo .radio-hist-txt { grid-area: txt; }
+  .radio-deseo .radio-hist-tengo { grid-area: tengo; }
+  .icono-btn.radio-deseo-x { grid-area: x; width: 44px; height: 44px; }
+  .radio-deseo-fecha { grid-area: fecha; font-size: 11.5px; }
+  .radio-deseo-emisora { grid-area: emisora; font-size: 11.5px; }
+  .radio-deseo-emisora .radio-hist-logo { display: none; }
+}
+
+/* --- H. Diálogo «Logo de {nombre}» (tarea 105, radio-logo-propio-grafico.md) --- */
+.modal.ed-caratula-dlg.radio-logo-dlg { width: 600px; }
+.radio-logo-dlg .ed-car-par { grid-template-columns: 148px 24px 148px; justify-content: center; }
+/* Logos enteros, como en la tarjeta: `.ed-car-img img` y `.ed-car-internet .car-op img` recortan (cover). */
+.radio-logo-dlg .ed-car-img img,
+.radio-logo-dlg .ed-car-internet .car-op img {
+  object-fit: contain; padding: var(--radio-logo-relleno); background: var(--radio-logo-fondo);
+}
+.radio-logo-dlg .ed-car-hueco {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px;
+  background: var(--ink-0); box-shadow: none; border: 1.5px dashed var(--rule-2);
+  font-size: 12px; line-height: 1.4; color: var(--paper-3); text-align: center;
+}
+.radio-logo-dlg .ed-car-hueco svg { width: 26px; height: 26px; color: var(--paper-4); }
+.radio-logo-dlg .ed-car-internet .car-lista { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+.radio-logo-dlg .ed-car-internet .car-op span { line-height: 1.35; overflow-wrap: anywhere; }
+.radio-logo-dlg .ed-car-internet .car-op:hover:not(:disabled):not([aria-pressed="true"]) img { outline: 1px solid var(--paper-4); outline-offset: 2px; }
+.radio-logo-dlg .ed-car-internet .car-op:disabled { opacity: .45; cursor: default; }
+.radio-logo-dlg .ed-car-internet .cargando, .radio-logo-dlg .ed-car-internet .nada { color: var(--paper-3); }
+@media (max-width: 480px) {
+  .radio-logo-dlg .ed-car-par { grid-template-columns: minmax(0, 148px) 18px minmax(0, 148px); }
+  .radio-logo-dlg .ed-car-internet .car-lista { grid-template-columns: repeat(3, 1fr); }
+  .radio-logo-dlg .modal-actions .btn { flex: 1; height: 44px; }
+}

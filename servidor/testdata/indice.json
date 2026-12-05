@@ -1,0 +1,733 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. No se edita a mano.",
+ "casos": [
+  {
+   "nombre": "dos páginas de pistas",
+   "servidor": {
+    "name": "Servidor",
+    "machineId": "m1"
+   },
+   "seccion": {
+    "id": 1,
+    "title": "Música",
+    "locations": [
+     "/m"
+    ]
+   },
+   "paginas": {
+    "8": [
+     {
+      "MediaContainer": {
+       "totalSize": 3,
+       "Metadata": [
+        {
+         "ratingKey": "21",
+         "title": "  Artista 1  ",
+         "art": "/library/metadata/21/art",
+         "Genre": [
+          {
+           "tag": "Rock"
+          }
+         ],
+         "thumb": "/library/metadata/21/thumb",
+         "UltraBlurColors": {
+          "topLeft": "010203",
+          "topRight": "040506",
+          "bottomRight": "070809",
+          "bottomLeft": "0a0b0c"
+         }
+        },
+        {
+         "ratingKey": "22",
+         "title": "Artista 2"
+        },
+        {
+         "ratingKey": "23",
+         "title": "   "
+        }
+       ]
+      }
+     }
+    ],
+    "9": [
+     {
+      "MediaContainer": {
+       "totalSize": 2,
+       "Metadata": [
+        {
+         "ratingKey": "11",
+         "title": "Álbum 1",
+         "Genre": [
+          {
+           "tag": "Rock"
+          },
+          {
+           "tag": "Pop"
+          }
+         ],
+         "year": 1987,
+         "thumb": "/library/metadata/11/thumb/a",
+         "studio": "Estudio Uno",
+         "UltraBlurColors": {
+          "topLeft": "112233",
+          "topRight": "445566",
+          "bottomRight": "778899",
+          "bottomLeft": "aabbcc"
+         }
+        },
+        {
+         "ratingKey": "12",
+         "title": "Álbum 2",
+         "Genre": [],
+         "year": 0,
+         "thumb": "",
+         "studio": ""
+        }
+       ]
+      }
+     }
+    ],
+    "10": [
+     {
+      "MediaContainer": {
+       "totalSize": 3,
+       "Metadata": [
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 1,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "101"
+        },
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "22",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "index": 2,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "102"
+        }
+       ]
+      }
+     },
+     {
+      "MediaContainer": {
+       "totalSize": 3,
+       "Metadata": [
+        {
+         "parentRatingKey": "12",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 2",
+         "grandparentTitle": "Artista 1",
+         "index": 1,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/12/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "103"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "notas": [
+    [
+     102,
+     {
+      "r": 8,
+      "at": 8000000000000
+     }
+    ]
+   ],
+   "peticiones": [
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=2&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=9&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=8&X-Plex-Container-Start=0&X-Plex-Container-Size=1000"
+   ],
+   "salida": {
+    "server": {
+     "name": "Servidor",
+     "machineId": "m1"
+    },
+    "section": {
+     "id": 1,
+     "title": "Música",
+     "locations": [
+      "/m"
+     ]
+    },
+    "totalSize": 3,
+    "tracks": [
+     {
+      "k": 101,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 1,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac"
+     },
+     {
+      "k": 102,
+      "t": "Pista",
+      "a": "Artista 2",
+      "ak": 22,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 2,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac",
+      "r": 8,
+      "rt": 8000000000
+     },
+     {
+      "k": 103,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 2",
+      "bk": 12,
+      "n": 1,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/12/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac"
+     }
+    ],
+    "albums": {
+     "11": {
+      "g": [
+       "Rock",
+       "Pop"
+      ],
+      "y": 1987,
+      "th": "/library/metadata/11/thumb/a",
+      "bl": "112233,445566,778899,aabbcc",
+      "st": "Estudio Uno"
+     }
+    },
+    "artists": {
+     "21": {
+      "t": "Artista 1",
+      "g": [
+       "Rock"
+      ],
+      "th": "/library/metadata/21/thumb",
+      "ar": "/library/metadata/21/art",
+      "bl": "010203,040506,070809,0a0b0c"
+     },
+     "22": {
+      "t": "Artista 2"
+     },
+     "23": {
+      "t": ""
+     }
+    }
+   }
+  },
+  {
+   "nombre": "totalSize ausente y size presente",
+   "servidor": {
+    "name": "Servidor",
+    "machineId": "m1"
+   },
+   "seccion": {
+    "id": 1,
+    "title": "Música",
+    "locations": [
+     "/m"
+    ]
+   },
+   "paginas": {
+    "8": [
+     {
+      "MediaContainer": {
+       "size": 0
+      }
+     }
+    ],
+    "9": [
+     {
+      "MediaContainer": {
+       "size": 0
+      }
+     }
+    ],
+    "10": [
+     {
+      "MediaContainer": {
+       "size": 3,
+       "Metadata": [
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 1,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "201"
+        },
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 2,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "202"
+        }
+       ]
+      }
+     },
+     {
+      "MediaContainer": {
+       "size": 0
+      }
+     }
+    ]
+   },
+   "notas": [],
+   "peticiones": [
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=2&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=9&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=8&X-Plex-Container-Start=0&X-Plex-Container-Size=1000"
+   ],
+   "salida": {
+    "server": {
+     "name": "Servidor",
+     "machineId": "m1"
+    },
+    "section": {
+     "id": 1,
+     "title": "Música",
+     "locations": [
+      "/m"
+     ]
+    },
+    "totalSize": 0,
+    "tracks": [
+     {
+      "k": 201,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 1,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac"
+     },
+     {
+      "k": 202,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 2,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac"
+     }
+    ],
+    "albums": {},
+    "artists": {}
+   }
+  },
+  {
+   "nombre": "notas",
+   "servidor": {
+    "name": "Servidor",
+    "machineId": "m1"
+   },
+   "seccion": {
+    "id": 1,
+    "title": "Música",
+    "locations": [
+     "/m"
+    ]
+   },
+   "paginas": {
+    "8": [
+     {
+      "MediaContainer": {
+       "size": 0
+      }
+     }
+    ],
+    "9": [
+     {
+      "MediaContainer": {
+       "size": 0
+      }
+     }
+    ],
+    "10": [
+     {
+      "MediaContainer": {
+       "totalSize": 3,
+       "Metadata": [
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 1,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "301",
+         "userRating": 4,
+         "lastRatedAt": 111
+        },
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 2,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "302",
+         "userRating": 6,
+         "lastRatedAt": 222
+        },
+        {
+         "parentRatingKey": "11",
+         "grandparentRatingKey": "21",
+         "title": "Pista",
+         "parentTitle": "Álbum 1",
+         "grandparentTitle": "Artista 1",
+         "index": 3,
+         "duration": 180000,
+         "parentYear": 1987,
+         "addedAt": 1600000000000,
+         "parentThumb": "/library/metadata/11/thumb/1",
+         "Media": [
+          {
+           "audioCodec": "flac",
+           "Part": [
+            {
+             "file": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+             "size": 100,
+             "key": "/library/parts/1/1/01.flac",
+             "container": "flac"
+            }
+           ]
+          }
+         ],
+         "ratingKey": "303",
+         "userRating": 2,
+         "lastRatedAt": 333
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "notas": [
+    [
+     301,
+     {
+      "r": 8,
+      "at": 8000000000000
+     }
+    ],
+    [
+     302,
+     {
+      "r": null,
+      "at": 8000000000000
+     }
+    ],
+    [
+     303,
+     {
+      "r": 9,
+      "at": 1
+     }
+    ]
+   ],
+   "peticiones": [
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=9&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=8&X-Plex-Container-Start=0&X-Plex-Container-Size=1000"
+   ],
+   "salida": {
+    "server": {
+     "name": "Servidor",
+     "machineId": "m1"
+    },
+    "section": {
+     "id": 1,
+     "title": "Música",
+     "locations": [
+      "/m"
+     ]
+    },
+    "totalSize": 3,
+    "tracks": [
+     {
+      "k": 301,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 1,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac",
+      "r": 8,
+      "rt": 8000000000
+     },
+     {
+      "k": 302,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 2,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac",
+      "rt": 222
+     },
+     {
+      "k": 303,
+      "t": "Pista",
+      "a": "Artista 1",
+      "ak": 21,
+      "b": "Álbum 1",
+      "bk": 11,
+      "n": 3,
+      "d": 180000,
+      "y": 1987,
+      "ad": 1600000000000,
+      "th": "/library/metadata/11/thumb/1",
+      "f": "/m/Artista 1 - 1987 - Álbum 1/01.flac",
+      "z": 100,
+      "c": "flac",
+      "p": "/library/parts/1/1/01.flac",
+      "r": 2,
+      "rt": 333
+     }
+    ],
+    "albums": {},
+    "artists": {}
+   }
+  },
+  {
+   "nombre": "biblioteca vacía",
+   "servidor": {
+    "name": "Servidor",
+    "machineId": "m1"
+   },
+   "seccion": {
+    "id": 1,
+    "title": "Música",
+    "locations": [
+     "/m"
+    ]
+   },
+   "paginas": {
+    "8": [
+     {
+      "MediaContainer": {}
+     }
+    ],
+    "9": [
+     {
+      "MediaContainer": {}
+     }
+    ],
+    "10": [
+     {
+      "MediaContainer": {}
+     }
+    ]
+   },
+   "notas": [],
+   "peticiones": [
+    "/library/sections/1/all?type=10&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=9&X-Plex-Container-Start=0&X-Plex-Container-Size=1000",
+    "/library/sections/1/all?type=8&X-Plex-Container-Start=0&X-Plex-Container-Size=1000"
+   ],
+   "salida": {
+    "server": {
+     "name": "Servidor",
+     "machineId": "m1"
+    },
+    "section": {
+     "id": 1,
+     "title": "Música",
+     "locations": [
+      "/m"
+     ]
+    },
+    "totalSize": 0,
+    "tracks": [],
+    "albums": {},
+    "artists": {}
+   }
+  }
+ ]
+}

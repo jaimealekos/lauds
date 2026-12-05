@@ -1,0 +1,385 @@
+/* lauds — laudstats: la piel de las gráficas del módulo laudstats-graficas.
+ *
+ * Solo lo que emite public/js/laudstats-graficas.js: las clases ls-eje,
+ * ls-zona, ls-tabla y las de ls-ranking (barras). El resto de la pantalla de
+ * laudstats (secciones, filtros, tarjetas...) lo añade laudstats-pantalla al
+ * final de este mismo fichero, debajo del filete.
+ */
+
+.ls-eje {
+  fill: var(--paper-4);
+  font-family: var(--sans);
+  font-size: 10px;
+  stroke: none;
+}
+
+line.ls-eje {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.ls-zona {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.ls-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--paper-2);
+}
+
+.ls-tabla th, .ls-tabla td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.ls-tabla th {
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.ls-tabla td {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ls-ranking li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ls-pos {
+  min-width: 18px;
+  color: var(--paper-3);
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+/* .ls-quien es el contenedor de posición relativa de nombre + barra (como
+ * .quien en charts.js:211-213): el width:<pct>% de .ls-barra es relativo a
+ * SU ancho, no al del <li> entero, así la barra del primer puesto (100%) no
+ * sangra por encima del valor. */
+.ls-quien {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.ls-nombre {
+  font-size: 13px;
+  color: var(--paper);
+}
+
+/* radio-laudstats: el logo de 20 px de cada emisora en las barras de la
+ * sección «Radio» (radio-grafico §K). */
+.ls-quien:has(.ls-logo) { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
+.ls-logo {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  background: var(--ink-3);
+}
+.ls-logo .radio-logo { padding: 8%; }
+
+.ls-barra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ember);
+  opacity: .9;
+}
+
+.ls-valor {
+  font-size: 12px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-3);
+}
+
+
+/* ------------------------------------------------------------------------
+ * laudstats-pantalla: la piel de la pantalla (public/js/laudstats.js).
+ * Colores y medidas de app.css; nada propio salvo la malla de doce columnas.
+ * ---------------------------------------------------------------------- */
+
+.ls {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  padding: 4px 0 40px;
+  font-family: var(--sans);
+  color: var(--paper);
+}
+
+.ls-lat {
+  position: sticky;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 172px;
+}
+
+.ls-enlace {
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--paper-3);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color .15s var(--ease-out), background .15s var(--ease-out);
+}
+
+.ls-enlace:hover { color: var(--paper); background: var(--rule); }
+.ls-enlace.activa { color: var(--ember); background: var(--ember-soft); }
+
+.ls-cuerpo { flex: 1 1 auto; min-width: 0; }
+
+.ls-filtros,
+.ls-det-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ls-grupo { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.ls-chip,
+.ls-boton,
+.ls-mas,
+.ls-btn-tabla {
+  border: 1px solid var(--rule-2);
+  background: transparent;
+  color: var(--paper-3);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s var(--ease-out), border-color .15s var(--ease-out);
+}
+
+.ls-chip:hover,
+.ls-boton:hover,
+.ls-mas:hover,
+.ls-btn-tabla:hover { color: var(--paper); border-color: var(--paper-4); }
+
+.ls-chip.activa {
+  color: var(--ink-0);
+  background: var(--ember);
+  border-color: var(--ember);
+}
+
+.ls-boton[disabled] { opacity: .35; cursor: default; }
+
+.ls select {
+  background: var(--ink-2);
+  color: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.ls-sync { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.ls-ultimo { font-size: 11px; color: var(--paper-4); font-family: var(--mono); }
+.ls-nav { display: flex; align-items: center; gap: 8px; }
+.ls-etiqueta { font-size: 13px; color: var(--paper); min-width: 9em; text-align: center; }
+.ls-apunte { font-size: 11px; color: var(--paper-4); font-weight: 400; }
+
+.ls-titulo {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 14px;
+}
+
+.ls-malla {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px;
+}
+
+.ls-tarjeta {
+  grid-column: span 12;
+  background: var(--ink-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.ls-tarjeta.t3 { grid-column: span 3; }
+.ls-tarjeta.t4 { grid-column: span 4; }
+.ls-tarjeta.t6 { grid-column: span 6; }
+.ls-tarjeta.t8 { grid-column: span 8; }
+.ls-tarjeta.ancha { grid-column: span 12; }
+
+.ls-tarjeta h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+.ls-tarjeta h3 .ls-btn-tabla { margin-left: auto; letter-spacing: 0; text-transform: none; }
+.ls-tarjeta h5 { margin: 18px 0 8px; font-size: 12px; color: var(--paper-3); font-weight: 500; }
+
+.ls-hero { grid-column: span 12; text-align: center; padding: 26px 16px; }
+.ls-gran {
+  font-family: var(--display);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--ember);
+  font-variant-numeric: tabular-nums;
+}
+.ls-unidad { font-size: 12px; color: var(--paper-3); margin-top: 6px; }
+.ls-contexto { font-size: 12px; color: var(--paper-4); margin-top: 4px; }
+
+.ls-kpi { text-align: center; }
+.ls-cifra {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  color: var(--paper);
+}
+.ls-rotulo { font-size: 11px; color: var(--paper-3); margin-top: 4px; }
+.ls-delta { font-size: 11px; margin-top: 4px; color: var(--paper-4); }
+.ls-delta.sube { color: var(--ok); }
+.ls-delta.baja { color: var(--danger); }
+
+.ls-dato-grande { margin: 2px 0 12px; font-size: 14px; color: var(--paper); }
+.ls-parrafo { margin: 0; font-size: 13px; line-height: 1.55; color: var(--paper-2); }
+.ls-generos { margin: 2px 0 10px; font-size: 12px; color: var(--paper-3); }
+
+.ls-viz { min-height: 40px; }
+.ls-viz svg { width: 100%; height: auto; display: block; }
+
+.ls-cargando, .ls-vacio {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--paper-4);
+}
+
+/* La tabla de escuchas: alta, con su propio scroll y la cabecera pegada. */
+.ls-escuchas { max-height: 460px; overflow: auto; }
+.ls-escuchas-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--paper-2);
+}
+.ls-escuchas-tabla th {
+  position: sticky;
+  top: 0;
+  background: var(--ink-1);
+  text-align: left;
+  font-weight: 500;
+  color: var(--paper-4);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule-2);
+}
+.ls-escuchas-tabla td { padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+.ls-escuchas-tabla .ls-dia-sep td {
+  color: var(--ember);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding-top: 12px;
+  border-bottom: 1px solid var(--rule-2);
+}
+.ls-cuando, .ls-dur {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+.ls-mas { display: block; margin: 12px auto 0; }
+
+.ls-inspiracion {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.ls-insp {
+  background: var(--ink-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.ls-insp h4 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--paper); }
+.ls-lista-caja { max-height: 320px; overflow: auto; }
+.ls-lista { list-style: none; margin: 10px 0 0; padding: 0; }
+.ls-lista li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+}
+.ls-lista li span:first-child { flex: 1 1 auto; min-width: 0; }
+.ls-dato {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+.ls-portada { text-align: center; padding: 26px 0 30px; }
+.ls-portada p { margin: 6px 0 14px; font-size: 13px; color: var(--paper-3); }
+.ls-portada .ls-grupo { justify-content: center; }
+.ls-anyo {
+  font-family: var(--display);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--ember);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-ficha { max-height: 72vh; overflow: auto; padding-right: 4px; }
+.ls-ficha h3 { margin: 0 0 2px; font-size: 18px; font-weight: 500; }
+.ls-ficha .ls-malla { gap: 10px; }
+
+/* Ventanas estrechas: la barra lateral se tumba y la malla se parte en dos. */
+@media (max-width: 900px) {
+  .ls { flex-direction: column; }
+  .ls-lat { position: static; flex-direction: row; flex-wrap: wrap; flex: 0 0 auto; }
+  .ls-tarjeta.t3, .ls-tarjeta.t4 { grid-column: span 6; }
+  .ls-tarjeta.t6, .ls-tarjeta.t8 { grid-column: span 12; }
+}

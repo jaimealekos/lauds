@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Noches de Ciencia</title>
+    <managingEditor>ciencia@example.com (Luis Vera)</managingEditor>
+    <description>Divulgación científica sin prisa.</description>
+    <link>https://ivoox.example.com/noches</link>
+    <image>
+      <url>https://ivoox.example.com/noches.jpg</url>
+      <title>Noches de Ciencia</title>
+      <link>https://ivoox.example.com/noches</link>
+    </image>
+    <item>
+      <title>La gravedad</title>
+      <pubDate>Fri, 04 Oct 2024 08:30:00 +0200</pubDate>
+      <enclosure url="https://ivoox.example.com/audio/gravedad.mp3" type="audio/mpeg" length="5000000"/>
+      <itunes:duration>32:10</itunes:duration>
+      <description>Todo sobre la gravedad.</description>
+      <link>https://ivoox.example.com/noches/gravedad</link>
+    </item>
+    <item>
+      <title>El sonido</title>
+      <enclosure url="https://ivoox.example.com/audio/sonido.mp3" type="audio/mpeg" length="abc"/>
+      <description>Sin fecha ni guid.</description>
+    </item>
+  </channel>
+</rss>

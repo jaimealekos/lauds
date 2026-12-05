@@ -1,0 +1,15 @@
+{
+ "resultCount": 1,
+ "results": [
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 111,
+   "collectionName": "Radio Futura",
+   "artistName": "Marta Ruiz",
+   "feedUrl": "https://radio.example.com/feed.xml",
+   "artworkUrl600": "https://radio.example.com/600.jpg",
+   "genres": ["Tecnología"]
+  }
+ ]
+}

@@ -1,0 +1,934 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. No se edita a mano.",
+ "anioActual": 2026,
+ "casos": [
+  {
+   "ruta": "/m/Artista - 1899 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900 - Álbum/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista - 1950 - Álbum/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista - 1999 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista - 2000 - Álbum/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista - 2019 - Álbum/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista - 2026 - Álbum/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista - 2027 - Álbum/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista - 2028 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "C:\\m\\Artista - 1899 - Álbum\\01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "C:\\m\\Artista - 1900 - Álbum\\01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "C:\\m\\Artista - 1950 - Álbum\\01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "C:\\m\\Artista - 1999 - Álbum\\01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2000 - Álbum\\01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2019 - Álbum\\01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2026 - Álbum\\01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2027 - Álbum\\01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2028 - Álbum\\01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2099 - Álbum\\01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "C:\\m\\Artista - 2100 - Álbum\\01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "C:\\m\\Artista - 3000 - Álbum\\01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1899/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista - 1950/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista - 1999/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista - 2000/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista - 2019/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista - 2026/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista - 2027/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista - 2028/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1899/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1900/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/1950/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/1999/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/2000/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/2019/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/2026/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/2027/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/2028/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2099/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2100/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/3000/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/x1899y/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/x1900y/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/x1950y/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/x1999y/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/x2000y/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/x2019y/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/x2026y/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/x2027y/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/x2028y/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/x2099y/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/x2100y/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/x3000y/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (1899)/01.flac",
+   "anio": 1977
+  },
+  {
+   "ruta": "/m/Live 1977 (1900)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (1950)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (1999)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2000)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2019)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2026)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2027)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2028)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2099)/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1977 (2100)/01.flac",
+   "anio": 1977
+  },
+  {
+   "ruta": "/m/Live 1977 (3000)/01.flac",
+   "anio": 1977
+  },
+  {
+   "ruta": "/m/The 1975 - 1899 - The 1975/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/The 1975 - 1900 - The 1975/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/The 1975 - 1950 - The 1975/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/The 1975 - 1999 - The 1975/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/The 1975 - 2000 - The 1975/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/The 1975 - 2019 - The 1975/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/The 1975 - 2026 - The 1975/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/The 1975 - 2027 - The 1975/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/The 1975 - 2028 - The 1975/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/The 1975 - 2099 - The 1975/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/The 1975 - 2100 - The 1975/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/The 1975 - 3000 - The 1975/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/18991/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/19001/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/19501/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/19991/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20001/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20191/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20261/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20271/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20281/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/20991/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/21001/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/30001/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/11899/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/11900/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/11950/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/11999/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12000/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12019/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12026/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12027/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12028/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12099/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/12100/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/13000/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1899-2020/01.flac",
+   "anio": 2020
+  },
+  {
+   "ruta": "/m/1900-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1950-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1999-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2000-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2019-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2026-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2027-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2028-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2099-2020/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2100-2020/01.flac",
+   "anio": 2020
+  },
+  {
+   "ruta": "/m/3000-2020/01.flac",
+   "anio": 2020
+  },
+  {
+   "ruta": "/m/Artista - 1899 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900 - Álbum/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista - 1950 - Álbum/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista - 1999 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista - 2000 - Álbum/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista - 2019 - Álbum/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista - 2026 - Álbum/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista - 2027 - Álbum/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista - 2028 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista　-　1899　-　Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista　-　1900　-　Álbum/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista　-　1950　-　Álbum/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista　-　1999　-　Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista　-　2000　-　Álbum/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista　-　2019　-　Álbum/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista　-　2026　-　Álbum/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista　-　2027　-　Álbum/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista　-　2028　-　Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista　-　2099　-　Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista　-　2100　-　Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista　-　3000　-　Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1999 - 1899 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Live 1999 - 1900 - Álbum/01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Live 1999 - 1950 - Álbum/01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Live 1999 - 1999 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Live 1999 - 2000 - Álbum/01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Live 1999 - 2019 - Álbum/01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Live 1999 - 2026 - Álbum/01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Live 1999 - 2027 - Álbum/01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Live 1999 - 2028 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1999 - 2099 - Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Live 1999 - 2100 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Live 1999 - 3000 - Álbum/01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/1899 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1900 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1950 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/1999 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2000 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2019 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2026 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2027 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2028 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2099 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/2100 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/3000 rips/Álbum/01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/1899 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/1900 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/1950 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/1999 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2000 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2019 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2026 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2027 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2028 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2099 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/2100 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Álbum/3000 - pista.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1899 - Álbum//01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900 - Álbum//01.flac",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista - 1950 - Álbum//01.flac",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista - 1999 - Álbum//01.flac",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista - 2000 - Álbum//01.flac",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista - 2019 - Álbum//01.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista - 2026 - Álbum//01.flac",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista - 2027 - Álbum//01.flac",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista - 2028 - Álbum//01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099 - Álbum//01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100 - Álbum//01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000 - Álbum//01.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1899 - Álbum/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900 - Álbum/",
+   "anio": 1900
+  },
+  {
+   "ruta": "/m/Artista - 1950 - Álbum/",
+   "anio": 1950
+  },
+  {
+   "ruta": "/m/Artista - 1999 - Álbum/",
+   "anio": 1999
+  },
+  {
+   "ruta": "/m/Artista - 2000 - Álbum/",
+   "anio": 2000
+  },
+  {
+   "ruta": "/m/Artista - 2019 - Álbum/",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/Artista - 2026 - Álbum/",
+   "anio": 2026
+  },
+  {
+   "ruta": "/m/Artista - 2027 - Álbum/",
+   "anio": 2027
+  },
+  {
+   "ruta": "/m/Artista - 2028 - Álbum/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099 - Álbum/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100 - Álbum/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000 - Álbum/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1899 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1900 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1950 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 1999 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2000 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2019 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2026 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2027 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2028 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2099 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 2100 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/Artista - 3000 - Álbum",
+   "anio": 0
+  },
+  {
+   "ruta": "1899.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "1900.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "1950.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "1999.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2000.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2019.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2026.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2027.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2028.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2099.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "2100.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "3000.flac",
+   "anio": 0
+  },
+  {
+   "ruta": "",
+   "anio": 0
+  },
+  {
+   "ruta": "/",
+   "anio": 0
+  },
+  {
+   "ruta": "/m/A - 2019 - B - 1999 - C/x.flac",
+   "anio": 2019
+  },
+  {
+   "ruta": "/m/٢٠١٩/x.flac",
+   "anio": 0
+  }
+ ]
+}

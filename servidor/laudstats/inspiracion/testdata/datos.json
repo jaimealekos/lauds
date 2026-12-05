@@ -1,0 +1,640 @@
+{
+ "version": 1,
+ "meta": {},
+ "cuentas": [
+  {
+   "id": 1,
+   "nombre": "duenyo"
+  },
+  {
+   "id": 7,
+   "nombre": "invitado"
+  }
+ ],
+ "dispositivos": [
+  {
+   "id": 5,
+   "identificador": "aa",
+   "nombre": "PORTATIL",
+   "plataforma": "Windows"
+  },
+  {
+   "id": 6,
+   "identificador": "bb",
+   "nombre": "PORTATIL",
+   "plataforma": "windows"
+  }
+ ],
+ "secciones": [
+  {
+   "id": 18,
+   "nombre": "MUSICA"
+  },
+  {
+   "id": 2,
+   "nombre": "PELIS"
+  }
+ ],
+ "escuchas": [
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g1",
+   "titulo": "Cometa",
+   "album": "Nebulosa",
+   "artista": "Astro",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700000000,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 300,
+   "artista_id": 100
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g2",
+   "titulo": "Meteoro",
+   "album": "Nebulosa",
+   "artista": "Astro",
+   "indice": 2,
+   "disco": 1,
+   "escuchado_en": 1700000300,
+   "dispositivo": 5,
+   "duracion_ms": 240000,
+   "item_id": 301,
+   "artista_id": 100
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g3",
+   "titulo": "Eclipse",
+   "album": "Nebulosa",
+   "artista": "Astro",
+   "indice": 3,
+   "disco": 1,
+   "escuchado_en": 1700000600,
+   "dispositivo": 6,
+   "duracion_ms": 200000,
+   "item_id": 302,
+   "artista_id": 100
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g1",
+   "titulo": "Cometa",
+   "album": "Nebulosa",
+   "artista": "Astro",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700086400,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 300,
+   "artista_id": 100
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g2",
+   "titulo": "Meteoro",
+   "album": "Nebulosa",
+   "artista": "Astro",
+   "indice": 2,
+   "disco": 1,
+   "escuchado_en": 1700172800,
+   "dispositivo": 5,
+   "duracion_ms": 240000,
+   "item_id": 301,
+   "artista_id": 100
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "g_borrado",
+   "titulo": "Sin item",
+   "album": "Perdido",
+   "artista": "Fantasma",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700172900,
+   "dispositivo": 5
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700432000,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700432300,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700432600,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700432900,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700433200,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700433500,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700433800,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700434100,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700434400,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700434700,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700435000,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700435300,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700435600,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700435900,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700436200,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700436500,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700436800,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700437100,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700437400,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  },
+  {
+   "cuenta": 1,
+   "seccion": 18,
+   "guid": "gkj3t",
+   "titulo": "In Front",
+   "album": "Facing You",
+   "artista": "Keith Jarrett",
+   "indice": 1,
+   "disco": 1,
+   "escuchado_en": 1700437700,
+   "dispositivo": 5,
+   "duracion_ms": 180000,
+   "item_id": 541
+  }
+ ],
+ "stats_plex": [
+  {
+   "cuenta": 1,
+   "dispositivo": 5,
+   "lapso": 3,
+   "en": 1699920000,
+   "tipo": 10,
+   "conteo": 3,
+   "duracion_s": 700
+  },
+  {
+   "cuenta": 1,
+   "dispositivo": 5,
+   "lapso": 4,
+   "en": 1699999200,
+   "tipo": 10,
+   "conteo": 3,
+   "duracion_s": 700
+  }
+ ],
+ "artistas": [
+  {
+   "item_id": 100,
+   "guid": "ga",
+   "seccion": 18,
+   "nombre": "Astro"
+  },
+  {
+   "item_id": 500,
+   "guid": "gfan",
+   "seccion": 18,
+   "nombre": "Fantasma Sort"
+  },
+  {
+   "item_id": 600,
+   "guid": "gva",
+   "seccion": 18,
+   "nombre": "Various Artists"
+  }
+ ],
+ "albumes": [
+  {
+   "item_id": 200,
+   "guid": "gal",
+   "seccion": 18,
+   "titulo": "Nebulosa",
+   "artista_id": 100,
+   "anyo": 1998
+  },
+  {
+   "item_id": 510,
+   "guid": "gfanal",
+   "seccion": 18,
+   "titulo": "Disco fantasma",
+   "artista_id": 500,
+   "anyo": 2001
+  },
+  {
+   "item_id": 610,
+   "guid": "gvaal",
+   "seccion": 18,
+   "titulo": "Recopilatorio",
+   "artista_id": 600,
+   "anyo": 2005
+  },
+  {
+   "item_id": 520,
+   "guid": "gkj1",
+   "seccion": 18,
+   "titulo": "Standards, Vol.2",
+   "artista_id": 500,
+   "anyo": 1985,
+   "artista_nombre": "Keith Jarrett"
+  },
+  {
+   "item_id": 530,
+   "guid": "gkj2",
+   "seccion": 18,
+   "titulo": "The Köln Concert",
+   "artista_id": 500,
+   "anyo": 1975,
+   "artista_nombre": "Keith Jarrett"
+  },
+  {
+   "item_id": 540,
+   "guid": "gkj3",
+   "seccion": 18,
+   "titulo": "Facing You",
+   "artista_id": 500,
+   "anyo": 1972,
+   "artista_nombre": "Keith Jarrett"
+  },
+  {
+   "item_id": 550,
+   "guid": "gva2",
+   "seccion": 18,
+   "titulo": "Rap'In Madrid",
+   "artista_id": 500,
+   "anyo": 2001
+  }
+ ],
+ "pistas": [
+  {
+   "item_id": 300,
+   "guid": "g1",
+   "seccion": 18,
+   "titulo": "Cometa",
+   "album_id": 200,
+   "indice": 1,
+   "duracion_ms": 180000
+  },
+  {
+   "item_id": 301,
+   "guid": "g2",
+   "seccion": 18,
+   "titulo": "Meteoro",
+   "album_id": 200,
+   "indice": 2,
+   "duracion_ms": 240000
+  },
+  {
+   "item_id": 302,
+   "guid": "g3",
+   "seccion": 18,
+   "titulo": "Eclipse",
+   "album_id": 200,
+   "indice": 3,
+   "duracion_ms": 200000
+  },
+  {
+   "item_id": 511,
+   "guid": "gf1",
+   "seccion": 18,
+   "titulo": "Tema fantasma",
+   "album_id": 510,
+   "indice": 1,
+   "duracion_ms": 150000
+  },
+  {
+   "item_id": 611,
+   "guid": "gv1",
+   "seccion": 18,
+   "titulo": "Tema de recopilatorio",
+   "album_id": 610,
+   "indice": 1,
+   "duracion_ms": 160000
+  },
+  {
+   "item_id": 521,
+   "guid": "gkj1t",
+   "seccion": 18,
+   "titulo": "So Tender",
+   "album_id": 520,
+   "indice": 1,
+   "duracion_ms": 180000
+  },
+  {
+   "item_id": 531,
+   "guid": "gkj2t",
+   "seccion": 18,
+   "titulo": "Part I",
+   "album_id": 530,
+   "indice": 1,
+   "duracion_ms": 180000
+  },
+  {
+   "item_id": 541,
+   "guid": "gkj3t",
+   "seccion": 18,
+   "titulo": "In Front",
+   "album_id": 540,
+   "indice": 1,
+   "duracion_ms": 180000
+  },
+  {
+   "item_id": 551,
+   "guid": "gva2a",
+   "seccion": 18,
+   "titulo": "Uno",
+   "album_id": 550,
+   "indice": 1,
+   "duracion_ms": 180000
+  },
+  {
+   "item_id": 552,
+   "guid": "gva2b",
+   "seccion": 18,
+   "titulo": "Dos",
+   "album_id": 550,
+   "indice": 2,
+   "duracion_ms": 180000
+  }
+ ],
+ "etiquetas": [
+  {
+   "tipo_item": 8,
+   "item_id": 100,
+   "clase": "genero",
+   "valor": "Jazz"
+  },
+  {
+   "tipo_item": 10,
+   "item_id": 300,
+   "clase": "mood",
+   "valor": "Hypnotic"
+  }
+ ],
+ "similares": [
+  {
+   "artista_id": 100,
+   "similar": "Otro Astro"
+  }
+ ],
+ "ajustes": [
+  {
+   "cuenta": 1,
+   "guid": "g1",
+   "tipo": 10,
+   "rating": 10,
+   "visto_n": 4,
+   "saltos": 0,
+   "ultimo_visto": 1700086400
+  },
+  {
+   "cuenta": 1,
+   "guid": "g2",
+   "tipo": 10,
+   "visto_n": 2,
+   "saltos": 5,
+   "ultimo_visto": 1700172800,
+   "ultimo_salto": 1700172800
+  }
+ ]
+}

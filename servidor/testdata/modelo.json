@@ -1,0 +1,963 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. No se edita a mano.",
+ "anioActual": 2026,
+ "slimTrack": [
+  {
+   "md": {
+    "ratingKey": "501",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "parentTitle": "Álbum",
+    "grandparentTitle": "Artista",
+    "originalTitle": "Intérprete",
+    "parentIndex": 2,
+    "index": 1,
+    "duration": 200000,
+    "parentYear": 1987,
+    "year": 1987,
+    "addedAt": 1600000000000,
+    "updatedAt": 1600000000000,
+    "parentThumb": "/library/metadata/51/thumb/1",
+    "thumb": "/library/metadata/51/thumb/2",
+    "userRating": 8,
+    "viewCount": 3,
+    "lastViewedAt": 1600000000000,
+    "lastRatedAt": 1600000000000,
+    "Media": [
+     {
+      "audioCodec": "flac",
+      "bitrate": 1000,
+      "Part": [
+       {
+        "file": "/m/Artista - 1987 - Álbum/01.flac",
+        "size": 100,
+        "key": "/library/parts/1/1/01.flac",
+        "container": "flac"
+       }
+      ]
+     }
+    ]
+   },
+   "salida": {
+    "k": 501,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "Álbum",
+    "bk": 51,
+    "n": 1,
+    "d": 200000,
+    "y": 1987,
+    "ad": 1600000000000,
+    "th": "/library/metadata/51/thumb/1",
+    "f": "/m/Artista - 1987 - Álbum/01.flac",
+    "z": 100,
+    "c": "flac",
+    "p": "/library/parts/1/1/01.flac",
+    "oa": "Intérprete",
+    "dn": 2,
+    "r": 8,
+    "vc": 3,
+    "lv": 1600000000000,
+    "rt": 1600000000000,
+    "br": 1000
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "502"
+   },
+   "salida": {
+    "k": 502,
+    "t": "",
+    "a": "",
+    "ak": 0,
+    "b": "",
+    "bk": 0,
+    "n": 0,
+    "d": 0,
+    "y": 0,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "503",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "originalTitle": "Artista",
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 503,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "504",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentIndex": 1,
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 504,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "505",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "userRating": 0,
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 505,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": "",
+    "r": 0
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "506",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "userRating": 7.5,
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 506,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": "",
+    "r": 7.5
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "507",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "userRating": null,
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 507,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "508",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "Media": [
+     {
+      "audioCodec": "flac"
+     }
+    ]
+   },
+   "salida": {
+    "k": 508,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "flac",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "509",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "Media": [
+     {
+      "audioCodec": "flac",
+      "Part": [
+       {
+        "size": 10
+       }
+      ]
+     }
+    ]
+   },
+   "salida": {
+    "k": 509,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 10,
+    "c": "flac",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "510",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "Media": [
+     {
+      "audioCodec": "flac",
+      "Part": [
+       {
+        "duration": 123456
+       }
+      ]
+     }
+    ]
+   },
+   "salida": {
+    "k": 510,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 123456,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "flac",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "511",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 0,
+    "year": 1999
+   },
+   "salida": {
+    "k": 511,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1999,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "512",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "Media": [
+     {
+      "Part": [
+       {
+        "file": "/m/Artista - 1987 - Álbum/01.flac"
+       }
+      ]
+     }
+    ]
+   },
+   "salida": {
+    "k": 512,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "/m/Artista - 1987 - Álbum/01.flac",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "513",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "thumb": "/library/metadata/51/thumb/3"
+   },
+   "salida": {
+    "k": 513,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "/library/metadata/51/thumb/3",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "514",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "Media": [
+     {
+      "Part": [
+       {
+        "file": "/m/x/01.flac",
+        "container": "m4a"
+       }
+      ]
+     }
+    ]
+   },
+   "salida": {
+    "k": 514,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "/m/x/01.flac",
+    "z": 0,
+    "c": "m4a",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": 42,
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 42,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "515",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "abc",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987
+   },
+   "salida": {
+    "k": 515,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 0,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "516",
+    "parentRatingKey": "51",
+    "grandparentRatingKey": "61",
+    "title": "Tema",
+    "grandparentTitle": "Artista",
+    "parentYear": 1987,
+    "viewCount": 0,
+    "lastViewedAt": 0
+   },
+   "salida": {
+    "k": 516,
+    "t": "Tema",
+    "a": "Artista",
+    "ak": 61,
+    "b": "",
+    "bk": 51,
+    "n": 0,
+    "d": 0,
+    "y": 1987,
+    "ad": 0,
+    "th": "",
+    "f": "",
+    "z": 0,
+    "c": "",
+    "p": ""
+   }
+  }
+ ],
+ "slimAlbum": [
+  {
+   "md": {
+    "ratingKey": "71",
+    "title": "Álbum",
+    "parentTitle": "Artista",
+    "parentRatingKey": "61",
+    "year": 1987,
+    "duration": 200000,
+    "thumb": "/library/metadata/71/thumb/a",
+    "parentThumb": "/library/metadata/61/thumb/a",
+    "addedAt": 1600000000000,
+    "Genre": [
+     {
+      "tag": "Rock"
+     },
+     {
+      "tag": "Pop"
+     }
+    ],
+    "studio": "Estudio"
+   },
+   "salida": {
+    "k": 71,
+    "t": "Álbum",
+    "a": "Artista",
+    "ak": 61,
+    "y": 1987,
+    "d": 200000,
+    "th": "/library/metadata/71/thumb/a",
+    "ad": 1600000000000,
+    "g": [
+     "Rock",
+     "Pop"
+    ],
+    "st": "Estudio"
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "72",
+    "title": "Álbum",
+    "parentTitle": "Artista",
+    "parentRatingKey": "61",
+    "year": 1990,
+    "Genre": []
+   },
+   "salida": {
+    "k": 72,
+    "t": "Álbum",
+    "a": "Artista",
+    "ak": 61,
+    "y": 1990,
+    "d": 0,
+    "th": "",
+    "ad": 0,
+    "g": [],
+    "st": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "73",
+    "title": "Álbum",
+    "parentTitle": "Artista",
+    "parentRatingKey": "61",
+    "year": 1991,
+    "parentThumb": "/library/metadata/61/thumb/b"
+   },
+   "salida": {
+    "k": 73,
+    "t": "Álbum",
+    "a": "Artista",
+    "ak": 61,
+    "y": 1991,
+    "d": 0,
+    "th": "/library/metadata/61/thumb/b",
+    "ad": 0,
+    "g": [],
+    "st": ""
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "74",
+    "title": "Álbum",
+    "parentTitle": "Artista",
+    "parentRatingKey": "61",
+    "thumb": "/library/metadata/74/thumb/a"
+   },
+   "salida": {
+    "k": 74,
+    "t": "Álbum",
+    "a": "Artista",
+    "ak": 61,
+    "y": 0,
+    "d": 0,
+    "th": "/library/metadata/74/thumb/a",
+    "ad": 0,
+    "g": [],
+    "st": ""
+   }
+  }
+ ],
+ "slimPlaylist": [
+  {
+   "md": {
+    "ratingKey": "81",
+    "title": "Lista",
+    "smart": true,
+    "leafCount": 10,
+    "duration": 200000,
+    "thumb": "/library/metadata/81/thumb/a",
+    "summary": "Resumen",
+    "updatedAt": 1600000000000,
+    "addedAt": 1600000000000
+   },
+   "salida": {
+    "key": 81,
+    "title": "Lista",
+    "smart": true,
+    "leafCount": 10,
+    "duration": 200000,
+    "thumb": "/library/metadata/81/thumb/a",
+    "summary": "Resumen",
+    "updatedAt": 1600000000000,
+    "addedAt": 1600000000000
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "82",
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   },
+   "salida": {
+    "key": 82,
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "83",
+    "title": "Lista",
+    "smart": 1,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   },
+   "salida": {
+    "key": 83,
+    "title": "Lista",
+    "smart": true,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "84",
+    "title": "Lista",
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   },
+   "salida": {
+    "key": 84,
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "85",
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "composite": "/library/metadata/85/composite",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   },
+   "salida": {
+    "key": 85,
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/library/metadata/85/composite",
+    "summary": "s",
+    "updatedAt": 1,
+    "addedAt": 1
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "86",
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "updatedAt": 1,
+    "addedAt": 1
+   },
+   "salida": {
+    "key": 86,
+    "title": "Lista",
+    "smart": false,
+    "leafCount": 1,
+    "duration": 1000,
+    "thumb": "/t",
+    "summary": "",
+    "updatedAt": 1,
+    "addedAt": 1
+   }
+  }
+ ],
+ "slimCollection": [
+  {
+   "md": {
+    "ratingKey": "91",
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "childCount": 5,
+    "thumb": "/t",
+    "summary": "s",
+    "minYear": "1990",
+    "maxYear": "1999",
+    "updatedAt": 1600000000000,
+    "addedAt": 1600000000000
+   },
+   "salida": {
+    "key": 91,
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "leafCount": 5,
+    "thumb": "/t",
+    "summary": "s",
+    "minYear": 1990,
+    "maxYear": 1999,
+    "updatedAt": 1600000000000,
+    "addedAt": 1600000000000
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "92",
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "childCount": 0,
+    "minYear": "1980",
+    "maxYear": "1989"
+   },
+   "salida": {
+    "key": 92,
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "leafCount": 0,
+    "thumb": "",
+    "summary": "",
+    "minYear": 1980,
+    "maxYear": 1989,
+    "updatedAt": 0,
+    "addedAt": 0
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "93",
+    "title": "Colección",
+    "subtype": "album",
+    "childCount": 1
+   },
+   "salida": {
+    "key": 93,
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "leafCount": 1,
+    "thumb": "",
+    "summary": "",
+    "minYear": 0,
+    "maxYear": 0,
+    "updatedAt": 0,
+    "addedAt": 0
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "94",
+    "title": "Colección",
+    "subtype": "album",
+    "minYear": "1990"
+   },
+   "salida": {
+    "key": 94,
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "leafCount": 0,
+    "thumb": "",
+    "summary": "",
+    "minYear": 1990,
+    "maxYear": 0,
+    "updatedAt": 0,
+    "addedAt": 0
+   }
+  },
+  {
+   "md": {
+    "ratingKey": "95",
+    "title": "Colección",
+    "subtype": "album",
+    "childCount": 2
+   },
+   "salida": {
+    "key": 95,
+    "title": "Colección",
+    "smart": false,
+    "subtype": "album",
+    "leafCount": 2,
+    "thumb": "",
+    "summary": "",
+    "minYear": 0,
+    "maxYear": 0,
+    "updatedAt": 0,
+    "addedAt": 0
+   }
+  }
+ ],
+ "blurColors": [
+  {
+   "md": {
+    "UltraBlurColors": {
+     "topLeft": "112233",
+     "topRight": "445566",
+     "bottomRight": "778899",
+     "bottomLeft": "aabbcc"
+    }
+   },
+   "salida": "112233,445566,778899,aabbcc"
+  },
+  {
+   "md": {
+    "UltraBlurColors": {
+     "topLeft": "AABBCC",
+     "topRight": "445566",
+     "bottomRight": "778899",
+     "bottomLeft": "aabbcc"
+    }
+   },
+   "salida": "AABBCC,445566,778899,aabbcc"
+  },
+  {
+   "md": {
+    "UltraBlurColors": {
+     "topLeft": "12345",
+     "topRight": "445566",
+     "bottomRight": "778899",
+     "bottomLeft": "aabbcc"
+    }
+   },
+   "salida": ""
+  },
+  {
+   "md": {
+    "UltraBlurColors": {
+     "topRight": "445566",
+     "bottomRight": "778899",
+     "bottomLeft": "aabbcc"
+    }
+   },
+   "salida": ""
+  },
+  {
+   "md": {},
+   "salida": ""
+  }
+ ]
+}

@@ -1,0 +1,254 @@
+/* Playlists: soltar una imagen sobre la carátula (tarea 31), el paso «Encuadre»
+ * (tarea 33) y el módulo «Apuntes» (tarea 32). Diseño exacto en
+ * docs/modulos/playlists-grafico.md; aquí está tal cual. Se carga antes que las
+ * reglas de app.css (@import), así que lo que pisa algo de la casa lleva doble
+ * clase (.rail-fila.apunte, .editor-arte.encima, .modal.editor-paso-recorte). */
+
+/* ---- 1. Tokens ---------------------------------------------------------- */
+
+:root {
+  /* Paso «Encuadre» */
+  --recorte-modal: 720px;                                       /* ancho del editor en ese paso */
+  --recorte-lado: clamp(240px, calc(85vh - 200px), 440px);      /* caja máxima de la imagen; 200 = título + ayuda + botones + rellenos */
+  --recorte-previa: 212px;                                      /* columna de vista previa (la fila del carril mide 220) */
+  --recorte-cabecera: 120px;                                    /* vista previa de la cabecera (la real mide 216) */
+  --recorte-min-css: 72px;                                      /* lado mínimo del cuadro en pantalla */
+  --recorte-tirador: 32px;                                      /* zona de acierto de cada esquina */
+  --recorte-fuera: 16px;                                        /* cuánto sale esa zona por fuera de la esquina */
+  --recorte-velo: rgb(6 7 11 / .68);                            /* lo que queda fuera del cuadro */
+
+  /* Soltar sobre la carátula */
+  --soltar-velo: rgb(10 12 18 / .78);                           /* velo con un fichero arrastrándose por el diálogo */
+  --soltar-velo-encima: rgb(42 36 24 / .84);                    /* velo con el fichero encima: noche con un punto de oro */
+}
+@media (pointer: coarse) {
+  :root { --recorte-min-css: 88px; --recorte-tirador: 44px; --recorte-fuera: 28px; }
+}
+
+/* ---- 5.A Soltar una imagen sobre la carátula (tarea 31) ---------------- */
+
+.editor.arrastrando .editor-arte { outline: 2px dashed var(--ember); outline-offset: 3px; border-radius: var(--r-sm); }
+.editor.arrastrando .editor-arte-velo { opacity: 1; background: var(--soltar-velo); }
+.editor.arrastrando .editor-arte-velo svg { color: var(--ember); }
+.editor.arrastrando .editor-arte.encima { outline-style: solid; transform: scale(1.04); transition: transform .14s var(--ease-out); }
+.editor.arrastrando .editor-arte.encima .editor-arte-velo { background: var(--soltar-velo-encima); }
+.editor.arrastrando.no .editor-arte { outline-color: var(--danger-2); }
+.editor.arrastrando.no .editor-arte-velo svg { color: var(--danger-2); }
+.editor-arte.leyendo .editor-arte-velo { opacity: 1; background: var(--soltar-velo); }
+.editor-arte.error { border-color: var(--danger); animation: editor-sacudida .32s var(--ease); }
+.editor-arte.error .editor-arte-velo { opacity: 1; background: var(--soltar-velo); }
+.editor-arte.error .editor-arte-velo svg { color: var(--danger-2); }
+@keyframes editor-sacudida { 20%, 60% { translate: -3px 0; } 40%, 80% { translate: 3px 0; } }
+
+/* «Cambiar encuadre»: solo si la imagen elegida no era cuadrada */
+.editor-reencuadrar {
+  display: block; width: 118px; height: 28px; margin-top: 6px;
+  font-size: 12px; font-weight: 500; color: var(--paper-2); text-align: center; border-radius: var(--r-xs);
+}
+.editor-reencuadrar:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) { .editor-reencuadrar { height: 44px; margin-top: 0; } }
+
+/* Pista bajo el nombre: solo donde se puede arrastrar */
+.editor-pista { font-size: 11.5px; color: var(--paper-3); line-height: 1.45; margin: 0 0 4px !important; }
+@media (hover: none) { .editor-pista { display: none; } }
+
+/* ---- 5.A.2 Subiendo ----------------------------------------------------- */
+
+.rail-fila.subiendo .rail-cover, .hero-arte.subiendo { animation: pulso 1.4s ease-in-out infinite; }
+
+/* ---- 5.A.3 Carátula de la cabecera de una playlist (tarea 43) ----------- */
+
+/* La misma zona de soltar que el editor (§5.A), pero con la forma y el tamaño
+ * de `.hero-arte` (216 px) y el texto que pide la tarea. La envoltura solo
+ * existe en la vista de una playlist editable; el JS enciende `.soltando` al
+ * entrar el arrastre y `.encima` cuando el puntero está sobre la carátula.
+ * El velo va en absoluto encima de la carátula para que NUNCA cuente en el
+ * tamaño de la caja: dentro del flujo, su icono y su texto la hinchaban en
+ * reposo y la encogían al arrastrar, y la página entera saltaba (tarea 89).
+ * `display: grid` solo quita el hueco de línea bajo el `<img>`. */
+.hero-arte-soltar { position: relative; display: grid; flex-shrink: 0; border-radius: var(--r); }
+.hero-arte-soltar.soltando { outline: 2px dashed var(--ember); outline-offset: 3px; }
+.hero-arte-soltar.soltando.encima { outline-style: solid; transform: scale(1.04); transition: transform .14s var(--ease-out); }
+.hero-arte-velo {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  position: absolute; inset: 0; padding: 0 14px; opacity: 0; pointer-events: none; text-align: center;
+  border-radius: var(--r); background: var(--soltar-velo);
+  color: var(--paper); font: 600 11px/1.4 var(--sans); letter-spacing: .04em;
+  transition: opacity .12s;
+}
+.hero-arte-soltar.soltando .hero-arte-velo { opacity: 1; }
+.hero-arte-soltar.encima .hero-arte-velo { background: var(--soltar-velo-encima); }
+.hero-arte-velo svg { width: 26px; height: 26px; }
+.hero-arte-soltar.soltando .hero-arte-velo svg { color: var(--ember); }
+
+/* ---- 5.B Paso «Encuadre» (tarea 33) ------------------------------------ */
+
+.modal.editor-paso-recorte { width: var(--recorte-modal); }
+.recorte { display: grid; grid-template-columns: auto var(--recorte-previa); gap: 24px; align-items: start; animation: fade .16s ease; }
+.recorte-ayuda { font-size: 12.5px; color: var(--paper-2); line-height: 1.5; margin: -6px 0 12px !important; }
+
+.recorte-marco {
+  width: calc(var(--recorte-lado) + 32px); height: calc(var(--recorte-lado) + 32px);
+  display: grid; place-items: center; background: var(--ink-0); border-radius: var(--r-sm);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.recorte-escena { position: relative; }
+.recorte-imagen { position: absolute; inset: 0; overflow: hidden; }
+.recorte-imagen img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.recorte-velo { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 9999px var(--recorte-velo); pointer-events: none; }
+
+.recorte-cuadro {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; cursor: move; touch-action: none;
+  border: 1.5px solid var(--paper);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .25);   /* el filete oscuro lo separa de fondos blancos */
+  will-change: transform; animation: recorte-in .2s var(--ease-out);
+}
+.recorte-cuadro:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 0; }
+.recorte-cuadro.activo { border-color: var(--ember); }
+.recorte-marco.moviendo, .recorte-marco.moviendo .recorte-cuadro { cursor: grabbing; }
+@keyframes recorte-in { from { opacity: 0; scale: .96; } }
+
+/* Tercios: solo mientras se mueve o se cambia el tamaño, y 600 ms después */
+.recorte-tercios {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .12s;
+  --l: rgb(255 255 255 / .38);
+  background:
+    linear-gradient(to right, transparent calc(33.333% - .5px), var(--l) 0 calc(33.333% + .5px), transparent 0 calc(66.667% - .5px), var(--l) 0 calc(66.667% + .5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(33.333% - .5px), var(--l) 0 calc(33.333% + .5px), transparent 0 calc(66.667% - .5px), var(--l) 0 calc(66.667% + .5px), transparent 0);
+}
+.recorte-cuadro.activo .recorte-tercios { opacity: 1; }
+
+/* Tiradores: zona de acierto invisible centrada hacia fuera; se ve una escuadra de 18 px y 3 px de grueso */
+.recorte-tirador { position: absolute; width: var(--recorte-tirador); height: var(--recorte-tirador); }
+.recorte-tirador::before {
+  content: ''; position: absolute; width: 18px; height: 18px; border: 0 solid var(--paper);
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / .7));
+}
+.recorte-tirador[data-esquina="nw"] { left: calc(var(--recorte-fuera) * -1); top: calc(var(--recorte-fuera) * -1); cursor: nwse-resize; }
+.recorte-tirador[data-esquina="ne"] { right: calc(var(--recorte-fuera) * -1); top: calc(var(--recorte-fuera) * -1); cursor: nesw-resize; }
+.recorte-tirador[data-esquina="sw"] { left: calc(var(--recorte-fuera) * -1); bottom: calc(var(--recorte-fuera) * -1); cursor: nesw-resize; }
+.recorte-tirador[data-esquina="se"] { right: calc(var(--recorte-fuera) * -1); bottom: calc(var(--recorte-fuera) * -1); cursor: nwse-resize; }
+.recorte-tirador[data-esquina="nw"]::before { left: calc(var(--recorte-fuera) - 3px); top: calc(var(--recorte-fuera) - 3px); border-left-width: 3px; border-top-width: 3px; }
+.recorte-tirador[data-esquina="ne"]::before { right: calc(var(--recorte-fuera) - 3px); top: calc(var(--recorte-fuera) - 3px); border-right-width: 3px; border-top-width: 3px; }
+.recorte-tirador[data-esquina="sw"]::before { left: calc(var(--recorte-fuera) - 3px); bottom: calc(var(--recorte-fuera) - 3px); border-left-width: 3px; border-bottom-width: 3px; }
+.recorte-tirador[data-esquina="se"]::before { right: calc(var(--recorte-fuera) - 3px); bottom: calc(var(--recorte-fuera) - 3px); border-right-width: 3px; border-bottom-width: 3px; }
+.recorte-cuadro.activo .recorte-tirador::before { border-color: var(--ember); }
+
+/* Vista previa: fondos CSS, no lienzo, para que siga al cuadro a 60 fps */
+.recorte-previa { display: flex; flex-direction: column; gap: 6px; min-height: 100%; }
+.recorte-rotulo { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); }
+.recorte-rotulo + * { margin-bottom: 12px; }
+.recorte-fila { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--r-sm); background: var(--ink-0); }
+.recorte-mini {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--r-xs);
+  background: var(--ink-2) no-repeat; box-shadow: 0 1px 4px rgb(0 0 0 / .4);
+}
+.recorte-fila-n { min-width: 0; flex: 1; display: grid; }
+.recorte-fila-t { font-size: 12.5px; font-weight: 500; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recorte-fila-s { font-size: 10.5px; color: var(--paper-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recorte-fila.apunte { padding: 4px 8px 4px 10px; gap: 9px; }
+.recorte-fila.apunte .recorte-mini { width: 24px; height: 24px; box-shadow: none; filter: saturate(.6); }
+.recorte-fila.apunte .recorte-fila-t { font-size: 12px; font-weight: 450; color: var(--paper-2); }
+.recorte-grande {
+  width: var(--recorte-cabecera); height: var(--recorte-cabecera); border-radius: 6px;
+  background: var(--ink-2) no-repeat; box-shadow: var(--sombra);
+}
+.recorte-medida { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 500; color: var(--paper-2); margin: 0 !important; }
+.recorte-aviso { display: flex; gap: 6px; align-items: flex-start; font-size: 11.5px; line-height: 1.4; color: var(--ember); margin: 0 !important; }
+.recorte-aviso svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+.recorte-teclas { margin: auto 0 0 !important; font-size: 11px; line-height: 1.5; color: var(--paper-3); }
+@media (hover: none) { .recorte-teclas { display: none; } }
+.modal.editor-paso-recorte .modal-actions .btn { min-width: 112px; }
+
+/* Al centrar el cuadro en lo oscurecido, la transición de .16s */
+.recorte-cuadro.salta, .recorte-velo.salta { transition: transform .16s var(--ease-out), width .16s var(--ease-out), height .16s var(--ease-out); }
+
+/* ---- 5.B.7 Móvil -------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  :root { --recorte-lado: min(calc(100vw - 64px), calc(100dvh - 330px)); }
+  .modal.editor-paso-recorte {
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .modal.editor-paso-recorte .recorte { grid-template-columns: 1fr; gap: 14px; justify-items: center; flex: 1; align-content: start; }
+  .recorte-previa { display: grid; grid-template-columns: 1fr 72px; grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 6px; width: 100%; min-height: 0; }
+  .recorte-previa > .recorte-rotulo.columna { grid-area: 1 / 1; }
+  .recorte-previa > .recorte-fila { grid-area: 2 / 1; align-self: start; margin: 0; }
+  .recorte-previa > .recorte-rotulo.cabecera { grid-area: 1 / 2; }
+  .recorte-previa > .recorte-grande { grid-area: 2 / 2; width: 72px; height: 72px; border-radius: 4px; margin: 0; }
+  .recorte-previa > .recorte-medida { grid-area: 3 / 1 / 4 / 3; }
+  .recorte-previa > .recorte-aviso { grid-area: 4 / 1 / 5 / 3; }
+  .modal.editor-paso-recorte .modal-actions { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; padding-top: 18px; }
+  .modal.editor-paso-recorte .modal-actions .btn { height: 44px; }
+}
+
+/* ---- 5.C Módulo «Apuntes» (tarea 32) ----------------------------------- */
+
+.rail-apuntes-sep { height: 1px; background: var(--rule); margin: 10px 10px 4px; }
+.rail-apuntes-cab {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px 0 10px;
+  border-radius: var(--r-sm); color: var(--paper-3); text-align: left;
+  transition: color .12s, background .12s;
+}
+.rail-apuntes-cab:hover { color: var(--paper-2); background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.rail-apuntes-cab svg { width: 12px; height: 12px; flex-shrink: 0; transition: transform .2s var(--ease-out); }
+.rail-apuntes[data-abierto="true"] .rail-apuntes-cab svg { transform: rotate(90deg); }
+.rail-apuntes-t {
+  flex: 1; min-width: 0; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+}
+.rail-apuntes-n { font-size: 10.5px; }
+/* Plegada y con la playlist abierta dentro: un punto de oro dice dónde estás */
+.rail-apuntes-cab.contiene-on .rail-apuntes-t::after {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 7px; vertical-align: 2px;
+  border-radius: 50%; background: var(--ember);
+}
+.rail-apuntes-cab.destello { animation: apuntes-destello 1.2s var(--ease) both; }
+@keyframes apuntes-destello {
+  0%, 45% { background: color-mix(in srgb, var(--ember) 18%, transparent); color: var(--ember); }
+  100% { background: transparent; }
+}
+
+.rail-apuntes-caja { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s var(--ease-out); }
+.rail-apuntes[data-abierto="true"] .rail-apuntes-caja { grid-template-rows: 1fr; }
+.rail-apuntes-lista { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .22s; }
+.rail-apuntes[data-abierto="true"] .rail-apuntes-lista { visibility: visible; transition-delay: 0s; }
+
+.rail-fila.apunte { gap: 9px; padding: 4px 8px 4px 10px; }
+.rail-fila.apunte .rail-cover { width: 24px; height: 24px; box-shadow: none; filter: saturate(.6); transition: filter .12s; }
+.rail-fila.apunte .rail-cover svg { width: 12px; height: 12px; }
+.rail-fila.apunte .rail-fila-t { font-size: 12px; font-weight: 450; color: var(--paper-2); }
+.rail-fila.apunte:hover .rail-fila-t { color: var(--paper); }
+.rail-fila.apunte.on .rail-fila-t { color: var(--ember); }
+.rail-fila.apunte:hover .rail-cover, .rail-fila.apunte.on .rail-cover { filter: none; }
+.rail-fila.recien { animation: apuntes-destello 1.2s var(--ease) both; }
+
+@media (pointer: coarse) {
+  .rail-apuntes-cab { height: 44px; }
+  .rail-fila.apunte { min-height: 44px; }
+}
+
+/* Apuntes en el menú «Añadir a playlist» */
+.menu-item.apunte { color: var(--paper-2); }
+.menu-item.apunte:hover:not(:disabled) { color: var(--paper); }
+
+/* Casilla «En Apuntes» del editor */
+.modal .casilla.editor-apunte { margin: 2px 0 6px; }
+
+/* ---- 6.3 Movimiento reducido -------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .recorte, .recorte-cuadro { animation: none; }
+  .recorte-cuadro.salta, .recorte-velo.salta, .recorte-tercios { transition: none; }
+  .editor.arrastrando .editor-arte.encima { transform: none; transition: none; }
+  .editor-arte.error { animation: none; }
+  .hero-arte-soltar.encima { transform: none; transition: none; }
+  .hero-arte-velo { transition: none; }
+  .rail-fila.subiendo .rail-cover, .hero-arte.subiendo { animation: none; opacity: .55; }
+  .rail-apuntes-caja, .rail-apuntes-cab svg { transition: none; }
+  .rail-apuntes-cab.destello, .rail-fila.recien { animation: none; }
+}

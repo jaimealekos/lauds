@@ -1,0 +1,197 @@
+/* Ventana «Acerca de»: la casete en el centro y la ficha debajo
+   (docs/modulos/acerca-grafico.md, §§2, 6, 7.7 y 8). Los textos llevan
+   .modal.acerca delante: .modal p y .modal h3 (app.css) les ganarían. */
+
+:root {
+  --acerca-ancho: 600px;           /* ancho de la ventana en escritorio */
+  --acerca-casete: 440px;          /* ancho de la ilustración; alto = ancho × 520/680 */
+  --acerca-tinta: #e6e3d8;         /* trazo de la ilustración: --paper un 5 % más apagado, para que el oro destaque */
+  --acerca-acento: #e8c268;        /* = --ember: rotulador y franja */
+  --acerca-halo: rgb(232 194 104 / .13);   /* --ember al 13 %, el resplandor tras la casete */
+  --acerca-fondo-alto: #1b2030;    /* arriba del degradado de la ventana */
+}
+@media (max-height: 960px) { :root { --acerca-casete: 360px; } }
+@media (max-height: 820px) { :root { --acerca-casete: 300px; } }
+
+.modal.acerca {
+  position: relative;
+  width: var(--acerca-ancho); max-width: calc(100vw - 40px);
+  max-height: calc(100dvh - 40px); padding: 0;
+  overflow: hidden auto; overscroll-behavior: contain;
+  background: radial-gradient(120% 70% at 50% 0%, var(--acerca-fondo-alto) 0%, var(--ink-1) 58%, var(--ink-0) 100%);
+  box-shadow: var(--sombra), inset 0 1px 0 rgb(255 255 255 / .05);
+  animation: acerca-in .42s var(--ease-out) both;
+  text-align: center;
+}
+/* doble clase: acerca.css se importa antes que app.css y .accion ganaría a igual especificidad */
+.accion.acerca-cerrar { position: absolute; top: 12px; right: 12px; z-index: 2; color: var(--paper-2); border-color: transparent; }
+.accion.acerca-cerrar:active { transform: scale(.94); }
+
+.acerca-escenario { position: relative; display: flex; justify-content: center; padding: 36px 48px 6px; }
+.acerca-halo {
+  position: absolute; left: 50%; top: 50%; width: 520px; height: 400px; translate: -50% -48%;
+  background: radial-gradient(closest-side, var(--acerca-halo), rgb(232 194 104 / .04) 60%, transparent);
+  pointer-events: none; animation: acerca-halo-in 1.2s ease-out both;
+}
+.acerca-casete {
+  position: relative; width: min(var(--acerca-casete), 100%); aspect-ratio: 680 / 520;
+  overflow: hidden;   /* las capas que giran no agrandan el scroll de la ventana */
+  color: var(--acerca-tinta);
+  animation: acerca-casete-in .9s var(--ease-out) .08s both;
+}
+.acerca-casete svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.acerca-cuerpo { padding: 4px 32px 26px; }
+.acerca-cab { display: inline-flex; align-items: baseline; gap: 10px; margin: 0; }
+.acerca-marca { font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--paper); }
+.acerca-version {
+  font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 1; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums; color: var(--ember);
+  background: var(--ember-soft); border-radius: 999px; padding: 4px 9px; translate: 0 -4px;
+}
+
+.acerca-ficha {
+  display: grid; grid-template-columns: 1.25fr 1fr;
+  margin-top: 22px; padding: 16px 0;
+  border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2);
+  text-align: left;
+}
+.acerca-col { padding: 0 16px; min-width: 0; }
+.acerca-col + .acerca-col { border-left: 1px dashed var(--rule-2); }
+.acerca-col:first-child { padding-left: 0; }
+.acerca-col:last-child { padding-right: 0; }
+.modal.acerca .acerca-rotulo { margin: 0 0 10px; font-size: 10px; font-weight: 600; line-height: 1.45; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-3); }
+.acerca-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.acerca-lista li { display: grid; gap: 1px; }
+.acerca-nombre { font-size: 13px; font-weight: 550; line-height: 1.4; color: var(--paper); overflow-wrap: anywhere; }
+.modal.acerca .acerca-detalle { margin: 0; font-size: 12px; line-height: 1.45; color: var(--paper-2); }
+
+.acerca-modulos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.acerca-modulo {
+  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px 0 9px;
+  border-radius: 999px; background: color-mix(in srgb, var(--paper) 6%, transparent);
+  font-size: 12px; font-weight: 550; color: var(--paper);
+}
+.acerca-luz { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 6px 1px rgb(232 194 104 / .55); }
+.acerca-enlace { color: var(--ember); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.acerca-enlace:hover { color: var(--ember-2); }
+
+.acerca-enlaces { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.acerca-enlaces .btn svg { width: 15px; height: 15px; }
+.acerca-enlaces .btn svg:last-of-type { width: 12px; height: 12px; opacity: .7; margin-left: -2px; }
+
+.acerca-solo-lector {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@keyframes acerca-in { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+@keyframes acerca-halo-in { from { opacity: 0; scale: .7; } }
+@keyframes acerca-casete-in { from { opacity: 0; transform: translateY(26px) rotate(-3deg) scale(.94); } }
+@keyframes acerca-trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes acerca-secar { from { opacity: .6; } to { opacity: 0; } }
+@keyframes acerca-gota { from { stroke-width: 0; } }
+@keyframes acerca-tinta { from { opacity: 0; } }
+@keyframes acerca-escribir { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes acerca-barrido { from { translate: -100% 0; } 60%, to { translate: 165% 0; } }
+@keyframes acerca-reflejo-izq { 0%, 6% { opacity: .7; } 14% { opacity: 1; } 24%, 100% { opacity: .7; } }
+@keyframes acerca-reflejo-der { 0%, 38% { opacity: .7; } 46% { opacity: 1; } 56%, 100% { opacity: .7; } }
+@keyframes acerca-mota {
+  0% { translate: 0 0; opacity: 0; }
+  12%, 88% { opacity: var(--o); }
+  50% { translate: var(--dx) var(--dy); }
+  100% { translate: calc(var(--dx) * 1.7) calc(var(--dy) * -.5); opacity: 0; }
+}
+
+/* escritura a rotulador: cada trazo trae su inicio y su duración (--acs-ini, --acs-dur) */
+.acerca-casete { --acerca-pluma: .65s; }
+.acerca-casete .acs-trazo, .acerca-casete .acs-visto {
+  stroke-dasharray: 1 1;
+  animation: acerca-trazar var(--acs-dur) cubic-bezier(.35, 0, .45, 1) calc(var(--acerca-pluma) + var(--acs-ini)) both;
+}
+/* la cruz: su silueta se llena de tinta cuando el rotulador acaba el contorno */
+.acerca-casete .acs-relleno { animation: acerca-tinta var(--acs-dur) ease-out calc(var(--acerca-pluma) + var(--acs-ini)) both; }
+.acerca-casete .acs-gota { animation: acerca-gota .22s cubic-bezier(.2, .7, .3, 1) calc(var(--acerca-pluma) + var(--acs-ini)) both; }
+.acerca-casete .acs-humedo {
+  stroke-dasharray: 1 1;
+  animation:
+    acerca-trazar var(--acs-dur) cubic-bezier(.35, 0, .45, 1) calc(var(--acerca-pluma) + var(--acs-ini)) both,
+    acerca-secar 2.4s cubic-bezier(.55, 0, .8, .5) calc(var(--acerca-pluma) + var(--acs-ini) + var(--acs-dur)) both;
+}
+.acerca-casete #etiqueta-version { animation: acerca-escribir var(--acs-dur) cubic-bezier(.35, 0, .45, 1) calc(var(--acerca-pluma) + var(--acs-ini)) both; }
+
+/* capas de las piezas que se mueven (las crea acerca.js) */
+.acerca-capa { pointer-events: none; will-change: transform, opacity; }
+.acerca-capa-recorte { position: absolute; inset: 0; pointer-events: none; }
+.acerca-capa-temblor { opacity: 0; }
+.acerca-vivo .acs-extra { opacity: 1; transition: opacity .6s ease-out .98s; }
+@starting-style { .acerca-vivo .acs-extra { opacity: 0; } }
+
+/* el plástico de la ventana: barrido de luz y polvo */
+.acerca-cristal {
+  position: absolute; left: 17.206%; top: 41.731%; width: 65.588%; height: 31.538%;
+  border-radius: 4.26% / 11.59%; overflow: hidden; pointer-events: none;
+}
+.acerca-barrido {
+  position: absolute; left: 0; top: -20%; width: 60%; height: 140%;
+  background: linear-gradient(132deg, transparent 42%, rgb(255 255 255 / .045) 47%, rgb(255 255 255 / .075) 50%, rgb(255 255 255 / .045) 53%, transparent 58%);
+  translate: -100% 0; will-change: translate;
+  animation: acerca-barrido 14s linear 2.6s infinite;
+}
+.acerca-vivo .acerca-capa-reflejo-izq { opacity: .7; animation: acerca-reflejo-izq 14s linear 2.6s infinite; }
+.acerca-vivo .acerca-capa-reflejo-der { opacity: .7; animation: acerca-reflejo-der 14s linear 2.6s infinite; }
+.acerca-mota {
+  position: absolute; width: 1.5px; height: 1.5px; border-radius: 50%;
+  background: var(--acerca-tinta); opacity: 0; will-change: translate, opacity;
+  animation: acerca-mota var(--t) cubic-bezier(.45, .05, .55, .95) var(--d) infinite;
+}
+.acerca-mota:nth-of-type(2) { left: 22%; top: 30%; --dx: 14px; --dy: -9px;  --t: 23s; --d: -4s;  --o: .55; }
+.acerca-mota:nth-of-type(3) { left: 38%; top: 64%; --dx: -11px; --dy: -6px; --t: 29s; --d: -17s; --o: .4; width: 2px; height: 2px; }
+.acerca-mota:nth-of-type(4) { left: 51%; top: 22%; --dx: 9px; --dy: 11px;   --t: 19s; --d: -8s;  --o: .5; }
+.acerca-mota:nth-of-type(5) { left: 62%; top: 72%; --dx: 16px; --dy: -5px;  --t: 31s; --d: -25s; --o: .35; }
+.acerca-mota:nth-of-type(6) { left: 47%; top: 46%; --dx: -8px; --dy: 7px;   --t: 26s; --d: -12s; --o: .45; width: 1px; height: 1px; }
+.acerca-mota:nth-of-type(7) { left: 74%; top: 34%; --dx: -13px; --dy: 8px;  --t: 21s; --d: -2s;  --o: .5; }
+.acerca-dormido *, .acerca-dormido { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.acerca, .acerca-halo, .acerca-casete { animation: none; }
+  .acerca-casete .acs-trazo, .acerca-casete .acs-visto,
+  .acerca-casete .acs-humedo { animation: none; stroke-dasharray: none; }
+  .acerca-casete .acs-gota, .acerca-casete .acs-relleno, .acerca-casete #etiqueta-version { animation: none; }
+  .acerca-cristal { display: none; }
+}
+
+@media (max-height: 820px) { .acerca-escenario { padding-top: 28px; } }
+
+@media (max-width: 900px) {
+  .modal.acerca { width: min(var(--acerca-ancho), calc(100vw - 32px)); max-width: none; }
+}
+
+@media (max-width: 600px) {
+  .acerca-ficha { grid-template-columns: 1fr; row-gap: 16px; }
+  .acerca-col:first-child { padding-right: 0; }
+  .acerca-col + .acerca-col { border-left: 0; border-top: 1px dashed var(--rule-2); padding-top: 14px; padding-left: 0; }
+}
+
+@media (max-width: 480px) {
+  .modal-root:has(> .modal.acerca) { align-items: stretch; }
+  .modal.acerca {
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    border: 0; border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .accion.acerca-cerrar { top: calc(10px + env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; }
+  .acerca-escenario { padding: calc(52px + env(safe-area-inset-top)) 16px 4px; }
+  .acerca-halo { width: 360px; height: 280px; }
+  .acerca-cuerpo { padding: 4px 20px 24px; }
+  .acerca-marca { font-size: 30px; }
+  .acerca-col + .acerca-col { margin-top: 2px; }
+  .acerca-enlaces { flex-direction: column; align-items: stretch; }
+  .acerca-enlaces .btn { height: 44px; }
+}
+
+@media (pointer: coarse) {
+  .accion.acerca-cerrar { width: 44px; height: 44px; }
+  .acerca-enlaces .btn { height: 44px; padding: 0 20px; }
+  .acerca-enlace { display: inline-block; padding: 12px 0; margin: -12px 0; }
+}

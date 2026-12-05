@@ -1,0 +1,2821 @@
+/* lauds — sistema visual
+ *
+ * La paleta es la de starsmusic, su hermana: noche azulada (#0a0c12), tinta
+ * cálida (#f2f0e9) y un oro suave (#e8c268) como único acento. Se comparte a
+ * propósito, porque se pasa de una a otra sin salir de la pestaña y dos temas
+ * distintos harían que pareciesen dos programas cosidos con alambre.
+ *
+ * Sobre esa base, lo demás del color NO lo pone el tema: lo pone la música.
+ * Plex calcula cuatro colores por carátula y esos son los que tiñen el fondo de
+ * cada disco y cada artista, así que la interfaz cambia de temperatura según lo
+ * que suene sin analizar una sola imagen en el navegador.
+ *
+ * Tipografía: Bricolage Grotesque para los titulares (tiene eje óptico y de
+ * anchura: a tamaño grande se aprieta y gana carácter), Geist para la interfaz
+ * y Geist Mono para todo lo que sea número — tiempos, pistas, años —, que en un
+ * reproductor son media pantalla y bailan si no son tabulares.
+ *
+ * Nada de tarjetas con borde por todas partes: filetes de un píxel al 8%, como
+ * en una revista. Las carátulas van cuadradas, que es como son los discos.
+ */
+
+@import url('/css/fonts.css');
+@import url('/css/laudstats.css');
+@import url('/css/radio.css');
+@import url('/css/edicion.css');
+@import url('/css/soulseek.css');
+@import url('/css/playlists.css');
+@import url('/css/acerca.css');
+@import url('/css/podcasts.css');
+
+:root {
+  /* noche (mismos valores que starsmusic) */
+  --ink-0: #0a0c12;
+  --ink-1: #12151d;
+  --ink-2: #181c26;
+  --ink-3: #222734;
+
+  /* tinta */
+  --paper: #f2f0e9;
+  --paper-2: #b9b7ad;
+  --paper-3: #8a887f;
+  /* Un pelo por debajo de --paper-3, pero sin bajar de 4,5:1 sobre la noche:
+     por aquí pasan los subtítulos de 10,5 px y por debajo de ahí no se leen. */
+  --paper-4: #7c7a72;
+
+  /* oro */
+  --ember: #e8c268;
+  --ember-2: #f3d489;
+  --ember-soft: rgba(232, 194, 104, .14);
+  --ok: #199e70;
+  --danger: #e66767;
+
+  /* filetes */
+  --rule: rgba(255, 255, 255, .07);
+  --rule-2: rgba(255, 255, 255, .13);
+
+  /* color de la obra: lo pisa el JS en cada página */
+  --art-1: #2a3040;
+  --art-2: #2c2836;
+  --art-3: #1e2433;
+  --art-4: #332c3a;
+
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Bricolage Grotesque', var(--sans);
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --r-xs: 4px;
+  --r-sm: 7px;
+  --r: 10px;
+  --r-lg: 14px;
+
+  /* El tamaño de las tarjetas de una retícula. Lo mueve el control de la
+     barra de orden y lo escribe `ponerTamTarjeta` (main.js), igual que
+     `pintarAmbiente` escribe los colores de la obra. */
+  --tam-tarjeta: 158px;
+
+  --rail: 236px;
+  --bar: 84px;
+  --top: 56px;
+  --top2: 44px;
+
+  --ease: cubic-bezier(.22, .68, .3, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --sombra: 0 10px 40px rgba(0, 0, 0, .45);
+
+  /* mapa de la biblioteca: medidas */
+  --mapa-alto: 104px;           /* alto CSS del lienzo */
+  --mapa-franja: 28px;          /* lo que queda visible del lienzo con la banda pegada */
+  --mapa-relleno: 4px;          /* relleno vertical de la banda: aloja el anillo de foco */
+  --mapa-suelo: 3px;            /* franja bajo las barras: 1 px de aire + 2 px de subrayado */
+  --mapa-barras-min: 24px;      /* alto que siempre queda para las barras sobre las portadas */
+  --mapa-eje-alto: 20px;
+  --mapa-zoom-alto: 14px;       /* alto de la pista de zoom (zona de acierto) */
+  --mapa-sangria: 22px;         /* = relleno lateral de .vista-in */
+  --mapa-cursor-min: 2px;       /* ancho mínimo de la columna del cursor */
+  --mapa-marcador-ancho: 10px;
+  --mapa-marcador-alto: 7px;
+  --mapa-bocadillo-ancho: 296px;
+  --mapa-bocadillo-portada: 56px;
+
+  /* mapa de la biblioteca: colores que pinta el lienzo */
+  --mapa-sin-sonar: #e8c268;                  /* = --ember */
+  --mapa-sonado: rgba(242, 240, 233, .2);     /* tinta al 20 % */
+  --mapa-ventana: rgba(242, 240, 233, .08);
+  --mapa-subrayado: #f2f0e9;                  /* = --paper */
+  --mapa-base: rgba(255, 255, 255, .13);      /* = --rule-2 */
+  --mapa-cursor: #f2f0e9;
+  --mapa-cursor-filete: rgba(242, 240, 233, .6);
+  --mapa-cursor-margen: #0a0c12;              /* = --ink-0 */
+  --mapa-marcador: #f3d489;                   /* = --ember-2 */
+  --mapa-marcador-borde: #0a0c12;
+  --mapa-portada-vacia: #222734;              /* = --ink-3 */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+/* --------------------------------------------------------------- en iOS
+ *
+ * `100vh` en Safari cuenta la ventana SIN las barras que aparecen y
+ * desaparecen al hacer scroll, así que la barra de reproducción se iba por
+ * debajo del borde. `100dvh` mide lo que de verdad se ve en cada momento.
+ *
+ * `overscroll-behavior: none` quita el rebote elástico: en una aplicación a
+ * pantalla completa ese rebote deja ver el fondo del navegador y delata que
+ * esto es una web, además de disparar el «tirar para recargar».
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Los mandos no son texto que copiar: seleccionarlos sin querer al pulsar, o
+   que salte el menú de «copiar imagen», estorba más que ayuda. */
+button, .nav-item, .rail-fila, .tarjeta, .pista, .cola-fila, .barra, .rail {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* pero el texto de las fichas sí se puede seleccionar */
+.hero-txt, .escenario-txt { -webkit-user-select: text; user-select: text; }
+body {
+  /* El mismo cielo de starsmusic: un azul arriba a la derecha y un oro tenue
+     abajo a la izquierda sobre la noche. */
+  background:
+    radial-gradient(1200px 800px at 80% -10%, rgba(57, 90, 170, .12), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(232, 194, 104, .05), transparent 55%),
+    var(--ink-0);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+svg { display: block; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+::selection { background: color-mix(in srgb, var(--ember) 40%, transparent); }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: var(--r-xs); }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--paper) 13%, transparent);
+  border-radius: 6px; border: 3px solid transparent; background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--paper) 24%, transparent); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* tipografía de servicio -------------------------------------------------- */
+
+.rotulo {
+  font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--paper-3);
+}
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- armazón */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail) 1fr;
+  grid-template-rows: 1fr var(--bar);
+  height: 100vh;
+  height: 100dvh;
+  /* Ancla del tirador del carril, que vive fuera de `.rail` para no quedar
+     recortado por su `overflow-x: hidden`. */
+  position: relative;
+}
+
+/* ------------------------------------------------------------------- rail */
+
+/* Colocación explícita, no por orden de aparición. Con `display:none` un
+ * elemento sale de la retícula, y entonces el centro se colaba en la primera
+ * columna —la de la barra lateral, de 0 px en móvil— y la aplicación entera
+ * quedaba con ancho cero: pantalla en negro. Diciendo dónde va cada uno, da
+ * igual que la barra esté o no. */
+.rail {
+  grid-column: 1 / 2; grid-row: 1 / 2;
+  display: flex; flex-direction: column; min-height: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  /* Nunca scroll horizontal (tarea 47): los nombres largos se difuminan con
+     una máscara, no se desbordan. */
+  overflow-x: hidden;
+}
+.marca { display: flex; align-items: center; gap: 10px; padding: 17px 18px 14px; flex-shrink: 0; }
+.marca-icono { width: 26px; height: 26px; color: var(--ember); flex-shrink: 0; }
+.marca-txt {
+  font-family: var(--sans); font-weight: 300; font-size: 17px;
+  letter-spacing: .26em; color: var(--paper);
+}
+.marca-icono { filter: drop-shadow(0 0 14px rgba(232, 194, 104, .32)); }
+
+.nav { padding: 2px 10px 10px; flex-shrink: 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 8px 10px; border-radius: var(--r-sm);
+  color: var(--paper-2); font-size: 13px; font-weight: 500;
+  transition: color .13s, background .13s; position: relative;
+}
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .85; }
+.nav-item:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.nav-item.on { color: var(--paper); }
+.nav-item.on::before {
+  content: ''; position: absolute; left: -10px; top: 50%; translate: 0 -50%;
+  width: 3px; height: 17px; border-radius: 0 2px 2px 0; background: var(--ember);
+}
+.nav-item.on svg { color: var(--ember); opacity: 1; }
+
+.rail-sep { height: 1px; background: var(--rule); margin: 6px 18px 10px; flex-shrink: 0; }
+.rail-cab {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 14px 8px 18px; flex-shrink: 0; gap: 8px;
+}
+.rail-tabs { display: flex; gap: 1px; background: var(--ink-1); border-radius: var(--r-sm); padding: 2px; }
+.rail-tabs button {
+  padding: 3px 9px; border-radius: 4px; font-size: 10px; font-weight: 600;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--paper-4);
+  transition: color .12s, background .12s;
+}
+.rail-tabs button:hover { color: var(--paper-2); }
+.rail-tabs button.on { background: var(--ink-3); color: var(--paper); }
+
+/* El único input[type=range] de la casa, así que trae su propio aspecto: la
+   vía es un filete y el pulgar un punto que se enciende al agarrarlo. Sin
+   número al lado: lo que dice cuánto vale es la retícula, que cambia debajo.
+
+   Vive en la barra de arriba y no en la barra de orden: la variable que mueve
+   manda en TODAS las retículas -inicio, álbumes, artistas, playlists,
+   colecciones, favoritos y explorador- y la barra de orden solo la tienen dos
+   de esas vistas. Además, ahí arriba se pinta una vez y no se repinta nunca. */
+.tam-rejilla {
+  -webkit-appearance: none; appearance: none;
+  width: 92px; height: 16px; background: none; cursor: ew-resize;
+  flex-shrink: 0; margin-right: 4px;
+}
+.tam-rejilla::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--rule-2); }
+.tam-rejilla::-moz-range-track { height: 3px; border-radius: 2px; background: var(--rule-2); }
+.tam-rejilla::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 11px; height: 11px; margin-top: -4px; border-radius: 50%;
+  background: var(--paper-3); transition: background .12s;
+}
+.tam-rejilla::-moz-range-thumb {
+  width: 11px; height: 11px; border: 0; border-radius: 50%;
+  background: var(--paper-3); transition: background .12s;
+}
+.tam-rejilla:hover::-webkit-slider-thumb, .tam-rejilla:active::-webkit-slider-thumb { background: var(--ember); }
+.tam-rejilla:hover::-moz-range-thumb, .tam-rejilla:active::-moz-range-thumb { background: var(--ember); }
+
+.rail-lista {
+  flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 8px 16px; min-height: 0;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.rail-fila {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 6px 8px; border-radius: var(--r-sm); text-align: left;
+  transition: background .12s;
+}
+.rail-fila:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.rail-fila.on { background: color-mix(in srgb, var(--paper) 7%, transparent); }
+.rail-fila.on .rail-fila-t { color: var(--ember); }
+/* La playlist que quedaría de destino mientras se arrastra una pista hacia
+ * ella desde una lista (`arrastre.js`, `objetivoFuera`). Un color distinto del
+ * de «abierta» (`.on`) a propósito: son dos estados que pueden darse a la vez
+ * —arrastrar sobre la playlist que ya se está viendo—. */
+.rail-fila.destino-arrastre {
+  background: color-mix(in srgb, var(--ember) 20%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--ember) 70%, transparent);
+  outline-offset: -1.5px;
+}
+/* La fila donde lo que se arrastra YA ESTÁ: se pone en cuanto se sabe -al
+ * armar el gesto, o en cuanto contesta la petición que faltaba
+ * (main.js, `marcarDestinosYaEstan`)- y dura mientras el arrastre siga.
+ * `pointer-events: none` es lo que de verdad la saca del sitio para
+ * `elementFromPoint`: `objetivoFuera` ya la rechaza por su cuenta, pero así
+ * ni siquiera hace falta que compruebe nada, porque el puntero nunca la ve
+ * a ella, ve lo que hay debajo. */
+.rail-fila.ya-esta { opacity: .4; pointer-events: none; }
+.rail-cover {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--r-xs);
+  object-fit: cover; background: var(--ink-2);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-4);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .4);
+}
+.rail-cover svg { width: 14px; height: 14px; }
+/* Nombre y cifra comparten línea base; el hueco las separa del todo. El nombre
+ * se queda con el hueco disponible y la cifra no se toca. */
+.rail-fila-n { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 14px; }
+.rail-fila-num { flex-shrink: 0; margin-left: auto; font-size: 10.5px; color: var(--paper-3); }
+/* Los nombres largos no llevan puntos suspensivos: se difuminan con una máscara
+ * que se desvanece en los últimos 24 px del hueco y termina unos 12 px antes
+ * del borde. La cifra de la derecha es hermana, así que no se difumina. */
+.rail-fila-t {
+  display: block; flex: 1 1 auto; min-width: 0;
+  font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  overflow: hidden; transition: color .12s;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+}
+/* El nombre en edición (tarea 55): en el mismo sitio y con la misma tipografía
+ * que el nombre, para que no salte nada al pulsar «Renombrar». */
+.rail-fila-edit {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  font: inherit; font-size: 12.5px; font-weight: 500; color: var(--paper);
+  background: var(--ink-2); border: 1px solid var(--ember); border-radius: var(--r-xs);
+  padding: 1px 6px; outline: none;
+}
+.rail-vacio { padding: 18px 14px; color: var(--paper-4); font-size: 12px; text-align: center; line-height: 1.6; }
+
+/* El tirador del ancho del carril (tarea 47): vive en el armazón —hermano de
+ * `.rail`, para que su `overflow-x: hidden` no lo recorte—, centrado en el
+ * borde que separa la columna del contenido. Dibuja una línea de 1 px que se
+ * enciende al pasar o al arrastrar; en el móvil el carril es un cajón y no hay
+ * tirador. */
+.rail-tirador {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--rail) - 4px); width: 8px;
+  cursor: col-resize; z-index: 20; touch-action: none;
+}
+.rail-tirador::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+  translate: -50% 0; background: transparent; transition: background .12s;
+}
+.rail-tirador:hover::before, .rail-tirador.arrastrando::before,
+.rail-tirador:focus-visible::before { background: var(--ember); }
+.rail-tirador:focus-visible { outline-offset: -1px; }
+/* En el móvil el carril es un cajón: no hay borde que arrastrar. */
+/* Por debajo de 1.181 px el ancho del carril es fijo (210 px o cajón). */
+@media (max-width: 1180px) { .rail-tirador { display: none; } }
+
+/* ------------------------------------------------------------------ centro */
+
+.centro {
+  grid-column: 2 / 3; grid-row: 1 / 2;
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative;
+}
+
+.top {
+  height: calc(var(--top) + var(--top2)); flex-shrink: 0; z-index: 20;
+  display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--ink-0) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s, background .2s;
+}
+.top.pegado { border-bottom-color: var(--rule); }
+
+/* Las dos filas de la barra: arriba el historial, la búsqueda y los botones de
+ * ventana; abajo, alineados a la derecha, el tamaño de las tarjetas, el
+ * selector de biblioteca, laudstats y el menú de usuario. En el móvil la
+ * primera fila se deshace con `display: contents` y todo vuelve a ser una
+ * sola. */
+.top-fila {
+  height: var(--top); flex-shrink: 0;
+  display: flex; align-items: center; gap: 12px; padding: 0 22px;
+}
+.top-herramientas { height: var(--top2); justify-content: flex-end; gap: 6px; }
+.menu-movil { display: none; }
+/* Los mandos gordos son solo para el dedo: en escritorio duplicarían el
+ * transporte del centro. */
+.barra-movil { display: none; }
+
+.top-hist { display: flex; gap: 4px; }
+.top-hist button {
+  width: 29px; height: 29px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--ink-2) 80%, transparent);
+  color: var(--paper-2); transition: color .12s, background .12s, transform .12s;
+}
+.top-hist button:hover:not(:disabled) { color: var(--paper); background: var(--ink-3); }
+.top-hist button:active:not(:disabled) { transform: scale(.93); }
+.top-hist button:disabled { opacity: .3; cursor: default; }
+.top-hist svg { width: 15px; height: 15px; }
+
+.buscador { position: relative; flex: 1; max-width: 460px; display: flex; align-items: center; }
+.buscador > svg { position: absolute; left: 12px; width: 15px; height: 15px; color: var(--paper-4); pointer-events: none; }
+#q {
+  width: 100%; height: 34px; padding: 0 40px 0 34px;
+  background: var(--ink-1); border: 1px solid transparent; border-radius: 18px;
+  font-size: 13px; transition: border-color .15s, background .15s;
+}
+#q::placeholder { color: var(--paper-4); }
+#q:focus { outline: none; border-color: var(--rule-2); background: var(--ink-2); }
+#q::-webkit-search-cancel-button { display: none; }
+.q-esc {
+  position: absolute; right: 9px; font-family: var(--mono); font-size: 10px;
+  color: var(--paper-4); background: var(--ink-3); padding: 2px 6px; border-radius: 4px; cursor: pointer;
+}
+.q-esc:hover { color: var(--paper); }
+
+/* Búsquedas recientes: la caja enfocada que se prolonga hacia abajo. Fondo
+ * opaco porque .top ya lleva backdrop-filter y un desenfoque aquí dentro no
+ * vería la vista de debajo. Se abre con recientes-in al quitarle [hidden]; se
+ * cierra con .fuera y main.js pone [hidden] en animationend. */
+.recientes {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 5;
+  padding: 5px; background: var(--ink-2);
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra);
+  animation: recientes-in .2s var(--ease-out);
+}
+.recientes.fuera { animation: recientes-out .12s var(--ease) forwards; pointer-events: none; }
+/* El clip-path sobra por los lados y por abajo para no cortar --sombra
+ * (0 10px 40px) mientras baja la persiana. */
+@keyframes recientes-in {
+  from { opacity: 0; transform: translateY(-4px); clip-path: inset(-30px -50px 100% -50px); }
+  to   { opacity: 1; transform: none; clip-path: inset(-30px -50px -60px -50px); }
+}
+@keyframes recientes-out { to { opacity: 0; transform: translateY(-3px); } }
+.recientes-cab {
+  padding: 7px 10px 5px; font-size: 10px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--paper-3);
+}
+.recientes-lista { list-style: none; margin: 0; padding: 0; }
+.reciente {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 4px 0 10px;
+  border-radius: var(--r-xs); font-size: 12.5px; line-height: 1; color: var(--paper-2); cursor: pointer;
+}
+.reciente > svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--paper-4); }
+.reciente-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reciente:hover, .reciente[aria-selected="true"] { background: color-mix(in srgb, var(--paper) 9%, transparent); color: var(--paper); }
+.reciente:hover > svg, .reciente[aria-selected="true"] > svg { color: var(--paper-3); }
+.reciente[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--ember); }
+.reciente:active { background: color-mix(in srgb, var(--paper) 13%, transparent); }
+.reciente-x {
+  width: 26px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-xs); color: var(--paper-3); opacity: 0;
+}
+.reciente-x svg { width: 13px; height: 13px; }
+.reciente:hover .reciente-x, .reciente[aria-selected="true"] .reciente-x { opacity: 1; }
+.reciente-x:hover { color: var(--danger); }
+.reciente-x:active { transform: scale(.9); }
+@media (hover: none) { .reciente-x { opacity: 1; } }
+
+.top-der { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.icono-btn {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--paper-3); transition: color .12s, background .12s;
+}
+.icono-btn:hover { color: var(--paper); background: var(--ink-2); }
+.icono-btn svg { width: 17px; height: 17px; }
+.icono-btn.on { color: var(--ember); }
+/* El botón de cerrar de la barra de ventana (app de Windows): rojo al pasar
+ * por encima, el gesto universal de cerrar. Los otros dos reutilizan
+ * `.icono-btn` sin cambios. */
+.ventana-cerrar:hover { color: var(--paper); background: var(--danger); }
+/* Las asas del borde de arriba de la app de Windows (public/js/ventana.js):
+ * invisibles, pegadas al borde y por encima de todas las capas —el escenario
+ * está en 45 y los diálogos en 200— para que la ventana se redimensione
+ * siempre. No se pone `display` para que el atributo hidden siga ocultándolas
+ * al maximizar. Las esquinas van por encima del asa larga. */
+.ventana-tirador {
+  position: fixed; top: 0; height: 6px; background: transparent;
+  z-index: 300; cursor: ns-resize;
+}
+.ventana-tirador-larga { left: 0; right: 0; }
+.ventana-tirador-izquierda { left: 0; width: 12px; cursor: nwse-resize; z-index: 301; }
+.ventana-tirador-derecha { right: 0; width: 12px; cursor: nesw-resize; z-index: 301; }
+
+.usuario {
+  display: flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px;
+  border-radius: 16px; background: var(--ink-1); color: var(--paper-2);
+  font-size: 12.5px; font-weight: 500; transition: background .12s, color .12s;
+}
+.usuario:hover { background: var(--ink-2); color: var(--paper); }
+.usuario-av {
+  width: 23px; height: 23px; border-radius: 50%; background: var(--ember);
+  color: var(--ink-0); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 11px; text-transform: uppercase;
+}
+
+/* zona de contenido ------------------------------------------------------- */
+
+.vista {
+  flex: 1; overflow-y: auto; overflow-x: hidden; position: relative;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* Sin ancho máximo: el contenido sigue al ancho real de la ventana —a mano,
+   maximizada o en pantalla completa— y las retículas de abajo, que son
+   `auto-fill`, meten más tarjetas por fila al mismo tamaño. Los anchos de
+   lectura que sí se quedan están cada uno en lo suyo: `.config` (640px),
+   `.fav-lema` (62ch) y `.letra-in` (560px). */
+.vista-in { padding: 0 22px 44px; }
+
+/* fondo ambiental: los colores de la carátula, muy diluidos */
+.ambiente {
+  position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(120% 80% at 8% 0%, color-mix(in srgb, var(--art-1) 62%, transparent), transparent 62%),
+    radial-gradient(110% 76% at 92% 4%, color-mix(in srgb, var(--art-2) 54%, transparent), transparent 60%),
+    radial-gradient(130% 90% at 50% 0%, color-mix(in srgb, var(--art-3) 34%, transparent), transparent 72%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 100%);
+  opacity: .9;
+  transition: opacity .5s var(--ease);
+}
+.vista-in > * { position: relative; z-index: 1; }
+
+/* cabecera de página ------------------------------------------------------ */
+
+.hero { display: flex; gap: 26px; align-items: flex-end; padding: 34px 0 26px; }
+.hero-arte {
+  width: 216px; height: 216px; flex-shrink: 0; border-radius: var(--r);
+  object-fit: cover; background: var(--ink-2);
+  box-shadow: var(--sombra);
+}
+.hero-arte-caja {
+  width: 216px; height: 216px; flex-shrink: 0; border-radius: var(--r);
+  background: var(--ink-2); box-shadow: var(--sombra);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-4);
+}
+.hero-arte.redonda, .hero-arte-caja.redonda { border-radius: 50%; }
+.hero-arte-caja svg { width: 44px; height: 44px; }
+.hero-arte-anadir { border: 0; padding: 0; font: inherit; cursor: pointer; }
+.hero-arte-anadir:hover:not(:disabled), .hero-arte-anadir:focus-visible { color: var(--paper-2); }
+.hero-arte-anadir:disabled { cursor: progress; }
+.hero-txt { min-width: 0; flex: 1; padding-bottom: 5px; }
+.hero-tipo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.hero-h1 {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(30px, 4.6vw, 62px); line-height: .98; letter-spacing: -.035em;
+  font-variation-settings: 'wdth' 86, 'opsz' 72;
+  margin-bottom: 13px; text-wrap: balance;
+}
+.hero-h1.largo { font-size: clamp(24px, 3.1vw, 40px); font-variation-settings: 'wdth' 82, 'opsz' 48; }
+.hero-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--paper-2); font-size: 12.5px; }
+.hero-meta a { font-weight: 600; color: var(--paper); }
+.hero-meta a:hover { color: var(--ember); }
+.punto { width: 3px; height: 3px; border-radius: 50%; background: var(--paper-4); flex-shrink: 0; }
+
+/* Migas de pan del Explorador: por dónde se ha bajado, cada tramo pulsable
+ * menos el último. Es metadato de dónde estás, no un título, así que comparte
+ * tamaño con `.hero-meta` en vez de con el `.rotulo` en mayúsculas -una ruta
+ * de verdad en versalitas se hace ilegible enseguida. */
+.migas { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+.miga { color: var(--paper-3); font-weight: 500; }
+.miga:hover { color: var(--ember); }
+.miga.actual { color: var(--paper-2); font-weight: 600; }
+.miga-sep { display: flex; color: var(--paper-4); }
+.miga-sep svg { width: 12px; height: 12px; }
+
+.acciones { display: flex; align-items: center; gap: 11px; padding: 4px 0 22px; }
+.play-grande {
+  width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ember); color: var(--ink-0);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ember) 80%, transparent);
+  transition: transform .14s var(--ease-out), background .14s;
+}
+.play-grande:hover { transform: scale(1.055); background: var(--ember-2); }
+.play-grande:active { transform: scale(.97); }
+.play-grande svg { width: 20px; height: 20px; }
+.play-grande .ico-play { margin-left: 2px; }
+
+.accion {
+  height: 34px; padding: 0 14px; border-radius: 17px;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--rule-2); color: var(--paper-2);
+  font-size: 12.5px; font-weight: 500;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.accion:hover { color: var(--paper); border-color: var(--paper-3); background: color-mix(in srgb, var(--paper) 4%, transparent); }
+.accion svg { width: 15px; height: 15px; }
+.accion.icono { width: 34px; padding: 0; justify-content: center; }
+.accion.on { color: var(--ember); border-color: color-mix(in srgb, var(--ember) 50%, transparent); }
+.accion:disabled { opacity: .45; cursor: default; }
+
+/* secciones --------------------------------------------------------------- */
+
+.seccion { margin: 34px 0 0; }
+.seccion-cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 15px; }
+.seccion-h2 {
+  font-family: var(--display); font-weight: 700; font-size: 19px;
+  letter-spacing: -.02em; font-variation-settings: 'wdth' 90, 'opsz' 24;
+}
+.seccion-cab .ver-todo { margin-left: auto; font-size: 11.5px; color: var(--paper-3); font-weight: 500; }
+.seccion-cab .ver-todo:hover { color: var(--ember); }
+
+/* Reordenar los grupos del Inicio arrastrando su título (inicio-arrastre.js). */
+.grupo-inicio .seccion-h2 { cursor: grab; user-select: none; }
+body.inicio-ordenando, body.inicio-ordenando * { cursor: grabbing !important; user-select: none; }
+.inicio-arrastrando { opacity: .35; }
+.inicio-hueco {
+  height: 2px; background: var(--ember); border-radius: 1px;
+  margin: 16px 0 -18px;
+}
+
+/* «Más escuchadas · Favoritas», las dos pestañas de la ficha de un artista en
+ * el mismo renglón que antes llevaba un solo título. La tipografía la sigue
+ * poniendo el `<h2>`, que las envuelve; los botones solo heredan (`font:
+ * inherit`) y se quitan de encima lo que trae un <button> de fábrica —fondo,
+ * borde, relleno—. La que no está activa se apaga en gris y sin negrita, que
+ * es lo que la distingue sin tocar el tamaño. */
+.pestanas-top { display: flex; align-items: baseline; gap: 7px; }
+.pestana-top {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
+.pestana-top.apagada { color: var(--paper-4); font-weight: 500; }
+.pestana-top.apagada:hover { color: var(--paper-2); }
+.tab-punto { color: var(--paper-4); font-size: 15px; }
+
+/* El «ver más» de Más escuchadas, bajo la lista. Mismo tratamiento que
+ * `.ver-todo` —discreto, se enciende de ámbar al pasar el ratón— porque hace
+ * el mismo trabajo: llevar a más de lo mismo sin ser la acción principal. */
+.pistas-vermas {
+  display: block; width: 100%; margin-top: 6px; padding: 7px 0;
+  font-size: 11.5px; font-weight: 500; color: var(--paper-3); text-align: center;
+}
+.pistas-vermas:hover { color: var(--ember); }
+
+/* retícula de tarjetas ---------------------------------------------------- */
+
+.rejilla { display: grid; gap: 22px 18px; grid-template-columns: repeat(auto-fill, minmax(var(--tam-tarjeta), 1fr)); }
+/* El 1,165 es 184/158: la proporción que ya había entre las dos retículas, y
+   lo que hace que la de artistas respire más que la de álbumes. */
+.rejilla.ancha { grid-template-columns: repeat(auto-fill, minmax(calc(var(--tam-tarjeta) * 1.165), 1fr)); }
+/* Por debajo de 124 px el subtítulo no cabe en una línea y estorba más que
+   ayuda. Lo apaga una clase en :root, no un repintado de la retícula. */
+.tarjetas-compactas .tarjeta-s { display: none; }
+/* Y con él la línea del artista, por lo mismo: a 112 px bajo la carátula solo
+   cabe el título, que es justo lo que había antes de que el artista tuviera
+   línea propia. La del estado —el motivo en oro del fondo del armario— se
+   queda: ahí es el dato, no el adorno. */
+.tarjetas-compactas .tarjeta-a { display: none; }
+
+.tarjeta { text-align: left; min-width: 0; display: block; }
+.tarjeta-arte {
+  position: relative; aspect-ratio: 1; margin-bottom: 11px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-2);
+  box-shadow: 0 4px 16px -6px rgb(0 0 0 / .65);
+  transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out);
+}
+.tarjeta.redonda .tarjeta-arte { border-radius: 50%; }
+.tarjeta-arte img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+.tarjeta-arte img.ok { opacity: 1; }
+.tarjeta-arte .vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+.tarjeta-arte .vacia svg { width: 26px; height: 26px; }
+.tarjeta:hover .tarjeta-arte { transform: translateY(-3px); box-shadow: 0 14px 30px -10px rgb(0 0 0 / .78); }
+
+.tarjeta-play {
+  position: absolute; right: 9px; bottom: 9px;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ember); color: var(--ink-0);
+  box-shadow: 0 6px 18px -4px rgb(0 0 0 / .6);
+  opacity: 0; translate: 0 8px;
+  transition: opacity .19s var(--ease-out), translate .19s var(--ease-out), background .12s;
+}
+.tarjeta:hover .tarjeta-play, .tarjeta-play:focus-visible { opacity: 1; translate: 0 0; }
+.tarjeta-play:hover { background: var(--ember-2); }
+.tarjeta-play svg { width: 15px; height: 15px; margin-left: 2px; }
+.tarjeta.redonda .tarjeta-play { right: 6px; bottom: 6px; }
+
+/* EL DISCO QUE SUENA. La tarjeta lo dice con el MISMO ecualizador que la fila
+   de una lista —tres barras que se paran en pausa—, y no con una marca nueva:
+   la casa ya tiene un idioma para esto. Las barras las mete y las quita
+   `marcarTarjetas()` en main.js, y SOLO en la tarjeta que suena: pintarlas en
+   las 2.468 de la retícula de Álbumes para enseñarlas en una sería el error que
+   costó 1,7 MB en Favoritos.
+
+   Van ARRIBA A LA IZQUIERDA porque las otras esquinas están cogidas: abajo a la
+   derecha, el play que sale al pasar por encima; el centro, la papelera del
+   modo borrado de una colección. El velo redondeado es lo que hace que se lean
+   sobre una carátula clara. */
+.tarjeta-barras {
+  position: absolute; left: 8px; top: 8px;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+  background: rgb(0 0 0 / .6);
+}
+.tarjeta-barras i { width: 2px; background: var(--ember); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+.tarjeta-barras i:nth-child(1) { height: 6px; animation-delay: -.2s; }
+.tarjeta-barras i:nth-child(2) { height: 11px; animation-delay: -.5s; }
+.tarjeta-barras i:nth-child(3) { height: 8px; animation-delay: -.8s; }
+/* Una animación que sigue corriendo con la música parada miente. */
+.tarjeta.pausada .tarjeta-barras i { animation-play-state: paused; }
+
+/* EL MODO BORRADO de una colección. La papelera no se pone al lado del play:
+ * lo SUSTITUYE, en el mismo sitio y con el mismo gesto, porque dos botones
+ * redondos peleándose por la esquina de una portada serían dos ocasiones de
+ * pulsar el que no era. Mientras el modo está encendido, en esa esquina solo
+ * hay una cosa y hace una cosa.
+ *
+ * Va en el centro y no en la esquina, y es más grande: el play se busca, la
+ * papelera hay que verla venir. */
+.tarjeta-quitar {
+  position: absolute; inset: 0; margin: auto;
+  width: 52px; height: 52px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(230, 103, 103, .92); color: #fff;
+  box-shadow: 0 6px 18px -4px rgb(0 0 0 / .7);
+  transition: background .12s, transform .1s var(--ease-out);
+}
+.tarjeta-quitar svg { width: 20px; height: 20px; }
+.tarjeta-quitar:hover { background: rgb(214, 78, 78); transform: scale(1.06); }
+.rejilla.modo-borrado .tarjeta-quitar { display: flex; }
+.rejilla.modo-borrado .tarjeta-play { display: none; }
+/* Y la retícula entera avisa de en qué modo está, para que no se descubra al
+   pulsar: la portada se apaga un poco y el disco al que apuntas se enciende. */
+.rejilla.modo-borrado .tarjeta-arte { opacity: .62; }
+.rejilla.modo-borrado .tarjeta:hover .tarjeta-arte { opacity: 1; }
+/* El botón de la barra de acciones se queda encendido mientras dura. */
+.accion.borrando { color: #f0a0a0; border-color: rgba(230, 103, 103, .5); background: rgba(230, 103, 103, .12); }
+
+.tarjeta-t { font-size: 13px; font-weight: 550; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta:hover .tarjeta-t { color: var(--ember); }
+/* EL ARTISTA, en su propia línea bajo el título y llevando a su ficha. Es un
+   `span` con `role="link"` y no un `<a>`: la tarjeta entera ya es un enlace y
+   los enlaces no se anidan (ver `lineaArtista` en views.js). Un punto más
+   pequeño que el título y en gris, para que se lea como lo que es: quién firma
+   el disco, no el disco. El subrayado al pasar por encima es el mismo de la
+   columna de artista de una lista de pistas. */
+.tarjeta-a { font-size: 12px; color: var(--paper-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta-a [data-artista] { cursor: pointer; }
+.tarjeta-a [data-artista]:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+.tarjeta-s { font-size: 11.5px; color: var(--paper-4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta.redonda .tarjeta-t, .tarjeta.redonda .tarjeta-s, .tarjeta.redonda .tarjeta-a { text-align: center; }
+/* La línea de estado de una tarjeta: por qué está ese disco ahí. Es la ÚNICA
+   línea en oro de la retícula, y por eso se lee como lo que es —el motivo— y
+   no como un tercer dato del disco. En mono porque casi siempre es una cifra:
+   «nunca sonó · 15 meses», «callado 2,4 años». */
+.tarjeta-estado {
+  margin-top: 2px; font-family: var(--mono); font-size: 10px;
+  color: color-mix(in srgb, var(--ember) 90%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tarjeta.redonda .tarjeta-estado { text-align: center; }
+
+/* La placa de dos tintas, para lo que no tiene imagen: los doce artistas sin
+   retrato y las carpetas sin una sola carátula dentro. Componer el hueco en vez
+   de rellenarlo con un icono gris.
+
+   Los tres colores los pone `placaHtml` en el `style` del elemento, sacados de
+   la paleta de la obra, y la tinta no se elige por gusto: la decide el
+   contraste contra los DOS extremos del degradado (ver `bandaDePlaca`).
+
+   No lleva `border-radius` ni `overflow` propios: los hereda de
+   `.tarjeta-arte`, que ya recorta, y así en una tarjeta redonda sale redonda
+   sin una regla más. */
+.placa {
+  position: absolute; inset: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px; color: var(--placa-tinta);
+  background: linear-gradient(155deg, var(--placa-fondo), var(--placa-acento));
+}
+/* La inicial gigante asomando por la esquina: es textura, no información, y
+   por eso va al 13% y la recorta el propio cuadro. */
+.placa .ini {
+  position: absolute; top: -18%; right: -6%;
+  font-family: var(--display); font-weight: 800; font-size: 118px;
+  line-height: 1; letter-spacing: -.06em; opacity: .13;
+  pointer-events: none; user-select: none;
+}
+.placa .nom {
+  position: relative; font-family: var(--display); font-weight: 700;
+  font-size: 15px; line-height: 1.15; letter-spacing: -.02em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.placa .sub {
+  position: relative; margin-top: 3px; font-family: var(--mono);
+  font-size: 10px; opacity: .7;
+}
+/* En una placa redonda el texto se centra, igual que ya hacen el título y el
+   subtítulo de una tarjeta redonda, y se mete hacia dentro para no salirse por
+   la curva. */
+.tarjeta.redonda .placa {
+  align-items: center; justify-content: center; text-align: center; padding: 16px 18px;
+}
+.tarjeta.redonda .placa .nom { -webkit-line-clamp: 2; }
+
+/* El cartel de una carpeta: hasta cuatro carátulas de dentro, a sangre, con el
+   nombre encima. Con mosaico el cuadro ya no es una carátula, es un cartel, y
+   sin el nombre dentro no se sabría de qué carpeta es. */
+.carpeta-mosaico {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+}
+.carpeta-mosaico.una { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.carpeta-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carpeta-velo {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 12, 18, .10) 30%, rgba(10, 12, 18, .82));
+}
+.carpeta-nombre {
+  position: absolute; left: 11px; right: 11px; bottom: 9px;
+  font-family: var(--display); font-weight: 700; font-size: 13px;
+  line-height: 1.2; letter-spacing: -.015em; color: var(--paper);
+  text-shadow: 0 1px 6px rgb(0 0 0 / .8);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* El mapa de la biblioteca: una columna por disco, bajo la barra de orden.
+   Aspecto, medidas y justificaciones: docs/modulos/mapa-grafico.md. Nace
+   visible; solo lo esconde (con [hidden]) un navegador sin contexto 2D o un
+   montaje que falla (mapa-vista.js). */
+
+/* cabecera: el título a la izquierda; mandos y resumen a la derecha. Ni el
+   zoom ni el modo mueven la banda un píxel: el resumen tiene su renglón
+   reservado y el título su alto mínimo. */
+.mapa-cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "titulo modos zoom" "titulo rango rango";
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 12px;
+}
+/* display: grid pisa al atributo hidden */
+.mapa-cabecera[hidden], .mapa-banda[hidden] { display: none; }
+
+.mapa-titulo { grid-area: titulo; align-self: start; min-width: 0; min-height: 52px; margin-right: 12px; }
+/* .mapa-rotulo hereda .rotulo: 10px, 600, .14em, mayúsculas, --paper-3 */
+.mapa-rotulo { display: block; line-height: 14.5px; }
+.mapa-leyenda { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--paper-3); }
+.mapa-leyenda .num { color: var(--paper-2); }
+
+.mapa-muestra {
+  display: inline-block; width: 9px; height: 9px; margin-right: 5px;
+  border-radius: 2px; vertical-align: -1px;
+}
+.mapa-muestra.sin-sonar { background: var(--mapa-sin-sonar); }
+.mapa-muestra.sonado { background: var(--mapa-sonado); box-shadow: inset 0 0 0 1px var(--paper-4); }
+
+.mapa-rango {
+  grid-area: rango; justify-self: end; min-height: 16px;
+  font-size: 11.5px; line-height: 16px; color: var(--paper-3); white-space: nowrap;
+}
+.mapa-rango .num { color: var(--paper-2); }
+
+.mapa-modos { grid-area: modos; }
+.mapa-zoom { grid-area: zoom; }
+.mapa-grupo { display: flex; gap: 1px; padding: 2px; background: var(--ink-1); border-radius: var(--r-sm); }
+.mapa-grupo button {
+  position: relative; height: 24px; min-width: 24px; padding: 0 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-xs);
+  font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--paper-3);
+  transition: color .12s, background .12s, transform .08s;
+}
+.mapa-grupo button.icono { width: 24px; padding: 0; }
+.mapa-grupo button svg { width: 12px; height: 12px; }
+.mapa-grupo button:hover:not(:disabled) { color: var(--paper); background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.mapa-grupo button[aria-pressed="true"] { color: var(--paper); background: var(--ink-3); }
+.mapa-grupo button:active:not(:disabled) { transform: scale(.96); }
+.mapa-grupo button:disabled { opacity: .35; cursor: default; }
+/* :focus-visible: el general de la casa (2px --ember, desfase 2px, radio --r-xs); no se toca */
+
+/* banda: a sangre en .vista, para que el fondo pegado cubra de borde a borde.
+   `.vista-in > *` tiene la misma especificidad que `.mapa-banda`: se escribe
+   así para que su position: sticky gane siempre. */
+.vista-in > .mapa-banda {
+  position: sticky;
+  top: calc(var(--mapa-franja) - var(--mapa-alto) - var(--mapa-relleno));
+  z-index: 12;
+  margin: 0 calc(-1 * var(--mapa-sangria)) 20px;
+  padding: var(--mapa-relleno) var(--mapa-sangria);
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+.mapa-banda.pegada {
+  background-color: color-mix(in srgb, var(--ink-0) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom-color: var(--rule);
+  box-shadow: 0 12px 24px -16px rgb(0 0 0 / .8);
+}
+/* anillo hacia dentro: .vista recorta en horizontal */
+.mapa-banda:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; border-radius: 0; }
+.mapa-banda.arrastrando, .mapa-banda.arrastrando * { cursor: grabbing; }
+.mapa-lienzo { display: block; width: 100%; height: var(--mapa-alto); }
+
+/* eje: marcas y etiquetas colocadas por JS (left en px), sin traslados */
+.mapa-eje { position: relative; height: var(--mapa-eje-alto); }
+.mapa-tic { position: absolute; top: 0; width: 1px; height: 5px; background: var(--paper-4); }
+.mapa-tic.menor { height: 3px; background: var(--rule-2); }
+.mapa-etiqueta {
+  position: absolute; top: 7px;
+  font-family: var(--mono); font-size: 10px; font-weight: 400; line-height: 12px;
+  letter-spacing: 0; font-variant-numeric: tabular-nums;
+  color: var(--paper-3); white-space: nowrap;
+}
+.mapa-etiqueta.nombre { font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .01em; }
+
+/* pista de zoom: alto reservado siempre, visible solo con zoom */
+.mapa-zoom-pista { position: relative; height: var(--mapa-zoom-alto); visibility: hidden; touch-action: none; }
+.mapa-banda.con-zoom .mapa-zoom-pista { visibility: visible; }
+.mapa-zoom-pista::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  height: 4px; margin-top: -2px; border-radius: 2px;
+  background: rgba(242, 240, 233, .1);
+}
+.mapa-zoom-tirador {
+  position: absolute; top: 50%; height: 4px; margin-top: -2px; min-width: 24px;
+  border-radius: 3px; background: var(--paper-3); cursor: grab;
+  transition: background .12s, height .12s, margin-top .12s;
+}
+.mapa-zoom-pista:hover .mapa-zoom-tirador { background: var(--paper-2); height: 6px; margin-top: -3px; }
+.mapa-zoom-tirador:hover,
+.mapa-banda.moviendo-zoom .mapa-zoom-tirador { background: var(--ember); height: 6px; margin-top: -3px; }
+.mapa-banda.moviendo-zoom, .mapa-banda.moviendo-zoom * { cursor: grabbing; }
+
+/* bocadillo: left y --mapa-flecha-x los escribe el JS; transform es solo el
+   de la animación */
+.mapa-bocadillo {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 1;
+  width: var(--mapa-bocadillo-ancho);
+  display: grid; grid-template-columns: var(--mapa-bocadillo-portada) minmax(0, 1fr);
+  column-gap: 12px; align-items: start;
+  padding: 10px 12px 10px 10px;
+  background: var(--ink-2); border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra);
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transform: translateY(4px) scale(.98);
+  transform-origin: var(--mapa-flecha-x, 50%) 100%;
+  transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+}
+.mapa-bocadillo.visible {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .14s var(--ease-out), transform .14s var(--ease-out), visibility 0s;
+}
+.mapa-bocadillo.abajo {
+  bottom: auto; top: calc(100% + 6px);
+  transform: translateY(-4px) scale(.98);
+  transform-origin: var(--mapa-flecha-x, 50%) 0;
+}
+.mapa-bocadillo.abajo.visible { transform: none; }
+
+/* la flecha: un cuadrado de 10 px girado, con el filete en sus dos lados de fuera */
+.mapa-bocadillo::after {
+  content: ''; position: absolute; left: calc(var(--mapa-flecha-x, 50%) - 5px); bottom: -6px;
+  width: 10px; height: 10px; background: var(--ink-2);
+  border: solid var(--rule-2); border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.mapa-bocadillo.abajo::after { bottom: auto; top: -6px; border-width: 1px 0 0 1px; }
+.mapa-bocadillo.sin-flecha::after { display: none; }
+
+.mapa-bocadillo-arte {
+  display: block; width: var(--mapa-bocadillo-portada); height: var(--mapa-bocadillo-portada);
+  border-radius: var(--r-xs); object-fit: cover; background: var(--mapa-portada-vacia);
+}
+.mapa-bocadillo-t {
+  font-size: 13px; font-weight: 550; line-height: 1.3; color: var(--paper);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+.mapa-bocadillo-a {
+  margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--paper-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mapa-bocadillo-d {
+  margin-top: 5px; font-family: var(--mono); font-size: 11px; line-height: 1.35;
+  font-variant-numeric: tabular-nums; color: var(--paper-3);
+}
+.mapa-bocadillo-nunca { font-family: var(--sans); font-weight: 600; color: var(--ember); }
+.mapa-bocadillo-ayuda {
+  grid-column: 1 / -1; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--rule);
+  font-size: 11px; line-height: 1.35; color: var(--paper-3);
+}
+@media (hover: none) { .mapa-bocadillo-ayuda { display: none; } }
+
+/* destello de la tarjeta de destino: lo pone y lo quita mapa-vista.js */
+.tarjeta.destello .tarjeta-arte { animation: mapa-destello 1.2s var(--ease) both; }
+.tarjeta.destello .tarjeta-t { color: var(--ember); }
+@keyframes mapa-destello {
+  0%   { box-shadow: 0 0 0 0 rgba(232, 194, 104, 0), 0 4px 16px -6px rgb(0 0 0 / .65); }
+  10%  { box-shadow: 0 0 0 3px rgba(232, 194, 104, 1), 0 0 26px 2px rgba(232, 194, 104, .38); }
+  45%  { box-shadow: 0 0 0 3px rgba(232, 194, 104, 1), 0 0 26px 2px rgba(232, 194, 104, .38); }
+  100% { box-shadow: 0 0 0 3px rgba(232, 194, 104, 0), 0 4px 16px -6px rgb(0 0 0 / .65); }
+}
+/* la regla global de reducir movimiento lo dejaría en 0,01 ms: anillo fijo */
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta.destello .tarjeta-arte {
+    animation: none;
+    box-shadow: 0 0 0 3px #e8c268, 0 4px 16px -6px rgb(0 0 0 / .65);
+  }
+}
+
+/* móvil (≤ 900 px), muy estrecho (≤ 480 px) y puntero grueso */
+@media (max-width: 900px) {
+  :root {
+    --mapa-alto: 72px;
+    --mapa-franja: 20px;
+    --mapa-eje-alto: 18px;
+    --mapa-zoom-alto: 20px;
+    --mapa-sangria: 14px;
+    --mapa-bocadillo-ancho: 248px;
+    --mapa-bocadillo-portada: 48px;
+  }
+  .mapa-leyenda.larga { display: none; }
+  .mapa-etiqueta { top: 6px; }
+  .mapa-cabecera { margin-bottom: 10px; }
+  .mapa-bocadillo { column-gap: 10px; padding: 9px 10px 9px 9px; }
+}
+@media (max-width: 480px) {
+  :root { --mapa-bocadillo-ancho: min(248px, calc(100vw - 28px)); }
+  .mapa-cabecera {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "titulo titulo" "modos zoom" "rango rango";
+    row-gap: 6px;
+  }
+  .mapa-titulo { min-height: 36px; margin-right: 0; }
+  .mapa-zoom { justify-self: end; }
+}
+@media (pointer: coarse) {
+  .mapa-grupo button { height: 40px; min-width: 44px; padding: 0 12px; font-size: 11px; }
+  .mapa-grupo button.icono { width: 44px; }
+  .mapa-grupo button svg { width: 14px; height: 14px; }
+  /* 2 px de relleno del grupo arriba y abajo: la zona de acierto llega a 44 px */
+  .mapa-grupo button::after { content: ''; position: absolute; inset: -2px 0; }
+  .mapa-zoom-tirador { height: 6px; margin-top: -3px; }
+}
+
+
+/* lista de pistas --------------------------------------------------------- */
+
+.pistas { margin-top: 4px; }
+/* La lista de favoritas que despliega el botón «Favoritos» del Explorador sale
+ * pegada a las acciones de la carpeta: necesita aire contra los botones de
+ * arriba y contra la retícula de subcarpetas que va debajo. El `hidden` la
+ * pliega. */
+.pistas-favoritas { margin: 2px 0 26px; }
+.pista-cab {
+  display: grid; grid-template-columns: var(--cols); align-items: center;
+  gap: 14px; padding: 0 12px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 6px;
+}
+.pista-cab > * { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); }
+.pista-cab .der { text-align: right; }
+/* El reloj de la cabecera es un rótulo más, no una ilustración. Los iconos de
+ * esta casa van sin ancho ni alto propios —los pone quien los usa—, así que
+ * dentro de una celda de la retícula se estiraban a lo que midiera la columna:
+ * 62 px en escritorio y 52 en el móvil, un despertador encima de una fila de
+ * letras de 10 px. Llevaba así desde que existe la columna de duración. */
+.pista-cab svg { width: 13px; height: 13px; vertical-align: middle; }
+
+.pista {
+  display: grid; grid-template-columns: var(--cols); align-items: center;
+  gap: 14px; height: 46px; padding: 0 12px; border-radius: var(--r-sm);
+  transition: background .1s;
+}
+.pista:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+
+/* REORDENAR ARRASTRANDO. Mientras dura, las filas se apartan con `transform`
+ * y nadie toca el DOM: mover elementos de verdad en cada píxel obligaría a
+ * recalcular la lista entera. La transición va SOLO en las que se apartan; la
+ * cogida sigue al puntero y con transición iría a rastras. */
+.pistas.reordenando .pista { transition: transform .17s var(--ease-out); }
+.pistas.reordenando .pista.cogida { transition: none; }
+.pista.cogida {
+  position: relative; z-index: 5;
+  background: var(--ink-3);
+  box-shadow: 0 16px 34px -12px rgb(0 0 0 / .8);
+  cursor: grabbing;
+}
+/* Mientras se arrastra no hay que seleccionar el texto de los títulos ni
+   disparar los gestos de las demás filas. */
+.pistas.reordenando { -webkit-user-select: none; user-select: none; }
+.pistas.reordenando .pista:not(.cogida) { pointer-events: none; }
+
+/* SACAR UNA PISTA HACIA LA IZQUIERDA, para soltarla en una playlist de la
+ * barra lateral (`arrastre.js`). La fila de origen no se mueve —lo que sigue
+ * al puntero es el fantasma, `.drag-ghost`, ver más abajo—, así que aquí basta
+ * con atenuarla para que quede claro qué se está llevando. */
+.pista.arrastre-fuera { opacity: .4; cursor: grabbing; }
+.pistas.arrastrando-fuera { -webkit-user-select: none; user-select: none; }
+
+/* Mismo gesto, origen tarjeta: sacar el álbum de una tarjeta hacia una
+ * colección de la barra. */
+.tarjeta.arrastre-fuera { opacity: .4; cursor: grabbing; }
+.rejilla.arrastrando-fuera { -webkit-user-select: none; user-select: none; }
+
+/* Y EL `draggable="false"` DE LA TARJETA NO LLEGA A LA CARÁTULA. `draggable`
+ * no se hereda —y una `<img>` es arrastrable por su cuenta, sin que nadie se
+ * lo pida—, así que apagar el arrastre nativo del ENLACE deja abierto el de la
+ * IMAGEN, que ocupa casi toda la tarjeta: empezar el gesto por la portada
+ * —que es por donde se empieza— volvía a poner dos arrastres a la vez. Vale
+ * para las dos miniaturas que son origen de un arrastre, la de la tarjeta y la
+ * de una fila. */
+.tarjeta img, .pista-mini { -webkit-user-drag: none; }
+
+/* Fila SELECCIONADA. «Levemente» es la palabra: un poco más que el hover y con
+ * un filete ámbar a la izquierda, que es lo que la distingue de estar
+ * simplemente señalada con el ratón. */
+.pista.sel { background: color-mix(in srgb, var(--paper) 9%, transparent); }
+.pista.sel::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 2px; border-radius: 2px; background: var(--ember);
+}
+.pista.sel { position: relative; }
+.pista.suena .pista-t { color: var(--ember); }
+
+.pista-n { position: relative; display: flex; align-items: center; justify-content: flex-end; }
+.pista-n .n { font-family: var(--mono); font-size: 12px; color: var(--paper-4); font-variant-numeric: tabular-nums; }
+.pista-n .go { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--paper); }
+.pista-n .go svg { width: 13px; height: 13px; }
+/* El play sobre el número es el recurso de cuando NO hay carátula en la fila:
+ * en la ficha de un álbum, donde la portada ya preside la página. Donde sí la
+ * hay, el play se enciende dentro de ella y el número se queda a la vista, que
+ * en una playlist es dato y no relleno. */
+.pista:not(.con-arte):hover .pista-n .n { opacity: 0; }
+.pista:not(.con-arte):hover .pista-n .go { display: flex; }
+.pista.suena .pista-n .n { opacity: 0; }
+.pista.suena .barras { display: flex; }
+.pista:not(.con-arte).suena:hover .barras { display: none; }
+
+.barras { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 2px; }
+.barras i { width: 2px; background: var(--ember); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+.barras i:nth-child(1) { height: 7px; animation-delay: -.2s; }
+.barras i:nth-child(2) { height: 12px; animation-delay: -.5s; }
+.barras i:nth-child(3) { height: 9px; animation-delay: -.8s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.42); } 50% { transform: scaleY(1); } }
+.pista.pausada .barras i { animation-play-state: paused; }
+
+.pista-obra { display: flex; align-items: center; gap: 11px; min-width: 0; }
+/* La caja de la carátula: recorta el play a las esquinas redondeadas y le da
+ * un sitio donde posarse. Es la zona de toque para hacer sonar la pista. */
+.pista-arte {
+  position: relative; width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: var(--r-xs); overflow: hidden; background: var(--ink-2);
+  cursor: pointer;
+}
+.pista-mini { width: 100%; height: 100%; display: block; object-fit: cover; opacity: 0; transition: opacity .2s; }
+.pista-mini.ok { opacity: 1; }
+/* Sin carátula, `filaPista` pinta esto en vez de un <img> con `src=""`: el
+ * mismo relleno que usa `arte()` en toda la casa (`.tarjeta-arte .vacia`),
+ * visible desde el primer pintado y no detrás de un opacity:0 que nadie va a
+ * quitar. */
+.pista-arte .vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+.pista-arte .vacia svg { width: 15px; height: 15px; }
+.pista-arte .go {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  background: rgb(0 0 0 / .55); color: var(--paper);
+}
+.pista-arte .go svg { width: 15px; height: 15px; margin-left: 1px; }
+.pista:hover .pista-arte .go { display: flex; }
+/* La que suena enseña el play al pasar por encima: es el botón de retomarla. */
+.pista.suena .pista-arte .go { background: rgb(0 0 0 / .62); }
+.pista-txt { min-width: 0; }
+/* .pista-tl envuelve el título y la marca de apunte: el lápiz va FUERA de
+ * .pista-t (que recorta con ellipsis) para que no se recorte con él en un
+ * título largo, y no crece porque no lleva min-width. */
+.pista-tl { display: flex; align-items: center; min-width: 0; }
+.pista-t { font-size: 13px; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pista-apunte { display: inline-flex; flex-shrink: 0; margin-left: 7px; color: var(--paper-4); vertical-align: middle; }
+.pista-apunte svg { width: 12px; height: 12px; }
+.pista-a { font-size: 11.5px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pista-a a:hover, .pista-al a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+.pista-al { font-size: 12.5px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* La nota de cada fila. Se enseña SOLO si la pista la tiene; las vacías salen
+ * al pasar el ratón por la fila. Es a propósito: de 36.000 pistas hay 850
+ * puntuadas, así que cinco estrellas apagadas en cada renglón serían ruido en
+ * el 97,6 % de la lista, y con la mancha ámbar apareciendo sola se lee de un
+ * vistazo cuáles son las buenas.
+ *
+ * La celda ocupa su hueco aunque esté invisible —`opacity`, no `display`—
+ * porque si no, la retícula bailaría al pasar el ratón por cada fila.
+ *
+ * Van más pequeñas que las de la barra: aquí acompañan a un renglón de 13 px,
+ * no presiden una consola. */
+/* La fecha de incorporación. Va en la mono tabular como todo lo que es un dato
+ * numérico en esta casa, y en el gris de segunda fila: es una referencia que se
+ * consulta, no algo que compita con el título. */
+.pista-fecha {
+  font-size: 12px; color: var(--paper-4); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pista-cab .cab-fecha { text-align: left; }
+
+.pista-nota { display: flex; align-items: center; }
+
+/* En REPOSO la nota no son cinco elementos: es un hueco pintado de ámbar a
+ * través de una máscara de estrellas repetida. Cuesta un atributo de estilo y
+ * ni un nodo, que es lo que permite tenerla en las 854 filas del diario de
+ * Favoritos. Sin nota, --n es 0 y el hueco mide 0: no se ve nada.
+ *
+ * La máscara la inyecta main.js en --marca-estrella desde icons.js, para que
+ * la geometría de la estrella siga viviendo en un solo sitio.
+ *
+ * LAS MEDIDAS NO SON REDONDAS Y NO PUEDEN SERLO: tienen que caer justo encima
+ * de las estrellas pulsables, o al señalar la fila la nota daría un salto.
+ * Cada botón mide 16 px y lleva 1 px de hueco detrás, así que el paso es 17 y
+ * cinco ocupan 5×17−1 = 84, que es el ancho de la columna. De ahí la baldosa
+ * de 17 px y el −1 del final. Y por eso la marca va pegada a la IZQUIERDA: las
+ * estrellas dadas son siempre las primeras, y ahí es donde caen. */
+.pista-nota::before {
+  content: ''; height: 16px; width: calc(var(--n, 0) * 17px - 1px);
+  background: var(--ember);
+  -webkit-mask: var(--marca-estrella) left center / 17px 16px repeat-x;
+  mask: var(--marca-estrella) left center / 17px 16px repeat-x;
+}
+/* Y cuando la fila está señalada, las estrellas de verdad sustituyen a la
+ * marca: son las mismas de la barra (ui.starsHtml), a menor escala porque
+ * aquí acompañan a un renglón de 13 px en vez de presidir una consola. */
+.pista-nota:has(.stars)::before { display: none; }
+.pista-nota .estrella { width: 16px; height: 16px; }
+.pista-nota .estrella svg { width: 12px; height: 12px; }
+
+.pista-d { font-family: var(--mono); font-size: 12px; color: var(--paper-4); text-align: right; font-variant-numeric: tabular-nums; }
+/* Las reproducciones de «Más escuchadas» del artista. No todas las pistas
+ * traen el dato —ver la nota de `filaPista`—, y cuando falta la celda se deja
+ * en blanco: mismo criterio que el bitrate, que se calla en vez de mentir con
+ * un cero que nadie midió. */
+.pista-repro { font-family: var(--mono); font-size: 12px; color: var(--paper-4); text-align: right; font-variant-numeric: tabular-nums; }
+.pista-acc { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.pista-acc button { opacity: 0; transition: opacity .12s, color .12s; color: var(--paper-3); padding: 5px; border-radius: var(--r-xs); }
+.pista:hover .pista-acc button { opacity: 1; }
+.pista-acc button:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+.pista-acc button.on { opacity: 1; color: var(--ember); }
+.pista-acc svg { width: 15px; height: 15px; }
+
+.disco-sep { display: flex; align-items: center; gap: 10px; padding: 20px 12px 8px; color: var(--paper-4); }
+.disco-sep .rotulo { white-space: nowrap; }
+.disco-sep::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+/* barra inferior ---------------------------------------------------------- */
+
+.barra {
+  grid-column: 1 / -1; grid-row: 2 / 3;
+  display: grid; grid-template-columns: minmax(180px, 1fr) minmax(340px, 2fr) minmax(180px, 1fr);
+  align-items: center; gap: 16px; padding: 0 16px;
+  border-top: 1px solid var(--rule); z-index: 30;
+  background: color-mix(in srgb, var(--ink-1) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+}
+.barra.vacia .barra-centro, .barra.vacia .barra-der { opacity: .35; pointer-events: none; }
+
+/* El filete de progreso es cosa del móvil, donde va posicionado en absoluto
+ * sobre el borde de la barra. En escritorio tiene que estar FUERA: la barra
+ * declara tres columnas y este es el cuarto hijo, así que ocupaba una celda y
+ * mandaba .barra-der a una segunda fila. Con dos filas dentro de una barra de
+ * altura fija, el contenido se pegaba al borde de arriba y el bloque derecho
+ * se salía por abajo. */
+.barra-progreso { display: none; }
+
+.barra-izq { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.barra-arte {
+  width: 56px; height: 56px; border-radius: var(--r-sm); flex-shrink: 0;
+  object-fit: cover; background: var(--ink-2); cursor: pointer;
+  box-shadow: 0 3px 12px -3px rgb(0 0 0 / .7);
+  transition: transform .18s var(--ease-out);
+}
+.barra-arte:hover { transform: scale(1.04); }
+.barra-info { min-width: 0; }
+.barra-t { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-a { font-size: 11.5px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-a a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+.barra-estrellas { margin-top: 2px; margin-left: -3px; }
+
+/* ------------------------------------------------------------- estrellas
+ *
+ * Cinco estrellas para la puntuación de Plex (0-10, dos puntos cada una). El
+ * mismo componente sirve en la barra y en la pantalla completa; cada sitio le
+ * cambia el tamaño y el gris de las vacías, nada más.
+ *
+ * Van en SVG y no con «★» porque el relleno tiene que poder encenderse y
+ * apagarse: `fill` pasa de transparente a currentColor. Con un carácter no se
+ * puede, y además cada sistema lo dibuja a su manera.
+ *
+ * En la barra, las vacías se quedan en --paper-4, el gris más bajo que sigue
+ * pasando de 4,5:1 sobre la noche: tienen que verse, porque son el asidero
+ * para puntuar, pero no pueden competir con el título. */
+
+.stars { display: inline-flex; align-items: center; gap: 1px; line-height: 1; }
+.estrella {
+  display: grid; place-items: center;
+  width: 20px; height: 18px; padding: 0; border: 0; background: none;
+  color: var(--estrella-vacia, var(--paper-4));
+  transition: color .13s var(--ease-out), transform .13s var(--ease-out);
+}
+.estrella svg { width: 14px; height: 14px; }
+.estrella svg path { fill: transparent; transition: fill .13s var(--ease-out); }
+.estrella.f { color: var(--ember); }
+.estrella.f svg path { fill: currentColor; }
+.stars.editable .estrella { cursor: pointer; }
+
+/* La previsualización al pasar el ratón, sin JavaScript: dentro del grupo se
+ * encienden todas y luego se apagan las que van DESPUÉS de la señalada. El
+ * truco necesita que las estrellas sean HERMANAS: si algún día se envuelve
+ * cada una en su caja, deja de funcionar en silencio. */
+@media (hover: hover) {
+  .stars.editable:hover .estrella { color: var(--ember); }
+  .stars.editable:hover .estrella svg path { fill: currentColor; }
+  .stars.editable .estrella:hover ~ .estrella { color: var(--estrella-vacia, var(--paper-4)); }
+  .stars.editable .estrella:hover ~ .estrella svg path { fill: transparent; }
+  .stars.editable .estrella:active { transform: scale(.88); }
+}
+.stars.editable .estrella:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; border-radius: 3px; }
+
+.barra-centro { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; width: 100%; }
+.mandos { display: flex; align-items: center; gap: 6px; }
+.mando {
+  width: 32px; height: 32px; border-radius: 50%; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--paper-3); transition: color .12s, transform .1s;
+}
+.mando:hover { color: var(--paper); }
+.mando:active { transform: scale(.9); }
+.mando svg { width: 16px; height: 16px; }
+.mando.on { color: var(--ember); }
+.mando.on::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; translate: -50% 0;
+  width: 3px; height: 3px; border-radius: 50%; background: var(--ember);
+}
+.mando:disabled { opacity: .28; cursor: default; }
+.mando-play {
+  width: 36px; height: 36px; margin: 0 4px;
+  background: var(--paper); color: var(--ink-0);
+  transition: transform .13s var(--ease-out), background .12s;
+}
+.mando-play:hover { transform: scale(1.07); background: #fff; }
+.mando-play:active { transform: scale(.96); }
+.mando-play svg { width: 14px; height: 14px; }
+.mando-play .ico-play { margin-left: 2px; }
+
+.tiempo { display: flex; align-items: center; gap: 10px; width: 100%; }
+.tiempo .num { font-size: 10.5px; color: var(--paper-4); min-width: 36px; }
+.tiempo .num.der { text-align: right; }
+
+.pista-barra { flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+.pista-barra .riel {
+  width: 100%; height: 3px; border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+  position: relative; transition: height .12s var(--ease);
+}
+.pista-barra:hover .riel, .pista-barra.agarrando .riel { height: 5px; }
+.pista-barra .buffer { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: color-mix(in srgb, var(--paper) 10%, transparent); width: 0; }
+.pista-barra .relleno { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--paper); width: 0; }
+.pista-barra:hover .relleno, .pista-barra.agarrando .relleno { background: var(--ember); }
+.pista-barra .tirador {
+  position: absolute; top: 50%; translate: -50% -50%;
+  width: 11px; height: 11px; border-radius: 50%; background: var(--paper);
+  box-shadow: 0 1px 5px rgb(0 0 0 / .6); opacity: 0; transition: opacity .12s;
+}
+.pista-barra:hover .tirador, .pista-barra.agarrando .tirador { opacity: 1; }
+
+.barra-der { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+.volumen { display: flex; align-items: center; gap: 7px; margin-left: 3px; }
+.vol-barra { width: 88px; height: 14px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+.vol-barra .riel { width: 100%; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 14%, transparent); position: relative; }
+.vol-barra .relleno { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--paper-2); width: 100%; }
+.vol-barra:hover .relleno { background: var(--ember); }
+.vol-barra .tirador {
+  position: absolute; top: 50%; translate: -50% -50%; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--paper); opacity: 0; transition: opacity .12s;
+}
+.vol-barra:hover .tirador { opacity: 1; }
+
+/* --------------------------------------------------------- panel de la cola */
+
+.panel {
+  position: fixed; top: 0; right: 0; bottom: var(--bar); width: 348px; z-index: 40;
+  background: var(--ink-1); border-left: 1px solid var(--rule);
+  display: flex; flex-direction: column;
+  translate: 100% 0; transition: translate .3s var(--ease-out);
+  box-shadow: -20px 0 50px -20px rgb(0 0 0 / .7);
+}
+.panel.abierto { translate: 0 0; }
+/* En la app de Windows la cola arranca bajo la barra de ventana: arriba se
+ * quedan a la vista atrás, adelante, la búsqueda y los tres iconos. */
+body[data-app="windows"] .panel { top: var(--top); }
+.panel-cab {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 16px 12px; border-bottom: 1px solid var(--rule); flex-shrink: 0;
+}
+.panel-h { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: -.015em; }
+.panel-cuerpo {
+  flex: 1; overflow-y: auto; padding: 10px 8px 20px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.panel-grupo { padding: 12px 10px 6px; }
+.cola-fila {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 6px 8px; border-radius: var(--r-sm); text-align: left; transition: background .1s;
+}
+.cola-fila:hover { background: color-mix(in srgb, var(--paper) 6%, transparent); }
+.cola-fila.suena { background: color-mix(in srgb, var(--ember) 12%, transparent); }
+.cola-fila.suena .cola-t { color: var(--ember); }
+.cola-arte { width: 38px; height: 38px; border-radius: var(--r-xs); object-fit: cover; background: var(--ink-2); flex-shrink: 0; }
+.cola-txt { min-width: 0; flex: 1; }
+.cola-t { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cola-a { font-size: 11px; color: var(--paper-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cola-x { opacity: 0; color: var(--paper-3); padding: 5px; border-radius: var(--r-xs); }
+.cola-fila:hover .cola-x { opacity: 1; }
+.cola-x:hover { color: var(--danger); }
+.cola-x svg { width: 13px; height: 13px; }
+
+/* -------------------------------------------------------- pantalla completa
+ *
+ * El escenario es un cartel, no una plantilla: toda la composición descansa
+ * sobre una «repisa», y la repisa es la propia línea de tiempo de la canción,
+ * un filete de borde a borde que se va llenando de papel. Encima, la portada
+ * (abajo-izquierda, la protagonista) y el título a cuerpo de cartel comparten
+ * esa misma base; debajo, la consola: álbum y ficha técnica como créditos de
+ * sobre de vinilo, y el transporte centrado. Arriba solo aire y dos esquinas
+ * de servicio. Nada está centrado en vertical: la masa abajo, el aire arriba.
+ *
+ * El contraste sobre un fondo que cambia con cada disco se garantiza en tres
+ * capas: (1) los colores de la carátula entran PREMEZCLADOS con la noche
+ * —nunca más del 55% de arte, así que ni una carátula blanca puede aclarar el
+ * fondo por encima de eso—; (2) un velo vertical ESTÁTICO, más denso arriba y
+ * abajo, que es donde vive el texto pequeño (la animación de respirar vive en
+ * otra capa: la protección no respira); (3) un grano fino que de paso mata el
+ * banding de los degradados.
+ *
+ * El oro toca mandos, estrellas y subrayados. Los versos, jamás.
+ *
+ * REGLA FIJA DE ESTA PANTALLA: aquí no existen --paper-3 ni --paper-4. Sobre
+ * fondo teñido no llegan a 4,5:1; el gris más oscuro permitido es --paper-2.
+ */
+
+.escenario {
+  position: fixed; inset: 0 0 var(--bar) 0; z-index: 45;
+  background: var(--ink-0);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;   /* cabecera · cuerpo · consola */
+  grid-template-columns: 100%;
+  opacity: 0; pointer-events: none; transition: opacity .34s var(--ease-out);
+}
+.escenario.abierto { opacity: 1; pointer-events: auto; }
+
+/* Con el escenario abierto la barra sobra: sus mandos están todos aquí, más
+ * grandes. Basta con poner --bar a cero: colapsa la fila de la retícula y, de
+ * paso, el `inset: 0 0 var(--bar) 0` de aquí arriba pasa a ser `inset: 0` sin
+ * tocar nada más. El panel de la cola y las tostadas se recolocan solos. */
+.app.con-escenario { --bar: 0px; }
+.app.con-escenario .barra { display: none; }
+
+/* --- fondo: el color del disco, y encima el velo que protege el texto --- */
+
+/* OJO CON EL ORDEN: esta regla y `.escenario-fondo` tienen la MISMA
+ * especificidad (una clase cada una), así que gana la última declarada.
+ * Estuvo debajo y le pisaba al fondo su `position: absolute`, con lo que el
+ * fondo entraba en la retícula y su `inset: 0` dejaba de valer: medía 0 px de
+ * alto y el degradado del disco no se dibujaba. Tiene que ir ANTES. */
+.escenario > * { position: relative; z-index: 1; }
+
+.escenario-fondo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* La capa de color: cuatro radiales con los colores de la obra, premezclados
+   con la noche. Es la única capa que respira. */
+.escenario-fondo::before {
+  content: ''; position: absolute; inset: -10%;
+  background:
+    radial-gradient(62% 54% at 20% 24%, color-mix(in srgb, var(--art-1) 55%, var(--ink-0)), transparent 68%),
+    radial-gradient(56% 50% at 82% 16%, color-mix(in srgb, var(--art-2) 48%, var(--ink-0)), transparent 66%),
+    radial-gradient(72% 62% at 66% 88%, color-mix(in srgb, var(--art-3) 44%, var(--ink-0)), transparent 70%),
+    radial-gradient(52% 54% at 6% 90%, color-mix(in srgb, var(--art-4) 40%, var(--ink-0)), transparent 68%),
+    var(--ink-0);
+  filter: saturate(118%);
+  animation: respirar 22s var(--ease) infinite alternate;
+}
+@keyframes respirar { to { transform: scale(1.09) translate3d(1.5%, -1.5%, 0); } }
+/* El velo de protección y el grano, estáticos a propósito: denso arriba (el
+   rótulo y los botones), ligero en la franja del título —texto grande, en
+   papel pleno— y denso abajo, donde van tiempos, créditos y ficha técnica. */
+.escenario-fondo::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--ink-0) 62%, transparent) 0,
+      color-mix(in srgb, var(--ink-0) 32%, transparent) 26%,
+      color-mix(in srgb, var(--ink-0) 34%, transparent) 55%,
+      color-mix(in srgb, var(--ink-0) 60%, transparent) 78%,
+      color-mix(in srgb, var(--ink-0) 78%, transparent) 100%);
+}
+
+/* --- cabecera: rótulo a la izquierda, letra y cierre a la derecha --- */
+
+.escenario-cab {
+  grid-row: 1;
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 22px 0 32px; min-height: 56px;
+}
+.escenario-kicker {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--paper-2);
+}
+/* El único oro fijo de la mitad alta: una raya de sastre antes del rótulo. */
+.escenario-kicker::before { content: ''; width: 20px; height: 1px; background: var(--ember); }
+
+.escenario-letra {
+  margin-left: auto;
+  height: 36px; padding: 0 15px 0 12px; border-radius: 18px;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--paper) 24%, transparent);
+  color: var(--paper-2); font-size: 12.5px; font-weight: 550;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.escenario-letra svg { width: 15px; height: 15px; }
+.escenario-letra:hover:not(:disabled) { color: var(--paper); border-color: color-mix(in srgb, var(--paper) 45%, transparent); }
+.escenario-letra.on {
+  color: var(--ember); border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+  background: color-mix(in srgb, var(--ink-0) 40%, var(--ember-soft));
+}
+.escenario-letra:disabled { opacity: .3; cursor: default; }
+.escenario-cerrar { width: 38px; height: 38px; color: var(--paper-2); }
+.escenario-cerrar:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 10%, transparent); }
+
+/* --- cuerpo: portada y título, apoyados en la repisa ---
+ *
+ * La columna de la portada mide lo que la portada puede medir: el menor de un
+ * 44% del ancho, la altura que dejan cabecera + consola + barra, y un tope.
+ * Así el título arranca siempre a ras del borde derecho de la portada, a
+ * cualquier tamaño. Los 315 px son la suma de esas alturas y sus paddings: si
+ * se tocan, hay que retocar el número. */
+.escenario-cuerpo {
+  grid-row: 2; min-height: 0;
+  display: grid;
+  /* La columna de la portada se mide sola (`auto`): la portada decide cuánto
+     ocupa y la columna la sigue. Antes se calculaba aquí con una constante
+     atada a las alturas de la cabecera y la consola, y era doblemente mala:
+     había que mantenerla a mano y, cuando no coincidía con la altura real,
+     dejaba la portada rectangular. */
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);   /* fila explícita: da altura definida a la portada */
+  align-items: end;                     /* todo se apoya en la repisa */
+  gap: clamp(28px, 4.5vw, 72px);
+  padding: 12px 48px 30px;
+}
+/* La ficha no existe como caja en escritorio: sus hijos van directos a la
+   retícula. Solo en modo letra se vuelve una columna de verdad. */
+.escenario-ficha { display: contents; }
+
+/* LA PORTADA ES SIEMPRE CUADRADA, y esto es más delicado de lo que parece.
+ *
+ * `aspect-ratio` solo rellena las dimensiones que están en `auto`: si las dos
+ * son definidas, no corrige nada. Antes la altura era definida (`height:100%`)
+ * y el ancho lo recortaba un `max-width`, así que a 1920x1080 salía de 500x765
+ * y `object-fit: cover` se comía la carátula por arriba y por abajo.
+ *
+ * Ahora manda UNA sola dimensión —la altura, limitada por `max-height`— y el
+ * ancho se queda en `auto` para que lo deduzca la proporción. Así no hay dos
+ * números que puedan discrepar. */
+.escenario-arte {
+  height: 100%; width: auto; aspect-ratio: 1;
+  max-height: min(46vw, 560px);
+  align-self: end; justify-self: start;
+  border-radius: var(--r); object-fit: cover; background: var(--ink-2);
+  /* Canto de imprenta: un filete POR ENCIMA de la imagen. Con `border` se
+     comería un píxel de carátula; `outline` pinta sobre el contenido. */
+  outline: 1px solid rgba(255, 255, 255, .09); outline-offset: -1px;
+  box-shadow: 0 34px 80px -24px rgb(0 0 0 / .85), 0 6px 18px rgb(0 0 0 / .4);
+  translate: 0 0; transition: translate .5s var(--ease-out);
+}
+.escenario:not(.abierto) .escenario-arte { translate: 0 16px; }
+
+.escenario-txt {
+  min-width: 0; align-self: end; padding-bottom: 4px;
+  transition: translate .5s var(--ease-out) .04s;
+}
+.escenario:not(.abierto) .escenario-txt { translate: 0 10px; }
+
+/* La firma: ARTISTA ——— estrellas, como el sumario de una revista. */
+.escenario-firma {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: clamp(14px, 2.4dvh, 24px);
+}
+.escenario-a {
+  min-width: 0; flex: 0 1 auto;
+  display: flex; align-items: center;
+  font-size: 13px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--paper);
+}
+/* El nombre es lo único que se recorta: el icono de la Wikipedia queda fuera del
+   recorte, en el contenedor, para que un nombre largo no se lo coma. */
+.escenario-a-nombre {
+  min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.escenario-a a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ember); }
+/* El icono de la Wikipedia, pegado a la derecha del nombre del artista. Dentro
+   de `.escenario-a` la píldora `.accion` de la ficha se queda grande, así que
+   aquí va a la escala del nombre y sin caja. */
+.escenario-a .accion {
+  height: auto; width: auto; padding: 0; margin-left: 8px; flex-shrink: 0;
+  border: 0; vertical-align: middle; color: inherit;
+}
+.escenario-a .accion:hover { border: 0; background: none; color: var(--paper); }
+.escenario-a .accion svg { width: 13px; height: 13px; }
+.firma-filete { flex: 1 1 24px; min-width: 24px; height: 1px; background: var(--rule-2); }
+
+/* El título, a cuerpo de cartel: Bricolage apretada y con el eje óptico al
+   máximo, que es donde esta fuente enseña el carácter. */
+.escenario-h1 {
+  font-family: var(--display); font-weight: 780;
+  font-size: clamp(38px, 7vw, 94px);
+  line-height: .96; letter-spacing: -.03em;
+  font-variation-settings: 'wdth' 76, 'opsz' 96;
+  text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+
+/* --- consola: la repisa y lo que hay debajo --- */
+
+.escenario-consola { grid-row: 3; padding-bottom: 16px; }
+.consola-tiempos {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 0 20px 4px;
+}
+.consola-tiempos .num { font-size: 11.5px; color: var(--paper-2); letter-spacing: .04em; }
+
+/* La repisa: la línea de tiempo, de borde a borde de la pantalla. El tirador
+   vive DENTRO del relleno, anclado a su borde derecho, así que viaja con él
+   sin que el JS tenga que moverlo. */
+.escenario-seek { height: 26px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+.escenario-seek .riel {
+  width: 100%; height: 2px;
+  background: color-mix(in srgb, var(--paper) 30%, transparent);
+  position: relative; transition: height .12s var(--ease);
+}
+.escenario-seek:hover .riel, .escenario-seek.agarrando .riel { height: 5px; }
+.escenario-seek .relleno { position: absolute; inset: 0 auto 0 0; background: var(--paper); width: 0; }
+.escenario-seek:hover .relleno, .escenario-seek.agarrando .relleno { background: var(--ember); }
+.escenario-seek .tirador {
+  position: absolute; top: 50%; right: 0; translate: 50% -50%;
+  width: 13px; height: 13px; border-radius: 50%; background: var(--paper);
+  box-shadow: 0 1px 6px rgb(0 0 0 / .55);
+  opacity: 0; transition: opacity .12s;
+}
+.escenario-seek:hover .tirador, .escenario-seek.agarrando .tirador { opacity: 1; }
+@media (hover: none) { .escenario-seek .tirador { opacity: 1; } }
+
+/* Bajo la repisa: créditos a la izquierda, transporte al centro. La tercera
+   columna se queda vacía a propósito: es el aire del cartel. */
+.consola-pie {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  gap: 18px; padding: 12px 32px 0;
+}
+.consola-obra { grid-column: 1; min-width: 0; }
+.escenario-al { font-size: 13.5px; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.escenario-al a { font-weight: 600; }
+.escenario-al a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ember); }
+.escenario-al .num { font-size: 12px; color: var(--paper-2); }
+/* La ficha técnica: mono, como el reverso de un sobre de vinilo. */
+.escenario-tec {
+  margin-top: 3px; font-size: 11px; color: var(--paper-2); letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.escenario-mandos { grid-column: 2; display: flex; align-items: center; gap: 10px; }
+.escenario-mandos .mando { width: 44px; height: 44px; color: var(--paper-2); }
+.escenario-mandos .mando svg { width: 19px; height: 19px; }
+.escenario-mandos .mando:hover { color: var(--paper); }
+.escenario-mandos .mando-play {
+  width: 58px; height: 58px; margin: 0 8px;
+  background: var(--paper); color: var(--ink-0);
+}
+.escenario-mandos .mando-play svg { width: 21px; height: 21px; }
+
+/* Las estrellas del escenario son las mismas de la barra (ui.starsHtml), con
+   otra escala y con el gris subido: aquí --paper-4 no pasa el contraste. */
+.escenario .stars {
+  gap: 2px;
+  /* Aquí --paper-4 no llega a 4,5:1 sobre el fondo teñido: las vacías suben. */
+  --estrella-vacia: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+.escenario .estrella { width: 26px; height: 26px; }
+.escenario .estrella svg { width: 17px; height: 17px; }
+
+/* --- modo letra: la repisa y la consola NO se mueven; solo cambia lo que hay
+ *     encima. La ficha se recoge a la izquierda y los versos ocupan el resto.
+ *     La letra en sí —colores, máscara, scroll— es del módulo de la letra. */
+
+.escenario.modo-letra .escenario-cuerpo {
+  grid-template-columns: minmax(240px, 330px) minmax(0, 1fr);
+  align-items: stretch;
+}
+.escenario.modo-letra .escenario-ficha {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  gap: 20px; min-width: 0;
+}
+/* Ojo: al pasar a flex, los `align-self: end` de la base cambian de eje y
+   empujaban portada y texto a la derecha. Se reafirman aquí. */
+.escenario.modo-letra .escenario-arte { height: auto; width: min(26dvh, 100%); align-self: flex-start; }
+.escenario.modo-letra .escenario-txt { padding-bottom: 0; align-self: stretch; }
+.escenario.modo-letra .escenario-firma { margin-bottom: 12px; }
+.escenario.modo-letra .escenario-h1 {
+  font-size: clamp(19px, 1.8vw, 23px); line-height: 1.15; letter-spacing: -.02em;
+  font-variation-settings: 'wdth' 84, 'opsz' 32;
+  -webkit-line-clamp: 2;
+}
+#e-letra-caja { min-height: 0; }
+/* Con versos en pantalla el velo aprieta en toda la columna. */
+.escenario.modo-letra .escenario-fondo::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--ink-0) 64%, transparent) 0,
+      color-mix(in srgb, var(--ink-0) 50%, transparent) 30%,
+      color-mix(in srgb, var(--ink-0) 54%, transparent) 60%,
+      color-mix(in srgb, var(--ink-0) 80%, transparent) 100%);
+}
+
+/* --- en el móvil: el mismo cartel, en columna. La portada llena el ancho, la
+ *     firma y el título se quedan a la izquierda —nada de centrar y llamarlo
+ *     diseño— y la consola gana zonas de toque de 44 px. --- */
+
+@media (max-width: 900px) {
+  .escenario-cab { padding: 10px 12px 0 22px; min-height: 52px; }
+  .escenario-cerrar { width: 44px; height: 44px; }
+  .escenario-letra { height: 44px; border-radius: 22px; }
+
+  .escenario-cuerpo {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
+    gap: 0; padding: 8px 22px 16px;
+  }
+  /* La portada se dimensiona por `flex-basis` con `width: auto`: si un título
+     de tres líneas pide sitio, encoge SIN dejar de ser cuadrada. Con anchura
+     fija, `object-fit` recortaba carátula. */
+  .escenario-arte {
+    height: auto; width: auto; max-width: 100%;
+    /* Aquí manda `flex-basis`, que en una columna flex es la ALTURA; el ancho
+       sigue en auto para que lo deduzca la proporción. El `max-height` de la
+       regla base está calculado para el escritorio (46vw) y aquí valdría 179
+       px en un iPhone, así que se quita: si no, la portada se queda diminuta. */
+    max-height: none;
+    flex: 0 1 min(40dvh, 100vw - 44px); min-height: 0;
+    align-self: flex-start;
+  }
+  /* `align-self: stretch` NO sobra: la regla base lleva `align-self: end` para
+   * apoyar el texto en la repisa, y aquí el cuerpo pasa a columna flex, donde
+   * ese eje es el HORIZONTAL. Sin esto, el título se va contra el borde
+   * derecho y se encoge al ancho de su contenido. */
+  .escenario-txt { margin-top: 22px; flex-shrink: 0; align-self: stretch; }
+  .escenario-firma { margin-bottom: 12px; gap: 12px; }
+  /* Aquí sí salen las estrellas en el móvil: hay sitio y zona de toque. */
+  .escenario .estrella { width: 34px; height: 44px; }
+  .escenario .estrella svg { width: 18px; height: 18px; }
+  .escenario-h1 { font-size: clamp(30px, 9.6vw, 44px); line-height: .98; }
+
+  .consola-tiempos { padding: 0 14px 4px; }
+  .escenario-seek { height: 34px; }
+  .consola-pie { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 8px 22px 0; }
+  .escenario-mandos { justify-content: center; gap: 6px; }
+  .escenario-mandos .mando-play { width: 62px; height: 62px; }
+  .escenario-consola { padding-bottom: 10px; }
+
+  /* Modo letra en el móvil: manda la letra. La identidad la pone la .letra-cab
+     que inyecta el módulo de la letra. */
+  .escenario.modo-letra .escenario-cuerpo { padding: 0 22px; }
+  .escenario.modo-letra .escenario-ficha { display: none; }
+}
+
+/* ---------------------------------------------------------------- favoritos
+ *
+ * La antología. Tres piezas propias; todo lo demás lo pone la casa.
+ *
+ *  - El cartel de la sesión del día, teñido con los colores del disco que la
+ *    abre pero PREMEZCLADOS con la noche a un máximo del 22%. Con ese techo,
+ *    ni una carátula blanca pura deja el texto por debajo de 4,5:1. Misma
+ *    doctrina que el escenario: sobre fondo teñido no hay --paper-3 ni -4.
+ *  - Las cintas: tarjetas apaisadas con un mosaico de cuatro carátulas. No
+ *    son álbumes y no deben parecerlo, de ahí la forma distinta de las
+ *    tarjetas cuadradas de la biblioteca.
+ *  - Los espectros: histogramas pulsables. Cada columna es zona de toque
+ *    entera, y la rejilla desborda hacia dentro con scroll propio para que la
+ *    página no se desborde nunca.
+ */
+
+.fav-hero { padding: 38px 0 10px; }
+.fav-lema {
+  margin-top: 12px; max-width: 62ch;
+  color: var(--paper-2); font-size: 13px; line-height: 1.6;
+}
+
+/* --- el cartel de la sesión --- */
+
+.sesion {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 24px;
+  margin-top: 26px; padding: 20px 24px;
+  border: 1px solid var(--rule-2); border-radius: var(--r-lg);
+  background:
+    linear-gradient(115deg,
+      color-mix(in srgb, var(--art-1) 22%, var(--ink-1)),
+      color-mix(in srgb, var(--art-3) 15%, var(--ink-1)) 55%,
+      var(--ink-1));
+  transition: border-color .15s;
+}
+.sesion:hover { border-color: color-mix(in srgb, var(--paper) 26%, transparent); }
+/* Sobre el fondo teñido el rótulo no puede bajar de --paper-2. */
+.sesion .rotulo { color: var(--paper-2); }
+
+/* Las carátulas en abanico. Van en orden inverso en el DOM para que la
+   primera del lote quede encima del mazo. */
+.sesion-pilas { display: flex; align-items: center; padding-left: 8px; }
+.sesion-pilas .pila {
+  width: 76px; height: 76px; flex-shrink: 0; margin-left: -30px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-2);
+  outline: 1px solid rgba(255, 255, 255, .09); outline-offset: -1px;
+  box-shadow: -8px 4px 18px -6px rgb(0 0 0 / .7);
+}
+.sesion-pilas .pila:first-child { margin-left: 0; }
+.sesion-pilas .pila img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sesion-pilas .pila .vacia,
+.cinta-mosaico .vacia,
+.hero-mosaico .vacia {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: var(--paper-2);
+}
+.sesion-pilas .pila .vacia svg { width: 20px; height: 20px; }
+
+.sesion-txt { min-width: 0; }
+.sesion-h {
+  margin-top: 7px;
+  font-family: var(--display); font-weight: 750;
+  font-size: clamp(20px, 2.6vw, 30px); line-height: 1.06; letter-spacing: -.025em;
+  font-variation-settings: 'wdth' 84, 'opsz' 40;
+  text-wrap: balance;
+}
+.sesion-rec { margin-top: 7px; font-size: 12.5px; color: var(--paper-2); }
+.sesion .play-grande { justify-self: end; }
+
+/* --- las cintas --- */
+
+.cintas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.cinta {
+  display: flex; align-items: center; gap: 14px; padding: 12px;
+  border: 1px solid var(--rule); border-radius: var(--r);
+  transition: background .13s, border-color .13s;
+}
+.cinta:hover { background: color-mix(in srgb, var(--paper) 4%, transparent); border-color: var(--rule-2); }
+.cinta:hover .cinta-t { color: var(--ember); }
+.cinta-mosaico {
+  width: 78px; height: 78px; flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-1);
+  box-shadow: 0 3px 12px -4px rgb(0 0 0 / .6);
+}
+.cinta-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cinta-mosaico .vacia svg, .hero-mosaico .vacia svg { width: 18px; height: 18px; }
+.cinta-txt { flex: 1; min-width: 0; }
+.cinta-t { font-size: 14px; font-weight: 600; transition: color .12s; }
+.cinta-s { font-size: 11.5px; color: var(--paper-3); margin-top: 3px; line-height: 1.5; }
+.cinta-play {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule-2); color: var(--paper-2);
+  transition: color .13s, background .13s, border-color .13s;
+}
+.cinta-play:hover { color: var(--ink-0); background: var(--ember); border-color: transparent; }
+.cinta-play svg { width: 16px; height: 16px; margin-left: 2px; }
+
+/* --- los espectros --- */
+
+.espectros { display: grid; gap: 26px 40px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.espectro { min-width: 0; }
+.espectro-cab { margin-bottom: 10px; }
+/* Desborda hacia dentro, con scroll propio: la página nunca se desborda. */
+.esp-rejilla { display: flex; align-items: stretch; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+.esp-col {
+  flex: 1 0 44px; min-width: 44px;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 4px 3px 6px; border-radius: var(--r-xs);
+  transition: background .12s;
+}
+a.esp-col:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); }
+.esp-col.muda { cursor: default; }
+.esp-n { font-size: 10px; color: var(--paper-4); text-align: center; min-height: 12px; }
+.esp-b { height: 84px; display: flex; align-items: flex-end; }
+.esp-b i {
+  display: block; width: 100%;
+  height: max(2px, var(--h, 0%));
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--ember) 55%, var(--ink-3));
+  transition: background .12s;
+}
+.esp-col.muda .esp-b i { background: color-mix(in srgb, var(--paper) 8%, transparent); }
+a.esp-col:hover .esp-b i { background: var(--ember); }
+.esp-a { font-size: 10px; color: var(--paper-3); text-align: center; letter-spacing: .04em; }
+
+/* --- el pie y el capítulo --- */
+
+.fav-pie { padding: 30px 0 0; gap: 16px; flex-wrap: wrap; }
+.fav-todas {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 0 4px;
+  color: var(--paper-2); font-size: 13px; font-weight: 500;
+  transition: color .12s;
+}
+.fav-todas:hover { color: var(--ember); }
+.fav-todas svg { width: 15px; height: 15px; }
+.fav-volver:hover { color: var(--ember); }
+.fav-tipo { color: var(--paper-4); }
+
+/* La «carátula» de un capítulo es el mosaico de las suyas: mismas medidas y
+   misma sombra que el arte del encabezado, para que la página no cambie de
+   esqueleto al pasar de un álbum a un capítulo. */
+.hero-mosaico {
+  width: 216px; height: 216px; flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
+  border-radius: var(--r); overflow: hidden; background: var(--ink-1);
+  box-shadow: var(--sombra);
+}
+.hero-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ------------------------------------------------------------- utilidades */
+
+.cargando { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 60px; color: var(--paper-4); }
+.giro {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  border-top-color: var(--ember); animation: girar .7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.nada {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 70px 20px; color: var(--paper-4); text-align: center; line-height: 1.6;
+}
+.nada svg { width: 34px; height: 34px; opacity: .45; }
+
+/* Carátulas por internet (T102): la lista de candidatas y sus opciones, que
+   comparten Procesar y el diálogo «Cambiar carátula» de Edición. */
+.car-lista { list-style: none; margin: 0; padding: 4px; display: flex; gap: 10px; overflow-x: auto; }
+.car-op { display: grid; gap: 6px; width: 124px; padding: 8px; background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm); cursor: pointer; text-align: left; }
+.car-op img { width: 108px; height: 108px; border-radius: var(--r-sm); background: var(--ink-2); object-fit: cover; }
+.car-op span { font-size: 11px; color: var(--paper-3); }
+.car-op[aria-pressed="true"] { border-color: var(--ember); }
+.car-op:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.tostadas {
+  position: fixed; bottom: calc(var(--bar) + 18px); left: 50%; translate: -50% 0;
+  display: flex; flex-direction: column; gap: 8px; align-items: center; z-index: 100; pointer-events: none;
+}
+.tostada {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 17px; border-radius: 22px;
+  background: color-mix(in srgb, var(--ink-3) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  font-size: 12.5px; pointer-events: auto;
+  animation: tost-in .24s var(--ease-out);
+}
+.tostada.err { border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: #f0b4b4; }
+.tostada button { color: var(--ember); font-weight: 600; font-size: 12px; }
+.tostada button:hover { text-decoration: underline; }
+.tostada.fuera { animation: tost-out .2s ease forwards; }
+@keyframes tost-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes tost-out { to { opacity: 0; transform: translateY(8px); } }
+
+/* arrastre lateral ---------------------------------------------------------- */
+
+/* El fantasma que sigue al puntero al sacar una pista hacia la izquierda
+ * (`arrastre.js`). `pointer-events: none` no es un adorno: si lo recibiera,
+ * `elementFromPoint` vería el fantasma en vez de la fila de la barra lateral
+ * que hay debajo, que es justo lo que hace falta saber para señalar el
+ * destino. La posición la pone JavaScript con `left`/`top` en cada
+ * `pointermove`; el `translate` de aquí solo aparta el fantasma del punto
+ * exacto del puntero, para que no lo tape. */
+.drag-ghost {
+  position: fixed; left: 0; top: 0; z-index: 200;
+  display: flex; align-items: center; gap: 8px; max-width: 260px;
+  padding: 7px 14px 7px 7px; border-radius: 20px;
+  background: color-mix(in srgb, var(--ink-3) 94%, transparent);
+  border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  font-size: 12.5px; color: var(--paper);
+  translate: 18px -16px; pointer-events: none;
+}
+.drag-ghost img { width: 28px; height: 28px; border-radius: var(--r-xs); object-fit: cover; flex-shrink: 0; }
+.drag-ghost span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* menús ------------------------------------------------------------------- */
+
+.ctx-root:not(:empty) { position: fixed; inset: 0; z-index: 95; }
+.menu {
+  position: fixed; min-width: 208px; max-width: 330px;
+  background: color-mix(in srgb, var(--ink-3) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra); padding: 5px;
+  animation: menu-in .13s var(--ease-out); overflow: hidden auto; max-height: 72vh;
+}
+@keyframes menu-in { from { opacity: 0; transform: scale(.97) translateY(-3px); } }
+.menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 10px; border-radius: var(--r-xs); text-align: left; font-size: 12.5px; color: var(--paper);
+}
+.menu-item:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 9%, transparent); }
+.menu-item:disabled { opacity: .4; cursor: default; }
+.menu-item.danger { color: #e66767; }
+.menu-item svg { width: 15px; height: 15px; color: var(--paper-3); flex-shrink: 0; }
+.menu-item .mi-sub { margin-left: auto; color: var(--paper-4); font-size: 11px; }
+.menu-sep { height: 1px; background: var(--rule); margin: 5px 8px; }
+.menu-label { padding: 7px 10px 3px; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); }
+
+/* modales ----------------------------------------------------------------- */
+
+.modal-root:not(:empty) {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 7, 11, .62); backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px); animation: fade .16s ease;
+}
+@keyframes fade { from { opacity: 0; } }
+.modal {
+  width: 420px; max-width: calc(100vw - 40px); max-height: 85vh; overflow: auto;
+  background: var(--ink-2); border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg); box-shadow: var(--sombra);
+  padding: 22px; animation: modal-in .2s var(--ease-out);
+}
+@keyframes modal-in { from { opacity: 0; transform: scale(.97) translateY(8px); } }
+.modal h3 { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
+.modal p { color: var(--paper-2); line-height: 1.55; margin-bottom: 14px; }
+.modal .field { margin-bottom: 13px; }
+.modal label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); margin-bottom: 6px; }
+.modal input[type=text], .modal input[type=url], .modal input[type=password], .modal input[type=email] {
+  width: 100%; height: 38px; padding: 0 12px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  transition: border-color .15s;
+}
+.modal input:focus { border-color: var(--ember); outline: none; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+.btn {
+  height: 36px; padding: 0 17px; border-radius: var(--r-sm); font-weight: 550; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--ink-3); color: var(--paper);
+  transition: background .12s, transform .08s;
+}
+.btn:hover { background: color-mix(in srgb, var(--paper) 16%, var(--ink-3)); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--ember); color: var(--ink-0); font-weight: 650; }
+.btn.primary:hover { background: var(--ember-2); }
+.btn.danger { background: rgba(230, 103, 103, .16); color: #f0a0a0; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn svg { width: 15px; height: 15px; }
+
+/* interruptor de configuración --------------------------------------------- */
+
+/* El estado visual lo pinta el CSS desde `input:checked`; el JavaScript solo
+ * pone el atributo `checked` y el `disabled` mientras vuela el guardado. */
+.interruptor { position: relative; display: inline-flex; flex-shrink: 0; cursor: pointer; }
+.interruptor input { position: absolute; opacity: 0; width: 0; height: 0; }
+.interruptor-caja {
+  width: 40px; height: 22px; border-radius: 999px;
+  background: var(--ink-3); border: 1px solid var(--rule-2);
+  transition: background .16s var(--ease);
+}
+.interruptor-caja::after {
+  content: ''; display: block; width: 16px; height: 16px; margin: 2px;
+  border-radius: 50%; background: var(--paper-3);
+  transition: transform .16s var(--ease), background .16s var(--ease);
+}
+.interruptor input:checked + .interruptor-caja { background: var(--ember); border-color: var(--ember); }
+.interruptor input:checked + .interruptor-caja::after { transform: translateX(18px); background: var(--ink-0); }
+.interruptor input:focus-visible + .interruptor-caja { outline: 2px solid var(--ember-2); outline-offset: 2px; }
+.interruptor input:disabled + .interruptor-caja { opacity: .45; cursor: default; }
+.config { max-width: 640px; padding: 24px 4px; }
+.config-seccion { margin-bottom: 26px; }
+.config-titulo { font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+.config-fila {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 14px 16px; background: var(--ink-1);
+  border: 1px solid var(--rule); border-radius: var(--r);
+}
+.config-etiqueta { font-size: 14px; }
+.config-ayuda { margin-top: 3px; color: var(--paper-3); font-size: 12px; }
+
+/* ayuda: la lista de atajos ------------------------------------------------
+ *
+ * Un sumario de revista: la acción a la izquierda, la tecla a la derecha y
+ * una línea de puntos que las une, como los números de página de un índice.
+ * Las teclas son teclas —una tapa con su labio inferior— y se hunden cuando
+ * se pulsan de verdad (`.pulsado`, que pone ayuda.js). La línea de puntos se
+ * dibuja de izquierda a derecha al entrar, cada fila un poco después que la
+ * anterior: es el único movimiento de la pantalla, y va DESPUÉS del fundido
+ * de la transición de vista para no pelearse con él.
+ */
+.ayuda-tema { background: var(--ink-1); border: 1px solid var(--rule); border-radius: var(--r); }
+.ayuda-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 14px 16px; border-radius: var(--r); cursor: pointer; list-style: none;
+}
+.ayuda-cab::-webkit-details-marker { display: none; }
+.ayuda-tema-t { font-size: 14px; font-weight: 500; }
+.ayuda-flecha { display: flex; flex-shrink: 0; color: var(--paper-3); transition: rotate .22s var(--ease-out), color .12s; }
+.ayuda-flecha svg { width: 17px; height: 17px; }
+.ayuda-cab:hover .ayuda-flecha { color: var(--paper); }
+.ayuda-tema[open] .ayuda-flecha { rotate: 180deg; }
+
+.atajos {
+  columns: 2 260px; column-gap: 36px; column-rule: 1px solid var(--rule);
+  padding: 0 16px 10px; border-top: 1px solid var(--rule);
+}
+.atajos-grupo { break-inside: avoid; padding: 14px 0 6px; }
+.atajos-rotulo {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 4px;
+  font-size: 10px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--paper-3);
+}
+/* la raya de sastre del escenario, antes del rótulo */
+.atajos-rotulo::before { content: ''; width: 14px; height: 1px; background: var(--ember); flex-shrink: 0; }
+.atajos-nota { margin: -2px 0 6px 23px; font-size: 11.5px; color: var(--paper-4); }
+.atajos-lista { list-style: none; }
+
+.atajo { display: flex; align-items: last baseline; padding: 5px 0; }
+.atajo-hace { font-size: 13px; color: var(--paper-2); transition: color .28s var(--ease-out); }
+/* la línea de puntos, entre la acción y la tecla; el retardo lo da --i, que
+   ayuda.js escribe en cada fila con su posición en la lista */
+.atajo::after {
+  content: ''; order: 1; flex: 1 1 14px; min-width: 14px; height: 2px; margin: 0 10px;
+  background: radial-gradient(circle, var(--paper-4) .7px, transparent .9px) 0 0 / 4px 2px repeat-x;
+  opacity: .8;
+  animation: guia-traza .55s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 24ms + .18s);
+}
+@keyframes guia-traza { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.atajo-teclas { order: 2; display: inline-flex; align-items: baseline; flex-shrink: 0; font-family: var(--mono); }
+.atajo-mas { margin: 0 4px; font-size: 10px; color: var(--paper-4); }
+
+.tecla {
+  display: inline-block; min-width: 22px; height: 22px; padding: 0 6px;
+  border: 1px solid var(--rule-2); border-radius: 5px;
+  background: linear-gradient(var(--ink-3), var(--ink-2));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 -2px 0 rgb(0 0 0 / .38);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; line-height: 20px;
+  letter-spacing: .04em; text-align: center; color: var(--paper-2);
+  transition: translate .28s var(--ease-out), box-shadow .28s var(--ease-out),
+              background .28s, border-color .28s, color .28s;
+}
+.tecla svg { width: 12px; height: 12px; display: inline-block; vertical-align: -2px; }
+.tecla svg + svg { margin-left: 2px; }
+/* el nombre de una tecla dibujada, solo para los lectores de pantalla */
+.tecla-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* pulsada de verdad: se hunde rápido y vuelve despacio */
+.atajo.pulsado .tecla {
+  translate: 0 1px; color: var(--ember-2);
+  border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--ember) 22%, var(--ink-3)), color-mix(in srgb, var(--ember) 12%, var(--ink-2)));
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / .38), 0 0 14px rgba(232, 194, 104, .28);
+  transition-duration: .06s;
+}
+.atajo.pulsado .atajo-hace { color: var(--paper); transition-duration: .06s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .atajo::after { animation: none; }
+}
+
+/* El editor de una playlist o una colección: la carátula a la izquierda, el
+ * nombre a la derecha. La carátula ES el botón —se pulsa encima para
+ * cambiarla—, con el velo apareciendo al pasar por encima, igual que el play
+ * en las portadas de la retícula: el gesto ya está aprendido. */
+.editor { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 4px; }
+.editor-arte {
+  position: relative; flex: 0 0 118px; width: 118px; height: 118px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-0);
+  border: 1px solid var(--rule-2); padding: 0; cursor: pointer;
+}
+.editor-arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.editor-arte-vacia { display: grid; place-items: center; height: 100%; color: var(--paper-4); }
+.editor-arte-vacia svg { width: 26px; height: 26px; }
+.editor-arte-velo {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px;
+  background: rgb(0 0 0 / .62); color: var(--paper);
+  font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-align: center;
+  opacity: 0; transition: opacity .14s var(--ease-out);
+}
+.editor-arte-velo svg { width: 17px; height: 17px; }
+.editor-arte:hover .editor-arte-velo, .editor-arte:focus-visible .editor-arte-velo { opacity: 1; }
+/* Elegida y sin guardar todavía: el borde ámbar es lo único que distingue
+   «esta es la que hay» de «esta es la que habrá si le das a guardar». */
+.editor-arte.cambiada { border-color: var(--ember); }
+.editor-campos { flex: 1; min-width: 0; }
+.editor-campos .field { margin-bottom: 8px; }
+.editor-pie { font-size: 11.5px; color: var(--paper-3); line-height: 1.45; margin: 0 !important; }
+
+/* apunte -------------------------------------------------------------------- */
+
+.apunte { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 18px; }
+.apunte-txt {
+  color: var(--paper-3); font-size: 13px; line-height: 1.5;
+  max-width: 64ch; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.apunte-editar {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 28px; padding: 0 11px; border: 1px solid var(--rule);
+  border-radius: 999px; background: transparent; color: var(--paper-3);
+  font-size: 11.5px; cursor: pointer;
+}
+.apunte-editar:hover { color: var(--paper); border-color: var(--paper-3); }
+.apunte-editar.icono { width: 28px; padding: 0; justify-content: center; }
+.apunte-editar svg { width: 13px; height: 13px; }
+.apunte-error { color: #f0a0a0; font-size: 12px; line-height: 1.5; }
+.apunte-campo {
+  width: 100%; min-height: 150px; padding: 10px 12px; resize: vertical;
+  background: var(--ink-0); border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm); color: var(--paper); font-size: 13px;
+  line-height: 1.5; transition: border-color .15s;
+}
+.apunte-campo:focus { border-color: var(--ember); outline: none; }
+
+.poster-drop {
+  border: 1.5px dashed var(--rule-2); border-radius: var(--r);
+  padding: 22px; text-align: center; color: var(--paper-4); cursor: pointer;
+  transition: border-color .15s, background .15s; line-height: 1.5;
+}
+.poster-drop:hover, .poster-drop.over { border-color: var(--ember); background: var(--ember-soft); color: var(--paper-2); }
+
+/* ---------------------------------------------------------------- arranque */
+
+.arranque {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .35s var(--ease);
+  background:
+    radial-gradient(1200px 800px at 80% -10%, rgba(57, 90, 170, .12), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(232, 194, 104, .05), transparent 55%),
+    var(--ink-0);
+}
+.arranque-icono { filter: drop-shadow(0 0 20px rgba(232, 194, 104, .3)); }
+.arranque.fuera { opacity: 0; pointer-events: none; }
+.arranque-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.arranque-icono { width: 50px; height: 50px; color: var(--ember); animation: pulso 1.7s var(--ease) infinite; }
+@keyframes pulso { 50% { opacity: .38; } }
+.arranque-msg { color: var(--paper-3); font-size: 12.5px; letter-spacing: .03em; }
+.arranque-riel { width: 230px; height: 2px; border-radius: 1px; background: var(--ink-3); overflow: hidden; }
+.arranque-fill { height: 100%; width: 0; background: var(--ember); border-radius: 1px; transition: width .3s var(--ease); }
+
+/* ------------------------------------------------------------------ setup */
+
+.setup {
+  display: flex; justify-content: center; padding: 24px;
+  background:
+    radial-gradient(1200px 800px at 80% -10%, rgba(57, 90, 170, .12), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(232, 194, 104, .05), transparent 55%),
+    var(--ink-0);
+}
+.setup-card {
+  width: 396px; max-width: calc(100vw - 32px);
+  background: var(--ink-1); border: 1px solid var(--rule);
+  border-radius: 18px; padding: 34px 32px; box-shadow: var(--sombra);
+  animation: modal-in .28s var(--ease-out);
+}
+.setup-brand { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-bottom: 26px; color: var(--ember); }
+.setup-brand svg { width: 44px; height: 44px; }
+.setup-brand .sb-name {
+  font-family: var(--sans); font-size: 24px; font-weight: 300; letter-spacing: .3em;
+  color: var(--paper);
+}
+.setup-brand svg { filter: drop-shadow(0 0 18px rgba(232, 194, 104, .35)); }
+.setup-brand .sb-sub { font-size: 12px; color: var(--paper-3); margin-top: -4px; }
+.setup-card .field { margin-bottom: 13px; }
+.setup-card label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); margin-bottom: 6px; }
+.setup-card input {
+  width: 100%; height: 44px; padding: 0 13px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  transition: border-color .15s;
+}
+.setup-card input:focus { border-color: var(--ember); outline: none; }
+.setup-err { color: #e66767; font-size: 12px; margin: 4px 0 10px; line-height: 1.45; }
+.setup-card .btn { width: 100%; height: 41px; margin-top: 6px; }
+.setup-note { text-align: center; color: var(--paper-3); font-size: 11px; margin-top: 16px; line-height: 1.55; }
+.server-opt {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px; border-radius: var(--r); border: 1px solid var(--rule);
+  margin-bottom: 8px; text-align: left; transition: border-color .12s, background .12s;
+}
+.server-opt:hover { border-color: var(--ember); background: var(--ember-soft); }
+.server-opt .so-icon {
+  width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--ink-3);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-3); flex-shrink: 0;
+}
+.server-opt .so-icon svg { width: 16px; height: 16px; }
+.server-opt .so-name { font-weight: 600; }
+.server-opt .so-sub { font-size: 11px; color: var(--paper-3); margin-top: 1px; }
+.setup-back { background: none; color: var(--paper-3); font-size: 12px; margin-top: 10px; width: 100%; text-align: center; }
+.setup-back:hover { color: var(--paper); }
+.spinner {
+  width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border-top-color: currentColor; animation: girar .7s linear infinite;
+}
+.setup { height: 100vh; height: 100dvh; overflow-y: auto; align-items: flex-start; } .setup-card { margin: auto; }
+.setup-card .btn { height: auto; min-height: 44px; padding: 8px 17px; line-height: 1.3; }
+.setup-back { min-height: 44px; margin-top: 2px; line-height: 1.3; }
+.setup-card.sin-entrada { animation: none; }
+.setup-err { overflow-wrap: anywhere; } .setup-err:empty { display: none; }
+.setup-card .btn.cargando:disabled { opacity: 1; background: var(--ember-soft); color: var(--ember); }
+.setup-pin-estado { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 10px; font-size: 14px; font-weight: 550; color: var(--paper); }
+.setup-pin-estado .spinner, .setup-pin-estado.sin-red { color: var(--ember); }
+.setup-pin-texto { margin-bottom: 8px; text-align: center; color: var(--paper-2); line-height: 1.55; } .setup-pin-queda { margin-bottom: 8px; text-align: center; color: var(--paper-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.setup-ventana { position: fixed; inset: 0 0 auto 0; z-index: 5; height: 40px; display: flex; justify-content: flex-end; align-items: center; gap: 2px; padding: 0 4px; }
+body[data-app="windows"] .setup { padding-top: 48px; }
+@media (prefers-reduced-motion: reduce) { .setup-pin-estado .spinner { animation: none !important; } }
+@media (max-width: 480px) { .setup { padding: 16px; } .setup-card { width: 100%; max-width: none; padding: 26px 20px; } }
+@media (max-width: 400px) { .modal-actions { flex-wrap: wrap; } .modal-actions .btn { flex: 1 1 auto; } } @media (pointer: coarse) { .modal-actions .btn { height: 44px; } }
+
+/* --------------------------------------------------- transiciones de vista */
+
+/* Mientras dura la transición, la capa de instantáneas no se queda el puntero:
+ * un `pointerdown` justo tras teclear en el buscador tiene que llegar a la fila
+ * real para poder arrastrarla (tarea 51). */
+::view-transition { pointer-events: none; }
+::view-transition-old(vista) { animation: vt-out .16s var(--ease) both; }
+::view-transition-new(vista) { animation: vt-in .26s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(9px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ------------------------------------------------------------- adaptación */
+
+@media (max-width: 1180px) {
+  :root { --rail: 210px; }
+  .barra { grid-template-columns: minmax(150px, 1fr) minmax(300px, 1.9fr) minmax(150px, 1fr); }
+}
+
+/* ---------------------------------------------------------------- en el móvil
+ *
+ * La barra lateral no cabe, pero tampoco puede desaparecer: es por donde se
+ * llega a las playlists y a las colecciones, que es justo lo que más se abre.
+ * Así que pasa a ser un cajón que entra desde la izquierda con el botón de
+ * menú, y se cierra al elegir algo.
+ *
+ * La barra de abajo se queda en lo imprescindible —carátula, título y play— y
+ * el resto de mandos viven en la pantalla completa, que a un dedo le va mucho
+ * mejor que cinco botones de 32 px. Las zonas de toque suben a 44 px, que es el
+ * mínimo con el que se acierta sin mirar.
+ */
+@media (max-width: 900px) {
+  :root { --rail: 0px; --bar: 68px; --top: 52px; --top2: 0px; }
+
+  .app { grid-template-columns: 0 1fr; }
+
+  .rail {
+    position: fixed; inset: 0 auto 0 0; width: 286px; z-index: 80;
+    border-right: 1px solid var(--rule-2);
+    translate: -100% 0; transition: translate .28s var(--ease-out);
+    box-shadow: 22px 0 60px -24px rgb(0 0 0 / .85);
+  }
+  .rail.abierto { translate: 0 0; }
+  .velo {
+    position: fixed; inset: 0; z-index: 79; background: rgb(4 4 6 / .6);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none; transition: opacity .28s var(--ease-out);
+  }
+  .velo.on { opacity: 1; pointer-events: auto; }
+
+  .menu-movil {
+    display: flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: var(--r-sm);
+    color: var(--paper-2); flex-shrink: 0;
+  }
+  .menu-movil svg { width: 20px; height: 20px; }
+  .top-hist { display: none; }
+  .top { flex-direction: row; padding: 0 12px; gap: 8px; }
+  /* Una sola fila: los hijos de la primera vuelven a ser hijos directos de .top,
+     y la segunda queda como un grupo al final. */
+  .top-fila { display: contents; }
+  .top-fila.top-herramientas { display: flex; align-items: center; gap: 2px; height: auto; padding: 0; }
+  .buscador { max-width: none; }
+  #q { height: 38px; }
+  .recientes {
+    position: fixed; top: calc(var(--top) + 2px); left: 12px; right: 12px;
+    max-height: calc(100dvh - var(--top) - 12px); overflow-y: auto;
+  }
+  .reciente { height: 44px; font-size: 14px; }
+  .reciente > svg { width: 17px; height: 17px; }
+  .reciente-x { width: 44px; height: 44px; margin-right: -4px; opacity: 1; }
+  .reciente-x svg { width: 15px; height: 15px; }
+  .top-der { gap: 2px; order: 1; }
+  /* Fuera del .exe está vacío: como elemento flexible sumaría un hueco al final. */
+  .top-der:empty { display: none; }
+  .usuario span:not(.usuario-av) { display: none; }
+  .usuario { padding: 4px; }
+  #section-switch { display: none; }
+
+  .vista-in { padding: 0 14px 28px; }
+  .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px 0 18px; }
+  .hero-arte, .hero-arte-caja { width: 168px; height: 168px; }
+  .hero-h1 { font-size: clamp(27px, 8.4vw, 40px); }
+  .hero-h1.largo { font-size: clamp(21px, 6.4vw, 30px); }
+  /* Con los seis botones del álbum, los 11 px de hueco piden 349 y en un móvil
+     de 375 caben 337: el de copiar la ruta se caía solo a un segundo renglón.
+     Con 8 px la fila entera mide 334 y cabe. El `wrap` se queda para las
+     pantallas más estrechas, donde ya no hay manera. */
+  /* En una fila de SEIS o más, el rótulo de «Aleatorio» sobra: con siete
+     botones —la ficha de una colección— hacen falta 376 px y hay 337, y el
+     último se caía solo a un segundo renglón. Sin la palabra caben todos. La
+     condición es el número de botones, no la vista, para que no haya que
+     acordarse de esto cada vez que se añade uno; donde hay pocos —el pie de
+     Favoritos, con dos— la palabra se queda, que es donde hace falta. */
+  .acciones { flex-wrap: wrap; gap: 8px; }
+  .acciones:has(> :nth-child(6)) .accion span { display: none; }
+  .acciones:has(> :nth-child(6)) .accion { width: 34px; padding: 0; justify-content: center; }
+  .rejilla, .rejilla.ancha { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 13px; }
+  /* Y con columna y media en pantalla, elegir el tamaño no es una decisión:
+     es un estorbo. Manda la medida de arriba y el control no sale. */
+  .tam-rejilla { display: none; }
+  .seccion { margin-top: 26px; }
+
+  /* en una lista de pistas sobran el álbum y los puntos: no hay sitio */
+  .pista, .pista-cab { grid-template-columns: 26px 1fr 52px !important; gap: 10px; padding: 0 6px; }
+  .pista { height: 54px; }
+  /* La nota se va con ellos: en 26px+1fr+52px no cabe, y además la fila
+     pasaría a dos renglones dentro de una altura fija de 54 px. Se puntúa
+     desde la pantalla completa, igual que en la barra. */
+  .pista-al, .pista-acc, .pista-nota, .pista-cab .cab-nota,
+  .pista-fecha, .pista-cab .cab-fecha,
+  .pista-repro, .pista-cab .cab-repro,
+  /* La celda vacía del final de la cabecera es la que le hace sitio a los
+     puntos suspensivos, y esos aquí no están: sin quitarla quedaban cuatro
+     celdas en una retícula de tres columnas, así que caía a un segundo renglón
+     y la cabecera crecía un `gap` entero sin que nada se viera. */
+  .pista-cab .cab-acc { display: none !important; }
+  .pista-cab > *:nth-child(3):not(.der) { display: none; }
+
+  /* barra inferior compacta: lo justo, y el resto en pantalla completa */
+  .barra { grid-template-columns: 1fr auto; gap: 10px; padding: 0 10px; }
+  .barra-centro { display: none; }
+  .barra-arte { width: 46px; height: 46px; }
+  /* En 68 px de barra no caben tres renglones, y las estrellas a 13 px no son
+   * zona de toque. Se puntúa desde la pantalla completa, que es donde el móvil
+   * tiene sitio: mismo criterio que con el resto de mandos. */
+  .barra-estrellas { display: none; }
+  .barra-der { gap: 0; }
+  .barra-der .volumen, .barra-der #b-cola { display: none; }
+  #b-expand { display: none; }
+  .barra-movil { display: flex; align-items: center; gap: 2px; }
+  .barra-movil .mando { width: 44px; height: 44px; }
+  .barra-movil .mando svg { width: 20px; height: 20px; }
+  .barra-movil .mando-play { width: 44px; height: 44px; }
+  .barra-movil .mando-play svg { width: 16px; height: 16px; }
+  /* un filete de progreso en el borde superior de la barra */
+  .barra-progreso {
+    display: block;
+    position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: var(--ember); width: 0; transition: width .2s linear;
+  }
+  .barra { position: relative; }
+
+  .panel { width: 100%; }
+
+  /* Favoritos: el cartel pasa a dos filas —abanico arriba, texto y play
+     debajo— para que el play no se separe del texto que lo explica. */
+  .sesion { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; padding: 16px; }
+  .sesion-pilas { grid-column: 1 / -1; }
+  .sesion .play-grande { align-self: end; }
+  .cintas { grid-template-columns: 1fr; }
+  .espectros { grid-template-columns: 1fr; }
+  .hero-mosaico { width: 168px; height: 168px; }
+  .doc-side { width: 42vw; min-width: 150px; }
+}
+
+/* --------------------------------------------- huecos seguros (notch e inicio)
+ *
+ * Con la barra de estado translúcida el contenido empieza pegado al techo de la
+ * pantalla, debajo de la hora y la batería. Y abajo está la raya del indicador
+ * de inicio, que se come los últimos milímetros. Se le devuelve a cada zona su
+ * aire con env(), que vale 0 en cualquier sitio donde no haga falta. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .app {
+    grid-template-rows: 1fr calc(var(--bar) + env(safe-area-inset-bottom));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .top { height: calc(var(--top) + var(--top2) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  .barra { padding-bottom: env(safe-area-inset-bottom); }
+  .rail { padding-top: env(safe-area-inset-top); }
+  .panel { bottom: calc(var(--bar) + env(safe-area-inset-bottom)); padding-top: env(safe-area-inset-top); }
+  .escenario, .doc-panel {
+    bottom: calc(var(--bar) + env(safe-area-inset-bottom));
+    padding-top: env(safe-area-inset-top);
+  }
+  /* Con el escenario abierto --bar es 0, así que llega hasta abajo del todo y
+     el hueco del indicador de inicio lo pone él. */
+  .app.con-escenario .escenario { padding-bottom: env(safe-area-inset-bottom); }
+  .tostadas { bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 18px); }
+}
+
+@media (hover: none) {
+  /* sin ratón no hay «pasar por encima»: lo que se revela al hover, siempre */
+  .tarjeta-play { opacity: 1; translate: 0 0; }
+  .pista-acc button { opacity: 1; }
+  .cola-x { opacity: 1; }
+  .pista-barra .tirador, .vol-barra .tirador { opacity: 1; }
+  .pista:hover .pista-n .n { opacity: 1; }
+  .pista:hover .pista-n .go { display: none; }
+}
+
+
+/* -------------------------------------------- revisión de metadatos (doctor) */
+
+.doc-panel {
+  position: fixed; inset: 0 0 var(--bar) 0; z-index: 70;
+  display: flex; flex-direction: column; background: var(--ink-0);
+  animation: modal-in .2s var(--ease-out);
+}
+/* Como laudstats: en la app de Windows el panel arranca bajo la barra de
+ * ventana para que los tres iconos sigan a la vista. */
+body[data-app="windows"] .doc-panel { top: var(--top); }
+.doc-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-bottom: 1px solid var(--rule); flex-shrink: 0;
+}
+.doc-title { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+.doc-title svg { width: 17px; height: 17px; color: var(--ember); }
+.doc-sub { color: var(--paper-4); font-size: 11.5px; }
+.doc-close { margin-left: auto; }
+/* Salida bien visible: se entra aquí desde el menú de la cuenta y hay que
+ * poder volver al reproductor sin pensarlo. */
+.doc-volver {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 12px; border-radius: 15px;
+  border: 1px solid var(--rule-2); color: var(--paper-2); font-size: 12.5px;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.doc-volver:hover { color: var(--paper); border-color: var(--ember); background: var(--ember-soft); }
+.doc-volver svg { width: 14px; height: 14px; }
+.doc-body { flex: 1; display: flex; min-height: 0; }
+.doc-side { width: 258px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid var(--rule); padding: 8px; }
+.doc-cat {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 10px; border-radius: var(--r-sm); text-align: left;
+  color: var(--paper-2); font-size: 12.5px; transition: background .12s, color .12s;
+}
+.doc-cat:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); color: var(--paper); }
+.doc-cat.on { background: var(--ember-soft); color: var(--ember); font-weight: 550; }
+.doc-cat-t { flex: 1; min-width: 0; }
+.doc-cat-n { font-family: var(--mono); font-size: 11px; color: var(--paper-4); background: var(--ink-2); border-radius: 9px; padding: 1px 7px; }
+.doc-cat.on .doc-cat-n { background: color-mix(in srgb, var(--ember) 20%, transparent); color: var(--ember); }
+.doc-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doc-toolbar { padding: 12px 18px 10px; border-bottom: 1px solid var(--rule); flex-shrink: 0; }
+.doc-ayuda { color: var(--paper-2); font-size: 12px; margin-bottom: 9px; line-height: 1.45; }
+.doc-acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.doc-acciones .chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px;
+  border-radius: 13px; background: var(--ink-2); color: var(--paper-2); font-size: 12px;
+  transition: background .12s, color .12s;
+}
+.doc-acciones .chip:hover { background: var(--ink-3); color: var(--paper); }
+.doc-acciones .toolbar-sep { width: 1px; height: 18px; background: var(--rule-2); margin: 0 4px; }
+.doc-list { flex: 1; overflow: auto; position: relative; outline: none; }
+.doc-row {
+  position: absolute; left: 0; top: 0; width: 100%;
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px;
+}
+.doc-row:hover { background: color-mix(in srgb, var(--paper) 3.5%, transparent); }
+.doc-row.doc-grupo { background: var(--ink-1); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.doc-row.doc-grupo .doc-ctx { color: var(--paper); font-weight: 600; font-size: 12px; }
+.doc-chk { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
+.doc-chk input { width: 15px; height: 15px; accent-color: var(--ember); cursor: pointer; }
+.doc-cel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+.doc-ctx { font-size: 10.5px; color: var(--paper-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-cambio { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.doc-antes { flex: 0 1 42%; min-width: 0; font-size: 12.5px; color: var(--paper-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-antes.vacio { color: var(--danger); font-style: italic; }
+.doc-flecha { color: var(--paper-4); font-size: 11px; flex-shrink: 0; }
+.doc-nuevo {
+  flex: 1 1 45%; min-width: 0; height: 26px; padding: 0 9px;
+  background: var(--ink-1); border: 1px solid transparent; border-radius: var(--r-sm);
+  font-size: 12.5px; transition: border-color .12s, background .12s;
+}
+.doc-nuevo:hover { background: var(--ink-2); }
+.doc-nuevo:focus { border-color: var(--ember); background: var(--ink-2); outline: none; }
+.doc-nuevo.igual { color: var(--paper-4); }
+.doc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 11px 18px; border-top: 1px solid var(--rule); flex-shrink: 0;
+}
+.doc-foot-info { color: var(--paper-2); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+.doc-foot-info b { color: var(--ember); }
+.doc-vacio {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; justify-content: center; color: var(--paper-4); text-align: center; line-height: 1.5;
+}
+.doc-vacio svg { width: 32px; height: 32px; opacity: .5; color: var(--ok); }
+
+
+/* ---------------------------------------------------------------- la letra
+ *
+ * La letra es un MODO del escenario, no una pantalla nueva: hereda su fondo
+ * teñido por el disco, su transporte y su gestión de Esc y de huecos seguros.
+ *
+ * Tres decisiones que la separan de una plantilla:
+ *
+ *  - Las líneas futuras se ven MÁS que las pasadas (34% contra 20%). Se lee
+ *    hacia delante: quien canta necesita el verso que viene, no el que se fue.
+ *  - El oro NO canta. --ember queda para los mandos; los versos van solo en
+ *    escala de tinta. Sobre un fondo que cambia de color con cada disco, un
+ *    verso dorado vibraría distinto en cada uno.
+ *  - La línea activa no crece ni engorda. Bricolage es variable y cambiar peso
+ *    recompone el párrafo entero: el salto se nota más que lo que aporta.
+ */
+
+.letra {
+  position: relative; height: 100%; max-height: 100%; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  opacity: 0; animation: letra-entra .26s var(--ease-out) .06s forwards;
+}
+@keyframes letra-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.letra.saliendo { animation: letra-sale .16s var(--ease) forwards; }
+@keyframes letra-sale { to { opacity: 0; } }
+.letra-in { max-width: 560px; padding: 40% 0 46%; }
+.letra-in.corta { padding: 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+.letra-l {
+  font-family: var(--display);
+  font-variation-settings: 'wdth' 90, 'opsz' 40;
+  font-weight: 640;
+  font-size: clamp(22px, 2.3vw, 31px);
+  line-height: 1.22;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+  padding: 8px 14px 8px 0;
+  color: color-mix(in srgb, var(--paper) 34%, transparent);
+  transition: color .28s var(--ease);
+  cursor: pointer;
+  -webkit-user-select: text; user-select: text;
+}
+.letra-l.pasada { color: color-mix(in srgb, var(--paper) 20%, transparent); }
+.letra-l.activa { color: var(--paper); cursor: default; }
+.letra-l:not(.activa):hover { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+/* Al arrastrar la barra de tiempo la letra se convierte en un mapa de la
+   canción: sin transiciones, para que siga al dedo. */
+.letra.buscando .letra-l { transition: none; }
+
+/* Interludio: tres puntos que se llenan mientras no hay nada que cantar. */
+.letra-hueco { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 0 0 2px; }
+.letra-hueco i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 20%, transparent);
+  transition: background .3s var(--ease);
+}
+.letra-hueco.activa { animation: hueco-respira 2.4s var(--ease) infinite alternate; }
+@keyframes hueco-respira { to { transform: scale(1.08); } }
+.letra-hueco i.lleno { background: var(--paper-2); }
+.letra-hueco i.ahora { background: color-mix(in srgb, var(--ember) 60%, transparent); }
+
+/* Texto plano: esto se lee, no se canta. Otro registro tipográfico entero. */
+.letra.plana .letra-in { max-width: 520px; }
+.letra-chip {
+  display: inline-block; margin-bottom: 18px;
+  font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--paper-4); border: 1px solid var(--rule-2); border-radius: 999px; padding: 3px 9px;
+}
+.letra-p {
+  font-family: var(--sans); font-size: 17px; font-weight: 460; line-height: 1.65;
+  color: var(--paper-2); cursor: text;
+}
+.letra-p.blanco { height: 22px; }
+.letra-fuente { margin-top: 30px; font-size: 10.5px; color: var(--paper-4); }
+
+/* Volver a la línea actual tras hacer scroll a mano. */
+.letra-volver {
+  position: absolute; bottom: 18px; left: 50%; translate: -50% 0; z-index: 3;
+  font-size: 12px; font-weight: 550; color: var(--paper);
+  background: color-mix(in srgb, var(--ink-3) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--rule-2); border-radius: 999px; padding: 7px 14px;
+  animation: chip-entra .18s var(--ease-out);
+}
+@keyframes chip-entra { from { opacity: 0; transform: translateY(8px); } }
+
+.letra .nada { padding: 0; height: 100%; }
+.letra .nada b { color: var(--paper-2); font-weight: 600; display: block; }
+.letra .nada .pista-menor { font-size: 11.5px; color: var(--paper-4); }
+
+/* Traducción (tarea 118). Con la traducción disponible la caja deja de
+ * desplazarse: cabecera fija arriba y debajo un rollo, que es el que se
+ * desplaza y lleva la máscara. Sin traducción pintada la letra es la de
+ * siempre; con ella (.bilingue), dos columnas si la caja da para ello y, si
+ * no, la traducción debajo de cada verso. */
+.letra.con-trad {
+  --letra-cols: minmax(0, 6fr) minmax(0, 5fr);
+  --letra-entre: 40px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  -webkit-mask-image: none; mask-image: none;
+  container: letra / inline-size;
+}
+.letra-rollo {
+  position: relative;               /* offsetParent de las filas: llevarA mide contra él */
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+}
+.letra.con-trad.bilingue .letra-in { max-width: 1080px; }
+.letra.con-trad.bilingue .letra-in[aria-busy="true"] .letra-t { opacity: .5; }
+
+.letra-trad-cab {
+  flex: 0 0 auto; max-width: 1080px; height: 52px; padding-bottom: 8px;
+  display: grid; grid-template-columns: var(--letra-cols); column-gap: var(--letra-entre);
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.letra-trad-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.letra-trad-origen {
+  min-width: 0; line-height: 15px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--paper-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.letra-trad-origen.dudoso { color: var(--paper-3); }
+.letra-trad-estado {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 18px;
+  font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--paper-2);
+}
+.letra-trad-msg { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.letra-trad-estado[data-estado="traduciendo"]::before {
+  content: ''; flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  border-top-color: var(--ember);
+  animation: girar .7s linear infinite;
+}
+.letra-trad-estado[data-estado="error"]::before {
+  content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--danger);
+}
+.letra-trad-reintentar {
+  position: relative; flex-shrink: 0;
+  font-weight: 600; color: var(--paper);
+  text-decoration: underline 1px var(--ember); text-underline-offset: 3px;
+}
+/* Zona de acierto de 44 px de alto sin mover la línea. */
+.letra-trad-reintentar::after { content: ''; position: absolute; inset: -13px -8px; }
+.letra-trad-reintentar:hover { text-decoration-thickness: 2px; }
+.letra-trad-reintentar:active { color: var(--ember-2); }
+.letra-trad-mandos { display: flex; align-items: center; min-width: 0; }
+.letra-trad-destino.campo-select { height: 36px; max-width: 168px; }
+@media (pointer: coarse) { .letra-trad-destino.campo-select { height: 44px; } }
+
+.letra.con-trad:not(.bilingue) .letra-t { display: none; }
+.letra-t {
+  font-family: var(--sans); font-variation-settings: normal;
+  font-weight: 450; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.4; letter-spacing: 0;
+}
+.letra-l.activa .letra-t { color: var(--paper-2); }
+.letra.con-trad .letra-p .letra-t {
+  font-size: 15px; line-height: 1.65;
+  color: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+.letra.bilingue .letra-t:not(:empty) { animation: letra-t-entra .24s var(--ease-out); }
+@keyframes letra-t-entra { from { opacity: 0; } }
+
+@container letra (min-width: 600px) {
+  .letra.bilingue .letra-l,
+  .letra.bilingue .letra-p:not(.blanco) {
+    display: grid; grid-template-columns: var(--letra-cols); column-gap: var(--letra-entre);
+    align-items: baseline;
+  }
+  .letra.bilingue .letra-l { font-size: clamp(20px, 1.9vw, 28px); padding-right: 0; }
+}
+@container letra (max-width: 599.98px) {
+  .letra-trad-cab { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .letra.bilingue .letra-o, .letra.bilingue .letra-t { display: block; }
+  .letra.bilingue .letra-t:empty { display: none; }
+  .letra.bilingue .letra-l .letra-t { font-size: clamp(15px, 4.1vw, 17px); margin-top: 3px; }
+  .letra.bilingue .letra-p:not(.blanco) { padding-bottom: 8px; }
+  /* Estrecho: el error se queda en el punto rojo y «Reintentar»; el mensaje
+     sigue en la región viva para el lector de pantalla. */
+  .letra-trad-estado[data-estado="error"] .letra-trad-msg {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  /* En el móvil la ficha se encoge a una cabecera de una línea: la letra manda. */
+  .letra-cab {
+    display: flex; align-items: center; gap: 11px; height: 56px; flex-shrink: 0;
+  }
+  .letra-cab img { width: 40px; height: 40px; border-radius: var(--r-xs); object-fit: cover; background: var(--ink-2); }
+  .letra-cab .t { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .letra-cab .a { font-size: 11.5px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .letra-l { font-size: clamp(21px, 5.8vw, 26px); line-height: 1.24; }
+  .letra-in { padding: 36% 0 44%; }
+}
+.letra-cab { display: none; }
+@media (max-width: 900px) { .escenario.modo-letra .letra-cab { display: flex; } }
+
+[hidden] { display: none !important; }

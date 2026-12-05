@@ -1,0 +1,30 @@
+# Node (el proyecto no usa dependencias, pero por si algún día hiciera falta)
+node_modules/
+npm-debug.log*
+
+# Build (no hay paso de build hoy)
+dist/
+build/
+
+# Go (la carcasa de Windows; el vendor de la raíz SÍ se comitea, el recurso y el .exe no)
+*.syso
+windows/dist/
+
+# Entorno y logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Datos del servidor y ficheros locales de la app de Windows
+data/
+lauds.ini
+lauds-estado.ini
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cachés de herramientas de la sesión
+.atl/

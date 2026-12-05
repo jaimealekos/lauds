@@ -1,0 +1,16 @@
+[
+  {
+    "stationuuid": "44444444-4444-4444-4444-444444444444",
+    "name": "Por URL",
+    "url": "http://porurl.example/directo",
+    "url_resolved": "http://porurl.example/directo",
+    "homepage": "",
+    "favicon": "",
+    "tags": "pop",
+    "countrycode": "IT",
+    "codec": "AAC",
+    "bitrate": 64,
+    "hls": 0,
+    "votes": 3
+  }
+]

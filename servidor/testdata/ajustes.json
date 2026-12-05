@@ -1,0 +1,628 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. No se edita a mano.",
+ "porDefecto": {
+  "siempreEncima": false,
+  "buscarMusicaNuevaAlArrancar": false,
+  "bandejaSistema": false,
+  "radioActivo": false,
+  "radioMinutosDirecto": 30,
+  "radioDiasHistorial": 14,
+  "radioEnInicio": true,
+  "radioTiempoEnLaudstats": true,
+  "edicionActivo": false,
+  "soulseekActivo": false,
+  "soulseekPuerto": 2234,
+  "soulseekCalidad": "flacPreferido",
+  "soulseekModo": "siempre",
+  "soulseekMinutosInactividad": 5,
+  "soulseekEtiquetar": true,
+  "soulseekCarpetaDescargas": "",
+  "soulseekSegundosBusqueda": 20,
+  "apuntesActivo": false,
+  "apuntesClaves": [],
+  "podcastsActivo": false,
+  "podcastsMinutosRefresco": 60,
+  "podcastsCarpetaDescargas": "",
+  "podcastsEnInicio": true,
+  "podcastsCuentaEnMenu": true,
+  "podcastsTiempoEnLaudstats": true,
+  "mostrarReproducciones": false,
+  "edicionCarpetas": [],
+  "ordenInicio": []
+ },
+ "fundir": [
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":true}",
+   "salida": {
+    "siempreEncima": true,
+    "buscarMusicaNuevaAlArrancar": false
+   }
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"buscarMusicaNuevaAlArrancar\":true,\"siempreEncima\":true}",
+   "salida": {
+    "siempreEncima": true,
+    "buscarMusicaNuevaAlArrancar": true
+   }
+  },
+  {
+   "actuales": {
+    "siempreEncima": true,
+    "buscarMusicaNuevaAlArrancar": true
+   },
+   "recibido": "{\"siempreEncima\":false}",
+   "salida": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": true
+   }
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{}",
+   "error": "No llega ninguna clave; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "[]",
+   "error": "Los ajustes tienen que ser un objeto JSON"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "null",
+   "error": "Los ajustes tienen que ser un objeto JSON"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "5",
+   "error": "Los ajustes tienen que ser un objeto JSON"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "\"x\"",
+   "error": "Los ajustes tienen que ser un objeto JSON"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "true",
+   "error": "Los ajustes tienen que ser un objeto JSON"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"x\":1}",
+   "error": "La clave «x» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"__proto__\":true}",
+   "error": "La clave «__proto__» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":true,\"x\":1}",
+   "error": "La clave «x» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":\"sí\"}",
+   "error": "«siempreEncima» tiene que ser booleano, no texto"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":null}",
+   "error": "«siempreEncima» tiene que ser booleano, no nulo"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":[]}",
+   "error": "«siempreEncima» tiene que ser booleano, no lista"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":{}}",
+   "error": "«siempreEncima» tiene que ser booleano, no objeto"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":1}",
+   "error": "«siempreEncima» tiene que ser booleano, no número"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":0}",
+   "error": "«siempreEncima» tiene que ser booleano, no número"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":\"x\",\"otra\":1}",
+   "error": "«siempreEncima» tiene que ser booleano, no texto"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"otra\":1,\"siempreEncima\":\"x\"}",
+   "error": "La clave «otra» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"b\":true,\"2\":true,\"1\":false}",
+   "error": "La clave «1» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+  },
+  {
+   "actuales": {
+    "siempreEncima": false,
+    "buscarMusicaNuevaAlArrancar": false
+   },
+   "recibido": "{\"siempreEncima\":true,\"siempreEncima\":\"x\"}",
+   "error": "«siempreEncima» tiene que ser booleano, no texto"
+  }
+ ],
+ "desdeFichero": [
+  {
+   "texto": null,
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": null
+   }
+  },
+  {
+   "texto": "",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "avisoEmpieza": "ajustes.json: no es JSON válido (",
+    "avisoTermina": "); se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "{}",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": null
+   }
+  },
+  {
+   "texto": "  {\"siempreEncima\": true}\n",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": true,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": null
+   }
+  },
+  {
+   "texto": "[]",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: no contiene un objeto sino lista; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "null",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: no contiene un objeto sino nulo; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "5",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: no contiene un objeto sino número; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "\"x\"",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: no contiene un objeto sino texto; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "true",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: no contiene un objeto sino booleano; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "{\"x\":1}",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: La clave «x» no existe; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "{\"siempreEncima\":1}",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "aviso": "ajustes.json: «siempreEncima» tiene que ser booleano, no número; se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "{mal",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "avisoEmpieza": "ajustes.json: no es JSON válido (",
+    "avisoTermina": "); se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  },
+  {
+   "texto": "﻿{}",
+   "salida": {
+    "ajustes": {
+     "siempreEncima": false,
+     "buscarMusicaNuevaAlArrancar": false,
+     "radioActivo": false,
+     "radioMinutosDirecto": 30,
+     "radioDiasHistorial": 14,
+     "radioEnInicio": true,
+     "radioTiempoEnLaudstats": true,
+     "edicionActivo": false,
+     "soulseekActivo": false,
+     "soulseekPuerto": 2234,
+     "soulseekCalidad": "flacPreferido",
+     "soulseekModo": "siempre",
+     "soulseekMinutosInactividad": 5,
+     "soulseekEtiquetar": true,
+     "soulseekCarpetaDescargas": "",
+     "soulseekSegundosBusqueda": 20,
+     "podcastsActivo": false,
+     "podcastsMinutosRefresco": 60,
+     "podcastsCarpetaDescargas": "",
+     "podcastsEnInicio": true,
+     "podcastsCuentaEnMenu": true,
+     "podcastsTiempoEnLaudstats": true,
+     "mostrarReproducciones": false
+    },
+    "avisoEmpieza": "ajustes.json: no es JSON válido (",
+    "avisoTermina": "); se usan los valores por defecto hasta que se guarde un ajuste desde la pantalla de configuración, que reescribe el fichero"
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <title>Con Capítulos</title>
+    <itunes:author>Ana Gil</itunes:author>
+    <description>Con capítulos y transcripción.</description>
+    <link>https://cap.example.com</link>
+    <itunes:image href="https://cap.example.com/portada.jpg"/>
+    <item>
+      <title>Episodio con capítulos</title>
+      <guid>cap-1</guid>
+      <pubDate>Mon, 07 Oct 2024 12:00:00 GMT</pubDate>
+      <enclosure url="https://cap.example.com/1.mp3" type="audio/mpeg" length="1000"/>
+      <itunes:duration>3600</itunes:duration>
+      <podcast:chapters url="https://cap.example.com/1.chapters.json" type="application/json+chapters"/>
+      <podcast:transcript url="https://cap.example.com/1.vtt" type="text/vtt"/>
+      <podcast:transcript url="https://cap.example.com/1.json" type="application/json"/>
+      <podcast:transcript url="https://cap.example.com/1.srt" type="application/x-subrip"/>
+      <podcast:transcript url="https://cap.example.com/1.pdf" type="application/pdf"/>
+    </item>
+  </channel>
+</rss>

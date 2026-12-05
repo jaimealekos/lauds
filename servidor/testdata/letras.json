@@ -1,0 +1,1040 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. El 2026-09-18 se ajustó a mano la marca a minúsculas.",
+ "parsearLrc": [
+  {
+   "texto": "[00:12.34]Hola\n[00:15.00]Adiós",
+   "salida": [
+    {
+     "t": 12.34,
+     "x": "Hola"
+    },
+    {
+     "t": 15,
+     "x": "Adiós"
+    }
+   ]
+  },
+  {
+   "texto": "[ar:X]\n[ti:Y]\n[00:12.34]Hola",
+   "salida": [
+    {
+     "t": 12.34,
+     "x": "Hola"
+    }
+   ]
+  },
+  {
+   "texto": "[offset:+500]\n[00:12.34]Hola",
+   "salida": [
+    {
+     "t": 12.84,
+     "x": "Hola"
+    }
+   ]
+  },
+  {
+   "texto": "[offset: -1500 ]\n[00:12.34]Hola",
+   "salida": [
+    {
+     "t": 10.84,
+     "x": "Hola"
+    }
+   ]
+  },
+  {
+   "texto": "[offset:-5000]\n[00:01]a",
+   "salida": [
+    {
+     "t": 0,
+     "x": "a"
+    }
+   ]
+  },
+  {
+   "texto": "[00:12][01:30]Estribillo",
+   "salida": [
+    {
+     "t": 12,
+     "x": "Estribillo"
+    },
+    {
+     "t": 90,
+     "x": "Estribillo"
+    }
+   ]
+  },
+  {
+   "texto": "[75:00.5]x",
+   "salida": [
+    {
+     "t": 4500.5,
+     "x": "x"
+    }
+   ]
+  },
+  {
+   "texto": "[00:01:25]x",
+   "salida": [
+    {
+     "t": 1.25,
+     "x": "x"
+    }
+   ]
+  },
+  {
+   "texto": "[00:01.123]x",
+   "salida": [
+    {
+     "t": 1.12,
+     "x": "x"
+    }
+   ]
+  },
+  {
+   "texto": "[00:01.005]x",
+   "salida": [
+    {
+     "t": 1,
+     "x": "x"
+    }
+   ]
+  },
+  {
+   "texto": "[00:12.34]",
+   "salida": []
+  },
+  {
+   "texto": "[00:01]\n[00:02]Hola",
+   "salida": [
+    {
+     "t": 1,
+     "x": ""
+    },
+    {
+     "t": 2,
+     "x": "Hola"
+    }
+   ]
+  },
+  {
+   "texto": "[00:12.34]Hola\r\n[00:15.00]Adiós",
+   "salida": [
+    {
+     "t": 12.34,
+     "x": "Hola"
+    },
+    {
+     "t": 15,
+     "x": "Adiós"
+    }
+   ]
+  },
+  {
+   "texto": "[00:05]b\n[00:05]a",
+   "salida": [
+    {
+     "t": 5,
+     "x": "b"
+    },
+    {
+     "t": 5,
+     "x": "a"
+    }
+   ]
+  },
+  {
+   "texto": "[00:01]Hola [coro]",
+   "salida": [
+    {
+     "t": 1,
+     "x": "Hola [coro]"
+    }
+   ]
+  },
+  {
+   "texto": "Hola [00:03]mundo",
+   "salida": [
+    {
+     "t": 3,
+     "x": "Hola mundo"
+    }
+   ]
+  },
+  {
+   "texto": " [00:01] a ",
+   "salida": [
+    {
+     "t": 1,
+     "x": "a"
+    }
+   ]
+  },
+  {
+   "texto": "[offset:abc]",
+   "salida": []
+  },
+  {
+   "texto": "[00:01]a\n[offset:+500]\n[00:01]b",
+   "salida": [
+    {
+     "t": 1,
+     "x": "a"
+    },
+    {
+     "t": 1.5,
+     "x": "b"
+    }
+   ]
+  },
+  {
+   "texto": "[1:2]x",
+   "salida": [
+    {
+     "t": 62,
+     "x": "x"
+    }
+   ]
+  },
+  {
+   "texto": "[1234:00]x",
+   "salida": []
+  },
+  {
+   "texto": "[00:60]x",
+   "salida": [
+    {
+     "t": 60,
+     "x": "x"
+    }
+   ]
+  }
+ ],
+ "parsearPlano": [
+  {
+   "texto": "\n\n a \n\nb\n\n",
+   "salida": [
+    {
+     "x": "a"
+    },
+    {
+     "x": ""
+    },
+    {
+     "x": "b"
+    }
+   ]
+  },
+  {
+   "texto": "",
+   "salida": []
+  },
+  {
+   "texto": "a\r\nb",
+   "salida": [
+    {
+     "x": "a"
+    },
+    {
+     "x": "b"
+    }
+   ]
+  },
+  {
+   "texto": " ",
+   "salida": []
+  }
+ ],
+ "esInstrumental": [
+  {
+   "texto": "Instrumental",
+   "salida": true
+  },
+  {
+   "texto": "[00:01]instrumental",
+   "salida": true
+  },
+  {
+   "texto": " SIN   LETRA ",
+   "salida": true
+  },
+  {
+   "texto": "no lyrics",
+   "salida": true
+  },
+  {
+   "texto": "instrumental!",
+   "salida": false
+  },
+  {
+   "texto": "",
+   "salida": true
+  },
+  {
+   "texto": "[ar:x]",
+   "salida": true
+  },
+  {
+   "texto": "hola",
+   "salida": false
+  },
+  {
+   "texto": " Instrumental　",
+   "salida": true
+  },
+  {
+   "texto": "instrumental\ninstrumental",
+   "salida": false
+  }
+ ],
+ "respuestaDe": [
+  {
+   "texto": "",
+   "sincronizada": true,
+   "fuente": "fichero",
+   "salida": null
+  },
+  {
+   "texto": "[00:01]Instrumental",
+   "sincronizada": true,
+   "fuente": "fichero",
+   "salida": null
+  },
+  {
+   "texto": "[00:12.34]Hola\n[00:15.00]Adiós",
+   "sincronizada": true,
+   "fuente": "fichero",
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "fichero",
+    "lineas": [
+     {
+      "t": 12.34,
+      "x": "Hola"
+     },
+     {
+      "t": 15,
+      "x": "Adiós"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Hola\nAdiós",
+   "sincronizada": true,
+   "fuente": "plex",
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "x": "Hola"
+     },
+     {
+      "x": "Adiós"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "[00:12]Hola",
+   "sincronizada": false,
+   "fuente": "lrclib",
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "x": "[00:12]Hola"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "[00:12]",
+   "sincronizada": true,
+   "fuente": "plex",
+   "salida": null
+  }
+ ],
+ "letraDePlex": [
+  {
+   "streams": [
+    {
+     "key": "/st/txt",
+     "format": "txt"
+    },
+    {
+     "key": "/st/lrc",
+     "format": "LRC"
+    }
+   ],
+   "respuestas": {
+    "/st/lrc": {
+     "ok": true,
+     "cuerpo": "[00:01]Hola"
+    }
+   },
+   "pedidas": [
+    "/st/lrc"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/lrc",
+     "format": "lrc"
+    },
+    {
+     "key": "/st/txt",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/lrc": {
+     "ok": false,
+     "cuerpo": ""
+    },
+    "/st/txt": {
+     "ok": true,
+     "cuerpo": "[00:01]Hola"
+    }
+   },
+   "pedidas": [
+    "/st/lrc",
+    "/st/txt"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/json",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/json": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{\"Lyrics\":[{\"Line\":[{\"startOffset\":1000,\"Span\":[{\"text\":\"Hola\"}]}]}]}}"
+    }
+   },
+   "pedidas": [
+    "/st/json"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/sin",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/sin": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{}}"
+    }
+   },
+   "pedidas": [
+    "/st/sin"
+   ],
+   "salida": null
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/malo",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/malo": {
+     "ok": true,
+     "cuerpo": "{no soy json"
+    }
+   },
+   "pedidas": [
+    "/st/malo"
+   ],
+   "salida": null
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/texto",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/texto": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{\"Lyrics\":[{\"Line\":[{\"text\":\"Hola mundo\"}]}]}}"
+    }
+   },
+   "pedidas": [
+    "/st/texto"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "x": "Hola mundo"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/ausente",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {},
+   "pedidas": [
+    "/st/ausente"
+   ],
+   "salida": null
+  },
+  {
+   "streams": [],
+   "respuestas": {},
+   "pedidas": [],
+   "salida": null
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/f1",
+     "format": "LRC"
+    }
+   ],
+   "respuestas": {
+    "/st/f1": {
+     "ok": true,
+     "cuerpo": "[00:01]Hola"
+    }
+   },
+   "pedidas": [
+    "/st/f1"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/f2",
+     "codec": "lrc"
+    }
+   ],
+   "respuestas": {
+    "/st/f2": {
+     "ok": true,
+     "cuerpo": "[00:01]Hola"
+    }
+   },
+   "pedidas": [
+    "/st/f2"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/f3",
+     "format": "txt",
+     "codec": "lrc"
+    }
+   ],
+   "respuestas": {
+    "/st/f3": {
+     "ok": true,
+     "cuerpo": "Hola"
+    }
+   },
+   "pedidas": [
+    "/st/f3"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/txt1",
+     "format": "txt"
+    },
+    {
+     "key": "/st/lrc1",
+     "format": "lrc"
+    },
+    {
+     "key": "/st/txt2",
+     "format": "txt"
+    },
+    {
+     "key": "/st/lrc2",
+     "format": "lrc"
+    }
+   ],
+   "respuestas": {
+    "/st/lrc1": {
+     "ok": false,
+     "cuerpo": ""
+    },
+    "/st/lrc2": {
+     "ok": false,
+     "cuerpo": ""
+    },
+    "/st/txt1": {
+     "ok": false,
+     "cuerpo": ""
+    },
+    "/st/txt2": {
+     "ok": true,
+     "cuerpo": "[00:01]Uno"
+    }
+   },
+   "pedidas": [
+    "/st/lrc1",
+    "/st/lrc2",
+    "/st/txt1",
+    "/st/txt2"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "Uno"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/s1",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/s1": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{\"Lyrics\":[{\"Line\":[{\"startOffset\":61005,\"Span\":[{\"text\":\"x\"}]}]}]}}"
+    }
+   },
+   "pedidas": [
+    "/st/s1"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 61.01,
+      "x": "x"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/s2",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/s2": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{\"Lyrics\":[{\"Line\":[{\"startOffset\":3599999,\"Span\":[{\"text\":\"x\"}]}]}]}}"
+    }
+   },
+   "pedidas": [
+    "/st/s2"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 3600,
+      "x": "x"
+     }
+    ]
+   }
+  },
+  {
+   "streams": [
+    {
+     "key": "/st/s3",
+     "format": "txt"
+    }
+   ],
+   "respuestas": {
+    "/st/s3": {
+     "ok": true,
+     "cuerpo": "{\"MediaContainer\":{\"Lyrics\":[{\"Line\":[{\"startOffset\":6000000,\"Span\":[{\"text\":\"x\"}]}]}]}}"
+    }
+   },
+   "pedidas": [
+    "/st/s3"
+   ],
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "plex",
+    "lineas": [
+     {
+      "t": 6000,
+      "x": "x"
+     }
+    ]
+   }
+  }
+ ],
+ "letraDeFuera": [
+  {
+   "artista": "Rosalía",
+   "tema": "Malamente (Cap.1: Augurio)",
+   "album": "El mal querer",
+   "segundos": 150.5,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"[00:12.34]Hola\",\"plainLyrics\":\"Hola\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Rosal%C3%ADa&track_name=Malamente+%28Cap.1%3A+Augurio%29&album_name=El+mal+querer&duration=151",
+    "consulta": {
+     "artist_name": "Rosalía",
+     "track_name": "Malamente (Cap.1: Augurio)",
+     "album_name": "El mal querer",
+     "duration": "151"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "t": 12.34,
+      "x": "Hola"
+     }
+    ]
+   }
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":true,\"syncedLyrics\":\"[00:01]x\",\"plainLyrics\":\"x\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": null
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"\",\"plainLyrics\":\"Hola\\nAdiós\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "x": "Hola"
+     },
+     {
+      "x": "Adiós"
+     }
+    ]
+   }
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": false,
+    "cuerpo": "{}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": null
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "falla": true
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": null
+  },
+  {
+   "artista": "",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"[00:01]x\",\"plainLyrics\":\"x\"}"
+   },
+   "peticion": null,
+   "salida": null
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "",
+   "segundos": 0,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"\",\"plainLyrics\":\"Plana\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=&duration=0",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "",
+     "duration": "0"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": {
+    "hay": true,
+    "sincronizada": false,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "x": "Plana"
+     }
+    ]
+   }
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 2.5,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"[00:01]x\",\"plainLyrics\":\"x\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=3",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "3"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "x"
+     }
+    ]
+   }
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 0.49999999999999994,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"[00:01]x\",\"plainLyrics\":\"x\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=0",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "0"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": {
+    "hay": true,
+    "sincronizada": true,
+    "fuente": "lrclib",
+    "lineas": [
+     {
+      "t": 1,
+      "x": "x"
+     }
+    ]
+   }
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "no soy json"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": null
+  },
+  {
+   "artista": "Artista",
+   "tema": "Tema",
+   "album": "Álbum",
+   "segundos": 100,
+   "respuesta": {
+    "ok": true,
+    "cuerpo": "{\"instrumental\":false,\"syncedLyrics\":\"[00:01]Instrumental\",\"plainLyrics\":\"\"}"
+   },
+   "peticion": {
+    "url": "https://lrclib.net/api/get?artist_name=Artista&track_name=Tema&album_name=%C3%81lbum&duration=100",
+    "consulta": {
+     "artist_name": "Artista",
+     "track_name": "Tema",
+     "album_name": "Álbum",
+     "duration": "100"
+    },
+    "userAgent": "lauds/0.1.0 (reproductor personal de Plex)"
+   },
+   "salida": null
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Mis radios</title></head>
+  <body>
+    <outline type="audio" text="Radio Suelta" URL="http://streams.test/suelta"/>
+    <outline text="Jazz">
+      <outline type="audio" text="Jazz Uno" URL="http://streams.test/jazz1" image="http://logos.test/jazz1.png"/>
+      <outline type="audio" text="Jazz Dos" URL="https://streams.test/jazz2"/>
+    </outline>
+    <outline text="Rock">
+      <outline text="Clásico">
+        <outline type="audio" text="Rock Clásico" URL="http://streams.test/rock"/>
+      </outline>
+    </outline>
+  </body>
+</opml>

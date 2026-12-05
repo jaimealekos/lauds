@@ -1,0 +1,6 @@
+[
+  { "iso_3166_1": "ES", "name": "Spain", "stationcount": 100 },
+  { "iso_3166_1": "", "name": "Unknown", "stationcount": 5 },
+  { "iso_3166_1": "FR", "name": "France", "stationcount": 50 },
+  { "iso_3166_1": "AR", "name": "Argentina", "stationcount": 10 }
+]

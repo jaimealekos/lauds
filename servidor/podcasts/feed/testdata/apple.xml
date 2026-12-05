@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Historia de la Radio</title>
+    <itunes:author>Marta Ruiz</itunes:author>
+    <description>Un paseo &nbsp; por la radio &laquo;de siempre&raquo; &amp; su gente.</description>
+    <link>https://radio.example.com</link>
+    <itunes:image href="https://radio.example.com/portada.jpg"/>
+    <item>
+      <title>01 - Los primeros años</title>
+      <guid isPermaLink="false">apple-ep-1</guid>
+      <pubDate>Tue, 01 Oct 2024 10:00:00 +0000</pubDate>
+      <enclosure url="https://cdn.example.com/radio/01.mp3" type="audio/mpeg" length="12345678"/>
+      <itunes:duration>01:02:03</itunes:duration>
+      <content:encoded><![CDATA[<p>Hablamos de los primeros &amp; ruidosos años.</p>]]></content:encoded>
+      <link>https://radio.example.com/01</link>
+      <itunes:image href="https://cdn.example.com/radio/01.jpg"/>
+      <itunes:season>1</itunes:season>
+      <itunes:episode>1</itunes:episode>
+    </item>
+    <item>
+      <title>02 - La FM</title>
+      <guid>apple-ep-2</guid>
+      <pubDate>2 Oct 2024 10:00:00 +0000</pubDate>
+      <enclosure url="https://cdn.example.com/radio/02.mp3" type="audio/mpeg" length="9876543"/>
+      <itunes:duration>45:30</itunes:duration>
+      <description>Segundo episodio &amp; la banda sonora.</description>
+    </item>
+    <item>
+      <title>Sin audio</title>
+      <guid>apple-sin-audio</guid>
+      <description>Este item no trae enclosure y se descarta.</description>
+    </item>
+  </channel>
+</rss>

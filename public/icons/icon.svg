@@ -1,0 +1,50 @@
+<!-- Casete, a una línea y a un color. Con el detalle que se le mira a uno de
+     verdad: los dos rollos de cinta desiguales —uno más lleno que el otro, como
+     una cara a medio escuchar—, el dentado de los cubos, la cinta cruzando de
+     lado a lado, los renglones de la etiqueta, los tornillos y las tres
+     aberturas del canto por donde entran la cabeza y los cabrestantes.
+     A tamaño pequeño la carcasa y los dos círculos ya lo cuentan; el resto
+     aparece al ampliar.
+
+     Este fichero lo escribe herramientas/iconos.js, que es donde está la
+     geometría. No se edita a mano: se edita allí y se vuelve a lanzar. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#0a0c12"/>
+  <g fill="none" stroke="#e8c268" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- carcasa -->
+    <rect x="13" y="26" width="102" height="76" rx="7" stroke-width="4.5"/>
+
+    <!-- etiqueta -->
+    <path d="M25 40h78" stroke-width="2.6"/>
+    <path d="M25 48.5h52" stroke-width="2.2"/>
+
+    <!-- ventana de la cinta -->
+    <rect x="26" y="56" width="76" height="29" rx="4" stroke-width="2.4"/>
+
+    <!-- rollos de cinta: el izquierdo casi lleno, el derecho gastado -->
+    <circle cx="46" cy="70.5" r="10.6" stroke-width="2"/>
+    <circle cx="82" cy="70.5" r="7.4" stroke-width="2"/>
+
+    <!-- cubos dentados -->
+    <circle cx="46" cy="70.5" r="3.6" stroke-width="2"/>
+    <circle cx="82" cy="70.5" r="3.6" stroke-width="2"/>
+    <path d="M46 63.5v3.3M46 74.2v3.3M39.2 70.5h3.3M49.5 70.5h3.3" stroke-width="1.7"/>
+    <path d="M82 63.5v3.3M82 74.2v3.3M75.2 70.5h3.3M85.5 70.5h3.3" stroke-width="1.7"/>
+
+    <!-- la cinta que va de un rollo al otro -->
+    <path d="M56.5 69.2 74.6 66.5" stroke-width="1.8"/>
+
+    <!-- canto inferior: el filo y sus tres huecos (cabrestante, cabeza, cabrestante) -->
+    <path d="M25 88.5h78" stroke-width="1.4"/>
+    <rect x="37" y="91" width="11" height="9" rx="1.5" stroke-width="1.9"/>
+    <rect x="55" y="91" width="18" height="9" rx="1.5" stroke-width="1.9"/>
+    <rect x="80" y="91" width="11" height="9" rx="1.5" stroke-width="1.9"/>
+
+    <!-- tornillos -->
+    <circle cx="22" cy="34" r="2.4" stroke-width="1.8"/>
+    <circle cx="106" cy="34" r="2.4" stroke-width="1.8"/>
+    <circle cx="22" cy="94" r="2.4" stroke-width="1.8"/>
+    <circle cx="106" cy="94" r="2.4" stroke-width="1.8"/>
+  </g>
+</svg>

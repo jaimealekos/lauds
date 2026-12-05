@@ -1,0 +1,16 @@
+[
+  {
+    "stationuuid": "11111111-1111-1111-1111-111111111111",
+    "name": "Radio Jazz",
+    "url": "http://emisora.example/jazz",
+    "url_resolved": "http://emisora.example/jazz-resuelto",
+    "homepage": "http://emisora.example",
+    "favicon": "http://emisora.example/logo.png",
+    "tags": "jazz,smooth jazz",
+    "countrycode": "ES",
+    "codec": "MP3",
+    "bitrate": 128,
+    "hls": 0,
+    "votes": 42
+  }
+]

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Cañón Sonoro</title>
+    <itunes:author>Jesús Ibáñez</itunes:author>
+    <description>Música y más, grabado en España.</description>
+    <link>https://iso.example.com</link>
+    <itunes:image href="https://iso.example.com/portada.jpg"/>
+    <item>
+      <title>El cañón</title>
+      <guid>iso-1</guid>
+      <enclosure url="https://iso.example.com/1.mp3" type="audio/mpeg" length="2000"/>
+      <itunes:duration>125</itunes:duration>
+    </item>
+  </channel>
+</rss>

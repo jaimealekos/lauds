@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="http://logos.test/uno.png" group-title="Jazz",Radio Uno
+http://streams.test/uno
+#EXTINF:-1 group-title="Clásica",Radio Dos
+https://streams.test/dos
+#EXTIMG:http://logos.test/tres.png
+#EXTGRP:Rock
+#EXTINF:-1,Radio Tres
+http://streams.test/tres

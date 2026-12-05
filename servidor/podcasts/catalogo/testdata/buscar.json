@@ -1,0 +1,35 @@
+{
+ "resultCount": 3,
+ "results": [
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 111,
+   "collectionName": "Radio Futura",
+   "artistName": "Marta Ruiz",
+   "feedUrl": "https://radio.example.com/feed.xml",
+   "artworkUrl600": "https://radio.example.com/600.jpg",
+   "genres": ["Tecnología", "Ciencia"],
+   "genreIds": ["1318", "1533"]
+  },
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 222,
+   "collectionName": "Sin Feed",
+   "artistName": "Nadie",
+   "artworkUrl600": "https://sin.example.com/600.jpg",
+   "genres": []
+  },
+  {
+   "wrapperType": "track",
+   "kind": "podcast",
+   "collectionId": 333,
+   "collectionName": "Noches de Ciencia",
+   "artistName": "Luis Vera",
+   "feedUrl": "https://ivoox.example.com/noches/feed",
+   "artworkUrl600": "https://ivoox.example.com/600.jpg",
+   "genres": ["Ciencia"]
+  }
+ ]
+}

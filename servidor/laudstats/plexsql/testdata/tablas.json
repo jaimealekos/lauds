@@ -1,0 +1,72 @@
+{
+  "library_sections": [
+    { "id": 18, "name": "MUSICA" },
+    { "id": 2, "name": "PELIS" }
+  ],
+  "accounts": [
+    { "id": 1, "name": "duenyo" },
+    { "id": 7, "name": null }
+  ],
+  "devices": [
+    { "id": 5, "identifier": "aa", "name": "PORTATIL", "platform": "Windows" },
+    { "id": 6, "identifier": "bb", "name": "PORTATIL", "platform": "windows" }
+  ],
+  "metadata_items": [
+    { "id": 100, "guid": "ga", "s": 18, "t": 8, "title": "Astro", "title_sort": "Astro", "original_title": null, "parent_id": null, "idx": null, "year": null },
+    { "id": 200, "guid": "gal", "s": 18, "t": 9, "title": "Nebulosa", "title_sort": null, "original_title": null, "parent_id": 100, "idx": null, "year": 1998 },
+    { "id": 300, "guid": "g1", "s": 18, "t": 10, "title": "Cometa", "title_sort": null, "original_title": null, "parent_id": 200, "idx": 1, "year": null },
+    { "id": 301, "guid": "g2", "s": 18, "t": 10, "title": "Meteoro", "title_sort": null, "original_title": null, "parent_id": 200, "idx": 2, "year": null },
+    { "id": 302, "guid": "g3", "s": 18, "t": 10, "title": "Eclipse", "title_sort": null, "original_title": null, "parent_id": 200, "idx": 3, "year": null },
+    { "id": 350, "guid": "g1", "s": 18, "t": 10, "title": "Cometa (dup)", "title_sort": null, "original_title": null, "parent_id": 200, "idx": 1, "year": null },
+    { "id": 400, "guid": "gpeli", "s": 2, "t": 1, "title": "Una peli", "title_sort": null, "original_title": null, "parent_id": null, "idx": null, "year": 2001 },
+    { "id": 500, "guid": "gfan", "s": 18, "t": 8, "title": "", "title_sort": "Fantasma Sort", "original_title": null, "parent_id": null, "idx": null, "year": null },
+    { "id": 510, "guid": "gfanal", "s": 18, "t": 9, "title": "Disco fantasma", "title_sort": null, "original_title": null, "parent_id": 500, "idx": null, "year": 2001 },
+    { "id": 511, "guid": "gf1", "s": 18, "t": 10, "title": "Tema fantasma", "title_sort": null, "original_title": null, "parent_id": 510, "idx": 1, "year": null },
+    { "id": 520, "guid": "gkj1", "s": 18, "t": 9, "title": "Standards, Vol.2", "title_sort": null, "original_title": null, "parent_id": 500, "idx": null, "year": 1985 },
+    { "id": 521, "guid": "gkj1t", "s": 18, "t": 10, "title": "So Tender", "title_sort": null, "original_title": "Keith Jarrett", "parent_id": 520, "idx": 1, "year": null },
+    { "id": 530, "guid": "gkj2", "s": 18, "t": 9, "title": "The Köln Concert", "title_sort": null, "original_title": null, "parent_id": 500, "idx": null, "year": 1975 },
+    { "id": 531, "guid": "gkj2t", "s": 18, "t": 10, "title": "Part I", "title_sort": null, "original_title": "Keith Jarrett", "parent_id": 530, "idx": 1, "year": null },
+    { "id": 540, "guid": "gkj3", "s": 18, "t": 9, "title": "Facing You", "title_sort": null, "original_title": null, "parent_id": 500, "idx": null, "year": 1972 },
+    { "id": 541, "guid": "gkj3t", "s": 18, "t": 10, "title": "In Front", "title_sort": null, "original_title": "Keith Jarrett", "parent_id": 540, "idx": 1, "year": null },
+    { "id": 550, "guid": "gva2", "s": 18, "t": 9, "title": "Rap'In Madrid", "title_sort": null, "original_title": null, "parent_id": 500, "idx": null, "year": 2001 },
+    { "id": 551, "guid": "gva2a", "s": 18, "t": 10, "title": "Uno", "title_sort": null, "original_title": "MC Uno", "parent_id": 550, "idx": 1, "year": null },
+    { "id": 552, "guid": "gva2b", "s": 18, "t": 10, "title": "Dos", "title_sort": null, "original_title": "MC Dos", "parent_id": 550, "idx": 2, "year": null },
+    { "id": 600, "guid": "gva", "s": 18, "t": 8, "title": "Various Artists", "title_sort": null, "original_title": null, "parent_id": null, "idx": null, "year": null },
+    { "id": 610, "guid": "gvaal", "s": 18, "t": 9, "title": "Recopilatorio", "title_sort": null, "original_title": null, "parent_id": 600, "idx": null, "year": 2005 },
+    { "id": 611, "guid": "gv1", "s": 18, "t": 10, "title": "Tema de recopilatorio", "title_sort": null, "original_title": null, "parent_id": 610, "idx": 1, "year": null }
+  ],
+  "media_items": [
+    { "mid": 300, "d": 180000 },
+    { "mid": 301, "d": 240000 },
+    { "mid": 302, "d": 200000 },
+    { "mid": 350, "d": 999999 },
+    { "mid": 511, "d": 150000 },
+    { "mid": 611, "d": 160000 },
+    { "mid": 541, "d": 180000 }
+  ],
+  "metadata_item_views": [
+    { "account_id": 1, "guid": "g1", "seccion": 18, "artista": "Astro", "album": "Nebulosa", "titulo": "Cometa", "indice": 1, "disco": 1, "viewed_at": 1700000000, "device_id": 5 },
+    { "account_id": 1, "guid": "g2", "seccion": 18, "artista": "Astro", "album": "Nebulosa", "titulo": "Meteoro", "indice": 2, "disco": 1, "viewed_at": 1700000300, "device_id": 5 },
+    { "account_id": 1, "guid": "g3", "seccion": 18, "artista": "Astro", "album": "Nebulosa", "titulo": "Eclipse", "indice": 3, "disco": 1, "viewed_at": 1700000600, "device_id": 6 },
+    { "account_id": 1, "guid": "g1", "seccion": 18, "artista": "Astro", "album": "Nebulosa", "titulo": "Cometa", "indice": 1, "disco": 1, "viewed_at": 1700086400, "device_id": 5 },
+    { "account_id": 1, "guid": "g2", "seccion": 18, "artista": "Astro", "album": "Nebulosa", "titulo": "Meteoro", "indice": 2, "disco": 1, "viewed_at": 1700172800, "device_id": 5 },
+    { "account_id": 1, "guid": "g_borrado", "seccion": 18, "artista": "Fantasma", "album": "Perdido", "titulo": "Sin item", "indice": 1, "disco": 1, "viewed_at": 1700172900, "device_id": 5 },
+    { "account_id": 1, "guid": "gpeli", "seccion": 2, "artista": null, "album": null, "titulo": "Una peli", "indice": null, "disco": null, "viewed_at": 1700000000, "device_id": 5 }
+  ],
+  "statistics_media": [
+    { "account_id": 1, "device_id": 5, "timespan": 3, "at": 1699920000, "metadata_type": 10, "count": 3, "duration": 700 },
+    { "account_id": 1, "device_id": 5, "timespan": 4, "at": 1699999200, "metadata_type": 10, "count": 3, "duration": 700 },
+    { "account_id": 1, "device_id": 5, "timespan": 1, "at": 1699920000, "metadata_type": 1, "count": 9, "duration": 999 }
+  ],
+  "etiquetas": [
+    { "t": 8, "iid": 100, "tt": 1, "valor": "Jazz" },
+    { "t": 10, "iid": 300, "tt": 300, "valor": "Hypnotic" }
+  ],
+  "similares": [
+    { "iid": 100, "valor": "Otro Astro" }
+  ],
+  "ajustes": [
+    { "account_id": 1, "guid": "g1", "tipo": 10, "rating": 10.0, "view_count": 4, "skip_count": 0, "last_viewed_at": 1700086400, "last_skipped_at": null },
+    { "account_id": 1, "guid": "g2", "tipo": 10, "rating": null, "view_count": 2, "skip_count": 5, "last_viewed_at": 1700172800, "last_skipped_at": 1700172800 }
+  ]
+}

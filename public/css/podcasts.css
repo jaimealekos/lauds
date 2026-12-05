@@ -1,0 +1,331 @@
+/* Módulo Podcasts — solo la barra del reproductor en modo podcast (tarea 50,
+ * contrato podcasts-barra §G del documento gráfico). Va importado desde app.css
+ * justo tras radio.css. El prefijo de clases es `pod-`. Fuera del modo, todos
+ * los nodos nuevos quedan ocultos: la barra de música y de radio no cambian. */
+
+/* En modo podcast sobran los controles de música; la letra tampoco va (la L es
+ * el salto de 30 s). */
+.barra.modo-podcast #b-shuffle, .barra.modo-podcast #b-repeat,
+.barra.modo-podcast .barra-estrellas, .barra.modo-podcast #b-letra,
+.barra.modo-podcast #b-stars { display: none; }
+
+/* Fuera del modo podcast, los nodos nuevos (y las marcas de capítulo) no están. */
+.barra:not(.modo-podcast) #b-atras, .barra:not(.modo-podcast) #b-adelante,
+.barra:not(.modo-podcast) #b-vel, .barra:not(.modo-podcast) #b-realce,
+.barra:not(.modo-podcast) #b-atras-m, .barra:not(.modo-podcast) #b-adelante-m,
+.barra:not(.modo-podcast) .pod-marca, .barra:not(.modo-podcast) .pod-cap-barra,
+.barra:not(.modo-podcast) .pod-marcas { display: none; }
+
+#b-atras svg, #b-adelante svg { width: 20px; height: 20px; }
+#b-atras-m svg, #b-adelante-m svg { width: 20px; height: 20px; }
+
+/* El podcast y el capítulo en la línea 2 de la barra. El capítulo se recorta
+ * antes que el nombre del podcast (contrato §G). */
+.pod-cap-barra { color: var(--paper-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Las marcas de capítulo sobre el riel de avance. */
+.pod-marcas { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pod-marca {
+  position: absolute; top: 50%; translate: -50% -50%;
+  width: 2px; height: 9px; border-radius: 1px;
+  background: var(--paper-2); box-shadow: 0 0 0 1px var(--ink-1);
+  pointer-events: none;
+}
+
+/* El botón de velocidad y el de realce, antes del temporizador. */
+.pod-vel {
+  min-width: 44px; height: 32px; padding: 0 8px; border-radius: 16px;
+  font: 600 12px var(--mono); color: var(--paper-3);
+  transition: color .12s, background .12s;
+}
+.pod-vel:hover { color: var(--paper); background: var(--ink-2); }
+.pod-vel.on { color: var(--ember); background: var(--ember-soft); }
+#b-realce[aria-pressed="true"] { color: var(--ember); background: var(--ember-soft); }
+
+/* La barra de avance en podcast: relleno en ámbar, como el progreso. */
+.barra.modo-podcast .pista-barra .relleno { background: var(--ember); }
+
+/* Cargando: el play muestra el anillo, como en radio. */
+.barra.modo-podcast #b-play .giro { display: inline-block; }
+
+@media (max-width: 1180px) {
+  .pod-cap-barra { display: none; }
+}
+
+@media (max-width: 900px) {
+  /* Barra compacta: −15 · play · +30 en lugar del transporte de música; #b-prev
+   * y #b-next quedan ocultos. Las marcas de capítulo van en el relleno. */
+  .barra.modo-podcast #b-prev-m, .barra.modo-podcast #b-next-m { display: none; }
+  .barra.modo-podcast #b-atras-m, .barra.modo-podcast #b-adelante-m { display: flex; }
+  .barra.modo-podcast #b-atras-m, .barra.modo-podcast #b-adelante-m { width: 44px; height: 44px; }
+}
+
+/* ==== podcasts-vista (tarea 50, tanda C2) =================================
+ * Las pantallas del navegador de podcasts (podcasts-grafico.md §1, §3 y §4A–F).
+ * Bloque propio al final: no redefine nada de la barra (arriba) ni de la casa. */
+
+:root {
+  --pod-fila: 56px;                         /* fila de episodio: dos líneas */
+  --pod-progreso: 64px;                     /* ancho de la barrita de progreso en fila */
+  --pod-cuenta: 18px;                       /* alto del contador de nuevos */
+  --pod-cuenta-aire: 6px;                   /* separación entre el rótulo de la pestaña y su contador */
+  --pod-notas: 680px;                      /* ancho máximo de notas y transcripción */
+  --pod-trans-alto: min(60vh, 560px);       /* caja con scroll de la transcripción */
+  --pod-hallazgo: rgb(232 194 104 / .28);   /* coincidencia del buscador de la transcripción */
+}
+@media (max-width: 900px) { :root { --pod-fila: 64px; } }
+
+/* Contador de nuevos (menú, pestaña, tarjeta, cabecera). */
+.pod-cuenta { display: inline-flex; align-items: center; justify-content: center; min-width: var(--pod-cuenta); height: var(--pod-cuenta); padding: 0 5px; border-radius: 9px; background: var(--ember); color: var(--ink-0); font: 650 10.5px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.nav-item .pod-cuenta { margin-left: auto; }
+/* En la pestaña: separado de la «s» del rótulo y centrado en su altura de texto. */
+.pestana-top .pod-cuenta { margin-left: var(--pod-cuenta-aire); vertical-align: middle; }
+.tarjeta-arte .pod-cuenta { position: absolute; top: 8px; right: 8px; z-index: 2; box-shadow: 0 2px 8px rgb(0 0 0 / .55); }
+
+/* Barrita de progreso. */
+.pod-progreso { width: var(--pod-progreso); height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 14%, transparent); overflow: hidden; flex-shrink: 0; }
+.pod-progreso::before { content: ''; display: block; width: var(--p, 0%); height: 100%; background: var(--ember); }
+.tarjeta-arte .pod-progreso { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 4px; border-radius: 0; background: rgb(0 0 0 / .55); }
+
+/* Estado de descarga: botón de la columna 5 (podcasts-boton-descarga.md). */
+.pod-desc {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--r-sm);
+  color: var(--paper-4);
+  transition: color .12s, background .12s, transform .08s;
+}
+.pod-desc svg { width: 17px; height: 17px; }
+.pod-desc > span { display: flex; }
+.pod-desc-lleno, .pod-desc-x { position: absolute; inset: 0; align-items: center; justify-content: center; }
+.pod-desc-lleno {
+  color: var(--ok-2);
+  clip-path: var(--recorte, inset(0 0 87.3% 0));
+  transition: clip-path .6s linear, opacity .12s;
+}
+.pod-desc-x { color: var(--danger-2); opacity: 0; transition: opacity .12s; }
+
+/* nada */
+.pod-desc[data-estado="nada"] .pod-desc-lleno { display: none; }
+.pod-desc[data-estado="nada"]:hover { color: var(--paper); background: var(--ink-2); }
+.pod-desc[data-estado="nada"]:active,
+.pod-desc[data-estado="lista"]:active,
+.pod-desc[data-estado="fallo"]:active { transform: scale(.94); }
+
+/* pidiendo y cola: la flecha vacía, un tono más clara y latiendo */
+.pod-desc[data-estado="pidiendo"], .pod-desc[data-estado="cola"] { color: var(--paper-3); cursor: progress; }
+.pod-desc[data-estado="pidiendo"] .pod-desc-base,
+.pod-desc[data-estado="cola"] .pod-desc-base { animation: pod-latido 1.4s ease-in-out infinite; }
+.pod-desc[data-estado="pidiendo"] .pod-desc-lleno,
+.pod-desc[data-estado="cola"] .pod-desc-lleno { display: none; }
+@keyframes pod-latido { 50% { opacity: .45; } }
+
+/* bajando: base gris, verde recortado según --p */
+.pod-desc[data-estado="bajando"] { cursor: progress; }
+
+/* lista: verde entero; al pasar, al enfocar o armada, X roja */
+.pod-desc[data-estado="lista"] .pod-desc-base { visibility: hidden; }
+.pod-desc[data-estado="lista"]:not(.recien):hover,
+.pod-desc[data-estado="lista"]:focus-visible,
+.pod-desc[data-estado="lista"].armada,
+.pod-desc[data-estado="borrando"] { background: rgb(230 103 103 / .12); }
+.pod-desc[data-estado="lista"]:not(.recien):hover .pod-desc-lleno,
+.pod-desc[data-estado="lista"]:focus-visible .pod-desc-lleno,
+.pod-desc[data-estado="lista"].armada .pod-desc-lleno,
+.pod-desc[data-estado="borrando"] .pod-desc-lleno { opacity: 0; }
+.pod-desc.recien { cursor: default; }
+.pod-desc[data-estado="lista"]:not(.recien):hover .pod-desc-x,
+.pod-desc[data-estado="lista"]:focus-visible .pod-desc-x,
+.pod-desc[data-estado="lista"].armada .pod-desc-x { opacity: 1; }
+
+/* borrando: la X a media luz mientras responde el servidor */
+.pod-desc[data-estado="borrando"] { cursor: progress; }
+.pod-desc[data-estado="borrando"] .pod-desc-base { visibility: hidden; }
+.pod-desc[data-estado="borrando"] .pod-desc-x { opacity: .45; }
+
+/* fallo: aviso rojo; al pasar o enfocar, flecha de reintentar */
+.pod-desc[data-estado="fallo"] { color: var(--danger-2); }
+.pod-desc[data-estado="fallo"] .pod-desc-lleno { display: none; }
+.pod-desc[data-estado="fallo"]:hover,
+.pod-desc[data-estado="fallo"]:focus-visible { color: var(--paper); background: var(--ink-2); }
+
+@media (pointer: coarse), (max-width: 900px) { .pod-desc { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pod-desc-lleno { transition: none; }
+  .pod-desc[data-estado="pidiendo"] .pod-desc-base,
+  .pod-desc[data-estado="cola"] .pod-desc-base { animation: none; }
+}
+
+/* Cabecera de la lista: pestañas y orden. */
+.pod-pestanas { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 6px 0 16px; }
+.pod-pestanas .pod-orden { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pod-resumen { font-size: 11.5px; color: var(--paper-3); }
+.pod-orden .campo-select { max-width: 190px; }
+
+/* Suscripciones: rejilla de tarjetas. */
+.pod-rejilla { margin-top: 4px; }
+.pod-tarjeta { display: block; width: 100%; color: inherit; }
+.pod-tarjeta-t { display: flex; align-items: center; gap: 6px; }
+.pod-fav { display: inline-flex; color: var(--ember); }
+.pod-fav svg { width: 12px; height: 12px; }
+
+/* Filas de episodio. */
+.pod-eps { --cols: 28px minmax(0, 1fr) 84px 64px 32px 32px; }
+.pod-eps.con-arte { --cols: 40px minmax(0, 1fr) 84px 64px 32px 32px; }
+.pod-eps.descargados { --cols: 40px minmax(0, 1fr) 84px 64px 32px 32px; }
+@media (pointer: coarse) {
+  .pod-eps { --cols: 28px minmax(0, 1fr) 84px 64px 44px 44px; }
+  .pod-eps.con-arte, .pod-eps.descargados { --cols: 40px minmax(0, 1fr) 84px 64px 44px 44px; }
+}
+/* La fecha nunca parte el año a otra línea (tarea 81); la columna de 84 px da
+ * de sobra para el formato más largo de las dos lenguas. */
+.pod-ep .pod-ep-fecha { white-space: nowrap; }
+
+/* El play de la fila es un recurso del ratón (`tabindex="-1"`; el teclado
+ * reproduce con Enter sobre la fila), así que tras el clic no debe quedarse el
+ * anillo general de `:focus-visible` pintado alrededor de toda la celda y
+ * montado sobre la maquetación (tarea 79). Solo se apaga en ese botón: el resto
+ * de focos por teclado de la página conservan su anillo. */
+.pod-ep .go:focus-visible { outline: none; }
+
+/* Con el cursor encima de la fila que suena (tarea 80) siguen las barras y el
+ * play queda invisible debajo: el clic sobre esa celda pasa al botón y sigue
+ * reproduciendo igual que antes. */
+.pod-ep.suena:hover .pista-n .go,
+.pod-ep.suena:hover .pista-arte .go { opacity: 0; }
+.pista.pod-ep.suena:hover .pista-n .barras { display: flex; pointer-events: none; }
+
+/* Fila como la pista de un álbum: clic marca, doble clic suena. */
+.pista.pod-ep { height: var(--pod-fila); }
+.pod-ep-t { font-size: 13px; font-weight: 500; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-ep-s { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 11.5px; color: var(--paper-3); white-space: nowrap; overflow: hidden; }
+.pod-ep .num { font-size: 12px; color: var(--paper-3); text-align: right; }
+.pod-ep .pista-n-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+.pod-ep .pista-n-ico svg { width: 13px; height: 13px; }
+.pod-ep.nuevo .pod-ep-t { font-weight: 650; }
+/* Como el número de pista de un álbum: el punto de nuevo y la marca de
+ * escuchado van centrados en su columna y ceden el sitio al play (con el
+ * cursor encima) y a las barras (mientras suena); si no, se montaban. */
+.pod-ep .pista-n { justify-content: center; }
+.pod-ep.nuevo .pista-n::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
+.pod-ep.suena .pista-n::before, .pod-ep.suena .pista-n-ico { visibility: hidden; }
+@media (hover: hover) {
+  .pod-ep:hover .pista-n::before, .pod-ep:hover .pista-n-ico { visibility: hidden; }
+}
+.pod-ep.escuchado .pod-ep-t { color: var(--paper-3); }
+.pod-ep.escuchado .pod-ep-s, .pod-ep.escuchado .num { color: var(--paper-4); }
+.pod-ep.escuchado:hover .pod-ep-s, .pod-ep.escuchado.sel .pod-ep-s,
+.pod-ep.escuchado:hover .num, .pod-ep.escuchado.sel .num { color: var(--paper-3); }
+.pod-ep.escuchado .pista-arte { opacity: .6; }
+.pod-ep.suena .pod-ep-t { color: var(--ember); }
+.pod-ep-pod { color: var(--paper-3); }
+.pod-ep-pod:hover { color: var(--ember); }
+.pod-ep-mas { opacity: 0; }
+.pod-ep:hover .pod-ep-mas, .pod-ep:focus-within .pod-ep-mas { opacity: 1; }
+@media (hover: none) { .pod-ep-mas { opacity: 1; } }
+
+/* Ficha. */
+.pod-hero-ficha .hero-arte { width: 216px; height: 216px; }
+.pod-hero-ficha .hero-arte img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); }
+.pod-desc-txt { max-width: var(--pod-notas); font-size: 13px; line-height: 1.6; color: var(--paper-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pod-desc-txt.abierta { display: block; -webkit-line-clamp: initial; }
+/* El separador de una línea de guiones del feed: fino y discreto. */
+.pod-desc-txt hr, .pod-notas hr { border: 0; border-top: 1px solid var(--rule-2); margin: 10px 0; }
+.pod-ajustes { background: var(--ink-1); border: 1px solid var(--rule); border-radius: var(--r); padding: 6px 18px; max-width: 640px; margin-bottom: 18px; }
+.pod-casilla { display: block; margin: 10px 0; color: var(--paper-2); font-size: 12.5px; }
+.pod-casilla input { margin-right: 8px; }
+
+/* Página de episodio. */
+.pod-hero-ep .hero-arte { width: 160px; height: 160px; }
+.pod-hero-ep .hero-arte img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); }
+.pod-hero-progreso { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--paper-3); font-size: 12px; }
+.pod-hero-progreso .pod-progreso { width: 160px; }
+.pod-notas { max-width: var(--pod-notas); font-size: 14px; line-height: 1.65; color: var(--paper-2); -webkit-user-select: text; user-select: text; }
+.pod-notas p, .pod-notas ul, .pod-notas ol, .pod-notas blockquote { margin: 0 0 12px; }
+.pod-notas ul, .pod-notas ol { padding-left: 22px; }
+.pod-notas h3, .pod-notas h4 { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--paper); margin: 18px 0 6px; }
+.pod-notas a { color: var(--ember); text-decoration: underline; text-underline-offset: 2px; }
+.pod-notas a:hover { color: var(--ember-2); }
+.pod-notas blockquote { padding-left: 14px; border-left: 2px solid var(--rule-2); }
+.pod-t { display: inline; padding: 1px 5px; border-radius: var(--r-xs); background: var(--ember-soft); color: var(--ember); font: 550 12.5px var(--mono); position: relative; }
+.pod-t:hover { background: color-mix(in srgb, var(--ember) 24%, transparent); color: var(--ember-2); }
+.pod-t:active { transform: scale(.96); }
+@media (pointer: coarse) { .pod-t::after { content: ''; position: absolute; inset: -14px -6px; } }
+
+/* Capítulos. */
+.pod-caps { list-style: none; max-width: var(--pod-notas); margin: 0; padding: 0; }
+.pod-cap { display: grid; grid-template-columns: 64px 32px minmax(0, 1fr) 64px; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; border-radius: var(--r-sm); text-align: left; position: relative; color: var(--paper-2); }
+.pod-cap:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); color: var(--paper); }
+.pod-cap.actual { color: var(--paper); }
+.pod-cap.actual .pod-cap-t { color: var(--ember); }
+.pod-cap.actual::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--ember); }
+.pod-cap .num { font-size: 12px; color: var(--paper-3); }
+.pod-cap-dur { text-align: right; color: var(--paper-4); }
+.pod-cap-img { display: block; width: 32px; height: 32px; border-radius: var(--r-xs); overflow: hidden; background: var(--ink-2); }
+.pod-cap-img img { width: 100%; height: 100%; object-fit: cover; }
+.pod-cap-t { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; min-width: 0; overflow: hidden; }
+/* El enlace de la URL del capítulo va fuera del botón de la fila (un botón
+ * dentro de otro rompe el HTML); se coloca sobre el final del título. */
+.pod-cap-li { position: relative; }
+.pod-cap-li > .icono-btn { position: absolute; top: 50%; right: 86px; transform: translateY(-50%); }
+.pod-cap.con-url .pod-cap-t { padding-right: 38px; }
+
+/* Transcripción. */
+.pod-trans { max-width: var(--pod-notas); }
+.pod-trans-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pod-trans-cuenta { color: var(--paper-3); font-size: 11.5px; }
+.giro-180 { display: inline-flex; transform: rotate(180deg); }
+.pod-trans-caja { height: var(--pod-trans-alto); overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.pod-seg { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; width: 100%; padding: 7px 10px; border-radius: var(--r-sm); text-align: left; font-size: 13.5px; line-height: 1.6; color: var(--paper-2); position: relative; }
+.pod-seg .num { font-size: 11px; color: var(--paper-3); padding-top: 3px; }
+.pod-seg-quien { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); }
+.pod-seg:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); color: var(--paper); }
+.pod-seg.actual { background: var(--ember-soft); color: var(--paper); }
+.pod-seg.actual .num { color: var(--ember); }
+.pod-seg.actual::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--ember); }
+.pod-trans mark { background: var(--pod-hallazgo); color: var(--paper); border-radius: 2px; }
+.pod-trans mark.vista { background: var(--ember); color: var(--ink-0); }
+.pod-seguir { position: sticky; bottom: 10px; margin-left: auto; }
+
+/* Diálogo «Añadir podcast». */
+.modal.pod-anadir { width: 680px; height: min(720px, 85vh); display: flex; flex-direction: column; }
+.modal.pod-anadir .segmento { margin: 12px 0; }
+.modal.pod-anadir .pod-anadir-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.modal.pod-anadir .radio-resultados { flex: 1; min-height: 0; overflow-y: auto; }
+.modal.pod-anadir .buscador { position: relative; display: flex; align-items: center; margin-bottom: 10px; max-width: none; flex: none; }
+.modal.pod-anadir .buscador input[type=search] { width: 100%; height: 38px; padding: 0 36px 0 34px; background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-size: 13px; transition: border-color .15s; }
+.modal.pod-anadir .buscador input[type=search]::placeholder { color: var(--paper-4); }
+.modal.pod-anadir .buscador input[type=search]::-webkit-search-cancel-button { display: none; }
+.modal.pod-anadir .buscador .giro { position: absolute; right: 12px; }
+/* La fila de podcasts tiene tres hijos (arte, texto y botón): la rejilla de
+ * radio (cuatro columnas) dejaba el «Suscribirse» en la de 32 px. */
+.modal.pod-anadir .radio-res { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.modal.pod-anadir .btn.radio-anadir, .modal.pod-anadir .radio-anadida { white-space: nowrap; }
+.modal.pod-anadir .radio-res-arte { width: 40px; height: 40px; }
+.modal.pod-anadir .radio-res-arte img, .modal.pod-anadir .radio-res-arte .vacia { width: 100%; height: 100%; object-fit: cover; display: flex; align-items: center; justify-content: center; }
+.modal.pod-anadir .radio-res-arte svg { width: 20px; height: 20px; }
+.modal.pod-anadir .radio-anadida .pod-abrir { color: var(--ember); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Tarjeta «Podcasts» de #/config (podcasts-integracion): el campo de la carpeta
+ * de descargas, que no tiene primo en la casa, y la portada de 20 px de las
+ * barras de laudstats. */
+.pod-cfg-campo { width: min(100%, 360px); height: 32px; padding: 0 10px; border-radius: var(--r-sm); background: var(--ink-2); border: 1px solid var(--rule); color: var(--paper); font: 12px var(--mono); }
+.pod-cfg-campo::placeholder { color: var(--paper-3); }
+.pod-cfg-campo:focus { border-color: var(--ember); outline: none; }
+.ls-logo .pod-logo { width: 100%; height: 100%; object-fit: cover; }
+@media (pointer: coarse) { .pod-cfg-campo { height: 44px; font-size: 16px; } }
+
+@media (max-width: 900px) {
+  .pod-hero-ficha .hero-arte { width: 168px; height: 168px; }
+  .pod-hero-ep .hero-arte { width: 120px; height: 120px; }
+  .pod-eps, .pod-eps.con-arte, .pod-eps.descargados { --cols: 40px minmax(0, 1fr) 44px 44px; }
+  .pod-ep .pod-ep-fecha, .pod-ep .pod-ep-dur { display: none; }
+  .pod-ep-mas { opacity: 1; }
+  .modal.pod-anadir { width: 100%; height: 100%; }
+  .modal.pod-anadir .buscador input[type=search] { height: 44px; font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .pod-cap { grid-template-columns: 64px minmax(0, 1fr) 56px; }
+  .pod-cap-img { display: none; }
+  .pod-cap-li > .icono-btn { right: 78px; }
+}
+

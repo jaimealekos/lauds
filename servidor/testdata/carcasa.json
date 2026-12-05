@@ -1,0 +1,103 @@
+{
+ "origen": "Generado por herramientas/vectores.js ejecutando server/ del commit 37ba733. El 2026-09-18 se ajustó a mano la marca a minúsculas. El 2026-09-19 se quitó a mano la capa de starsmusic (la sección #stars).",
+ "esAppWindows": [
+  {
+   "query": "app=windows",
+   "salida": true
+  },
+  {
+   "query": "",
+   "salida": false
+  },
+  {
+   "query": "app=Windows",
+   "salida": false
+  },
+  {
+   "query": "app=windows&app=web",
+   "salida": true
+  },
+  {
+   "query": "app=web&app=windows",
+   "salida": false
+  },
+  {
+   "query": "app=%77indows",
+   "salida": true
+  },
+  {
+   "query": "app=windows%20",
+   "salida": false
+  },
+  {
+   "query": "app+=windows",
+   "salida": false
+  },
+  {
+   "query": "x=1&app=windows",
+   "salida": true
+  },
+  {
+   "query": "app",
+   "salida": false
+  },
+  {
+   "query": "app=",
+   "salida": false
+  },
+  {
+   "query": "APP=windows",
+   "salida": false
+  },
+  {
+   "query": "app=win+dows",
+   "salida": false
+  },
+  {
+   "query": "app=win%zzdows",
+   "salida": false
+  }
+ ],
+ "marcarHtml": [
+  {
+   "html": "<html><body>",
+   "salida": "<html><body data-app=\"windows\">"
+  },
+  {
+   "html": "<BODY class=\"x\">",
+   "salida": "<body data-app=\"windows\" class=\"x\">"
+  },
+  {
+   "html": "<body\n>",
+   "salida": "<body data-app=\"windows\"\n>"
+  },
+  {
+   "html": "<body class=\"x\">",
+   "salida": "<body data-app=\"windows\" class=\"x\">"
+  },
+  {
+   "html": "<bodyx>",
+   "error": "No se encontró la etiqueta <body en index.html: el marcado ha cambiado de forma, revisa el índice"
+  },
+  {
+   "html": "<body><body>",
+   "salida": "<body data-app=\"windows\"><body>"
+  },
+  {
+   "html": "<tbody></tbody><body>",
+   "salida": "<tbody></tbody><body data-app=\"windows\">"
+  },
+  {
+   "html": "<!-- <body> --><body>",
+   "salida": "<!-- <body data-app=\"windows\"> --><body>"
+  },
+  {
+   "html": "<html></html>",
+   "error": "No se encontró la etiqueta <body en index.html: el marcado ha cambiado de forma, revisa el índice"
+  },
+  {
+   "html": "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>lauds</title>\n<meta name=\"color-scheme\" content=\"dark\">\n<meta name=\"theme-color\" content=\"#0a0c12\">\n\n<!-- En el iPhone, añadida a la pantalla de inicio, se abre sin barras del\n     navegador. «black-translucent» mete el contenido por debajo de la barra de\n     estado: se recupera el hueco con env(safe-area-inset-top) en el CSS. -->\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n<meta name=\"apple-mobile-web-app-title\" content=\"lauds\">\n<meta name=\"format-detection\" content=\"telephone=no\">\n\n<link rel=\"icon\" href=\"/icons/icon.svg\" type=\"image/svg+xml\">\n<link rel=\"icon\" href=\"/icons/icon-192.png\" sizes=\"192x192\" type=\"image/png\">\n<!-- iOS no acepta SVG aquí: tiene que ser PNG. -->\n<link rel=\"apple-touch-icon\" href=\"/icons/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/manifest.webmanifest\">\n<link rel=\"preload\" href=\"/fonts/geist-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"preload\" href=\"/fonts/bricolage-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"stylesheet\" href=\"/css/app.css\">\n</head>\n<body>\n\n<div id=\"app\" class=\"app\" hidden>\n\n  <aside class=\"rail\" id=\"rail\">\n    <div class=\"marca\">\n      <svg class=\"marca-icono\" viewBox=\"0 0 128 128\" aria-hidden=\"true\"><rect x=\"13\" y=\"26\" width=\"102\" height=\"76\" rx=\"7\" stroke=\"currentColor\" stroke-width=\"5\" fill=\"none\"/><path d=\"M25 40h78M25 48.5h52\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><rect x=\"26\" y=\"56\" width=\"76\" height=\"29\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"2.6\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"10.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"7.4\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><path d=\"M56.5 69.2 74.6 66.5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"37\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><rect x=\"55\" y=\"91\" width=\"18\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><rect x=\"80\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/></svg>\n      <span class=\"marca-txt\">lauds</span>\n    </div>\n\n    <nav class=\"nav\" id=\"nav\"></nav>\n    <div class=\"rail-sep\"></div>\n\n    <div class=\"rail-cab\">\n      <div class=\"rail-tabs\" id=\"rail-tabs\">\n        <button data-lista=\"playlists\" class=\"on\">Playlists</button>\n        <button data-lista=\"colecciones\">Colecciones</button>\n      </div>\n      <button class=\"icono-btn\" id=\"rail-nuevo\" title=\"Nueva playlist\" style=\"width:26px;height:26px\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M12 5v14M5 12h14\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>\n      </button>\n    </div>\n    <div class=\"rail-lista\" id=\"rail-lista\"></div>\n  </aside>\n\n  <main class=\"centro\">\n    <header class=\"top\" id=\"top\">\n      <div class=\"top-fila\">\n        <button class=\"menu-movil\" id=\"menu-movil\" aria-label=\"Menú\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M4 7h16M4 12h16M4 17h16\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"/></svg>\n        </button>\n        <div class=\"top-hist\">\n          <button id=\"atras\" title=\"Atrás\" disabled>\n            <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M15 5l-7 7 7 7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n          <button id=\"adelante\" title=\"Adelante\" disabled>\n            <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 5l7 7-7 7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n\n        <div class=\"buscador\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\"><circle cx=\"11\" cy=\"11\" r=\"7\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M16.5 16.5 21 21\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>\n          <input id=\"q\" type=\"search\" placeholder=\"Artistas, álbumes, canciones…\" autocomplete=\"off\" spellcheck=\"false\">\n          <kbd class=\"q-esc\" id=\"q-esc\" hidden>esc</kbd>\n        </div>\n\n        <div class=\"top-der\"></div>\n      </div>\n      <div class=\"top-fila top-herramientas\">\n        <!-- El tamaño de las tarjetas manda en TODAS las retículas -inicio,\n             álbumes, artistas, playlists, colecciones, favoritos y explorador-,\n             así que vive aquí arriba y no en la barra de orden, que solo tienen\n             dos de esas vistas. -->\n        <input class=\"tam-rejilla\" type=\"range\" min=\"112\" max=\"240\" step=\"4\"\n               value=\"158\" id=\"tam-tarjeta\" data-tam aria-label=\"Tamaño de las tarjetas\"\n               title=\"Tamaño de las tarjetas\">\n        <div id=\"section-switch\" class=\"rail-tabs\"></div>\n        <button class=\"icono-btn\" id=\"btn-stars\" title=\"laudstats · tus estadísticas de escucha\"></button>\n        <button class=\"usuario\" id=\"btn-user\" title=\"Cuenta\"></button>\n      </div>\n    </header>\n\n    <div class=\"vista\" id=\"vista\">\n      <div class=\"ambiente\" id=\"ambiente\"></div>\n      <div class=\"vista-in\" id=\"vista-in\"></div>\n    </div>\n  </main>\n\n  <div class=\"barra vacia\" id=\"barra\"></div>\n\n  <div class=\"velo\" id=\"velo\"></div>\n  <aside class=\"panel\" id=\"panel\"></aside>\n  <section class=\"escenario\" id=\"escenario\"></section>\n\n  <div class=\"tostadas\" id=\"toasts\"></div>\n  <div class=\"modal-root\" id=\"modal-root\"></div>\n  <div class=\"ctx-root\" id=\"ctx-root\"></div>\n  <div class=\"drag-ghost\" id=\"drag-ghost\" hidden></div>\n</div>\n\n<div id=\"setup\" class=\"setup\" hidden></div>\n\n<div id=\"boot\" class=\"arranque\">\n  <div class=\"arranque-in\">\n    <svg class=\"arranque-icono\" viewBox=\"0 0 128 128\" fill=\"none\"><rect x=\"13\" y=\"26\" width=\"102\" height=\"76\" rx=\"7\" stroke=\"currentColor\" stroke-width=\"3.4\" fill=\"none\"/><path d=\"M25 40h78M25 48.5h52\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><rect x=\"26\" y=\"56\" width=\"76\" height=\"29\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"10.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"7.4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M56.5 69.2 74.6 66.5\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><rect x=\"37\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><rect x=\"55\" y=\"91\" width=\"18\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><rect x=\"80\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/></svg>\n    <div class=\"arranque-msg\" id=\"boot-msg\">Cargando…</div>\n    <div class=\"arranque-riel\" id=\"boot-bar\" hidden><div class=\"arranque-fill\" id=\"boot-bar-fill\"></div></div>\n  </div>\n</div>\n\n<script type=\"module\" src=\"/js/main.js\"></script>\n</body>\n</html>\n",
+   "salida": "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>lauds</title>\n<meta name=\"color-scheme\" content=\"dark\">\n<meta name=\"theme-color\" content=\"#0a0c12\">\n\n<!-- En el iPhone, añadida a la pantalla de inicio, se abre sin barras del\n     navegador. «black-translucent» mete el contenido por debajo de la barra de\n     estado: se recupera el hueco con env(safe-area-inset-top) en el CSS. -->\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n<meta name=\"apple-mobile-web-app-title\" content=\"lauds\">\n<meta name=\"format-detection\" content=\"telephone=no\">\n\n<link rel=\"icon\" href=\"/icons/icon.svg\" type=\"image/svg+xml\">\n<link rel=\"icon\" href=\"/icons/icon-192.png\" sizes=\"192x192\" type=\"image/png\">\n<!-- iOS no acepta SVG aquí: tiene que ser PNG. -->\n<link rel=\"apple-touch-icon\" href=\"/icons/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/manifest.webmanifest\">\n<link rel=\"preload\" href=\"/fonts/geist-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"preload\" href=\"/fonts/bricolage-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"stylesheet\" href=\"/css/app.css\">\n</head>\n<body data-app=\"windows\">\n\n<div id=\"app\" class=\"app\" hidden>\n\n  <aside class=\"rail\" id=\"rail\">\n    <div class=\"marca\">\n      <svg class=\"marca-icono\" viewBox=\"0 0 128 128\" aria-hidden=\"true\"><rect x=\"13\" y=\"26\" width=\"102\" height=\"76\" rx=\"7\" stroke=\"currentColor\" stroke-width=\"5\" fill=\"none\"/><path d=\"M25 40h78M25 48.5h52\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><rect x=\"26\" y=\"56\" width=\"76\" height=\"29\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"2.6\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"10.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"7.4\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\"/><path d=\"M56.5 69.2 74.6 66.5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"37\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><rect x=\"55\" y=\"91\" width=\"18\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><rect x=\"80\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/></svg>\n      <span class=\"marca-txt\">lauds</span>\n    </div>\n\n    <nav class=\"nav\" id=\"nav\"></nav>\n    <div class=\"rail-sep\"></div>\n\n    <div class=\"rail-cab\">\n      <div class=\"rail-tabs\" id=\"rail-tabs\">\n        <button data-lista=\"playlists\" class=\"on\">Playlists</button>\n        <button data-lista=\"colecciones\">Colecciones</button>\n      </div>\n      <button class=\"icono-btn\" id=\"rail-nuevo\" title=\"Nueva playlist\" style=\"width:26px;height:26px\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M12 5v14M5 12h14\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>\n      </button>\n    </div>\n    <div class=\"rail-lista\" id=\"rail-lista\"></div>\n  </aside>\n\n  <main class=\"centro\">\n    <header class=\"top\" id=\"top\">\n      <div class=\"top-fila\">\n        <button class=\"menu-movil\" id=\"menu-movil\" aria-label=\"Menú\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M4 7h16M4 12h16M4 17h16\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"/></svg>\n        </button>\n        <div class=\"top-hist\">\n          <button id=\"atras\" title=\"Atrás\" disabled>\n            <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M15 5l-7 7 7 7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n          <button id=\"adelante\" title=\"Adelante\" disabled>\n            <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 5l7 7-7 7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n          </button>\n        </div>\n\n        <div class=\"buscador\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\"><circle cx=\"11\" cy=\"11\" r=\"7\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M16.5 16.5 21 21\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>\n          <input id=\"q\" type=\"search\" placeholder=\"Artistas, álbumes, canciones…\" autocomplete=\"off\" spellcheck=\"false\">\n          <kbd class=\"q-esc\" id=\"q-esc\" hidden>esc</kbd>\n        </div>\n\n        <div class=\"top-der\"></div>\n      </div>\n      <div class=\"top-fila top-herramientas\">\n        <!-- El tamaño de las tarjetas manda en TODAS las retículas -inicio,\n             álbumes, artistas, playlists, colecciones, favoritos y explorador-,\n             así que vive aquí arriba y no en la barra de orden, que solo tienen\n             dos de esas vistas. -->\n        <input class=\"tam-rejilla\" type=\"range\" min=\"112\" max=\"240\" step=\"4\"\n               value=\"158\" id=\"tam-tarjeta\" data-tam aria-label=\"Tamaño de las tarjetas\"\n               title=\"Tamaño de las tarjetas\">\n        <div id=\"section-switch\" class=\"rail-tabs\"></div>\n        <button class=\"icono-btn\" id=\"btn-stars\" title=\"laudstats · tus estadísticas de escucha\"></button>\n        <button class=\"usuario\" id=\"btn-user\" title=\"Cuenta\"></button>\n      </div>\n    </header>\n\n    <div class=\"vista\" id=\"vista\">\n      <div class=\"ambiente\" id=\"ambiente\"></div>\n      <div class=\"vista-in\" id=\"vista-in\"></div>\n    </div>\n  </main>\n\n  <div class=\"barra vacia\" id=\"barra\"></div>\n\n  <div class=\"velo\" id=\"velo\"></div>\n  <aside class=\"panel\" id=\"panel\"></aside>\n  <section class=\"escenario\" id=\"escenario\"></section>\n\n  <div class=\"tostadas\" id=\"toasts\"></div>\n  <div class=\"modal-root\" id=\"modal-root\"></div>\n  <div class=\"ctx-root\" id=\"ctx-root\"></div>\n  <div class=\"drag-ghost\" id=\"drag-ghost\" hidden></div>\n</div>\n\n<div id=\"setup\" class=\"setup\" hidden></div>\n\n<div id=\"boot\" class=\"arranque\">\n  <div class=\"arranque-in\">\n    <svg class=\"arranque-icono\" viewBox=\"0 0 128 128\" fill=\"none\"><rect x=\"13\" y=\"26\" width=\"102\" height=\"76\" rx=\"7\" stroke=\"currentColor\" stroke-width=\"3.4\" fill=\"none\"/><path d=\"M25 40h78M25 48.5h52\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><rect x=\"26\" y=\"56\" width=\"76\" height=\"29\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"10.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"7.4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"46\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"82\" cy=\"70.5\" r=\"3.6\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M56.5 69.2 74.6 66.5\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><rect x=\"37\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><rect x=\"55\" y=\"91\" width=\"18\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/><rect x=\"80\" y=\"91\" width=\"11\" height=\"9\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.7\" fill=\"none\"/></svg>\n    <div class=\"arranque-msg\" id=\"boot-msg\">Cargando…</div>\n    <div class=\"arranque-riel\" id=\"boot-bar\" hidden><div class=\"arranque-fill\" id=\"boot-bar-fill\"></div></div>\n  </div>\n</div>\n\n<script type=\"module\" src=\"/js/main.js\"></script>\n</body>\n</html>\n"
+  }
+ ]
+}
