@@ -1,8 +1,5 @@
 # lauds 0.1
 
-Reproductor de música para bibliotecas de Plex Media Server. Se distribuye como
-un único ejecutable de Windows que contiene el servidor y la interfaz.
-
 ![Inicio](capturas/inicio.png)
 
 ## Presentación
