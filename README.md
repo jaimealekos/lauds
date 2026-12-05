@@ -5,6 +5,34 @@ un único ejecutable de Windows que contiene el servidor y la interfaz.
 
 ![Inicio](capturas/inicio.png)
 
+## Presentación
+
+Los reproductores de música que existen para Plex son nefastos a la hora de
+gestionar una biblioteca grande. Con decenas de miles de pistas, la navegación
+se vuelve lenta, la organización es pobre y faltan herramientas básicas. lauds
+nació de esa carencia: es el reproductor que siempre había imaginado para mi
+propia colección.
+
+lauds permite organizar la música con la misma soltura que Spotify, y en
+algunos aspectos con más: playlists, colecciones, favoritos, valoraciones y un
+explorador que respeta la estructura de carpetas del disco. A cada álbum y a
+cada canción se le pueden añadir notas propias.
+
+Las estadísticas de escucha se calculan en local, sobre el historial de Plex, y
+no envían nada a terceros. Ofrecen lo mismo que los resúmenes de Spotify, y
+más: horas reales escuchadas, tops por periodo, rachas, sesiones, reloj de
+escucha y mapa de calor anual.
+
+Dos módulos opcionales amplían el uso más allá de la biblioteca local. El de
+radio reproduce emisoras de internet y el de podcasts permite suscribirse por
+catálogo o por RSS, con descargas y velocidad por podcast. En ambos casos la
+experiencia está al nivel de Spotify o lo supera.
+
+El módulo de Soulseek sirve para completar las copias de seguridad de la música
+que el usuario ya posee en CD: localiza el disco en la red y lo descarga con un
+solo clic. Su uso es responsabilidad de cada usuario, como se detalla en el
+apartado de módulos opcionales.
+
 ## Índice
 
 1. Descripción
@@ -169,6 +197,8 @@ Cliente de la red Soulseek para buscar y descargar música.
 > su jurisdicción. El uso es responsabilidad exclusiva del usuario; lauds no
 > aloja ni controla el contenido de esa red.
 
+![Soulseek](capturas/soulseek.png)
+
 ## 9. Compilación
 
 Se necesita Go 1.27. Las dependencias están en `vendor/`; la compilación no usa
@@ -206,3 +236,5 @@ depende de la versión de zlib de Node.
 MIT. El texto completo está en `LICENSE`. Las licencias de los componentes de
 terceros (tipografías, cargador de WebView2 y dependencias de la aplicación de
 Windows) están en `THIRD_PARTY.md`.
+
+![Acerca de](capturas/acerca.gif)
