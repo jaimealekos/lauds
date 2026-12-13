@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"lauds/servidor/soulseek/descargas"
 	"lauds/servidor/soulseek/procesado"
 	"lauds/servidor/soulseek/puntuacion"
 )
@@ -430,6 +431,20 @@ func TestFalloAlEtiquetarYReintentarVuelveAPorProcesar(t *testing.T) {
 		t.Fatal(err)
 	}
 	e.esperarEstado(tr.ID, Listo)
+}
+
+// Un suelto que falla al bajar no tiene destino todavía: reintentarlo vuelve a
+// ponerlo en cola en vez de exigir una ruta absoluta.
+func TestReintentarSueltoSinDestinoVuelveACola(t *testing.T) {
+	e := nuevoEntorno(t, nil)
+	tr := e.crear(e.peticionSuelta(fuente("a", `a\D`, 100, "01.flac")))
+	e.arrancar()
+	e.primeraViva("a").fijar(func(i *descargas.Instantanea) { i.Fase, i.Error = descargas.Fallida, "disco lleno" })
+	e.esperarEstado(tr.ID, Fallido)
+	re, err := e.g.Reintentar(tr.ID)
+	if err != nil || re.Estado != EnCola || re.Error != "" {
+		t.Fatalf("Reintentar = %+v, %v", re, err)
+	}
 }
 
 func TestReintentarSinCarpetaDeTrabajoDaError(t *testing.T) {

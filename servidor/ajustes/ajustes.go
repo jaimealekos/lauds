@@ -85,6 +85,10 @@ type Ajustes struct {
 	// por defecto. Solo admite podcasts, recientes, radio y armario. Nunca es
 	// nil.
 	OrdenInicio []string `json:"ordenInicio"`
+	// AtajoVentana es el atajo global de la carcasa para mostrar u ocultar la
+	// ventana del .exe, como «Ctrl+Alt+L». "" es sin atajo. Se valida con
+	// atajoVentana; solo lo aplica la carcasa de Windows.
+	AtajoVentana string `json:"atajoVentana"`
 }
 
 // Traductor devuelve el traductor de rutas de Edición construido con las
@@ -143,7 +147,7 @@ const AvisoCola = "; se usan los valores por defecto hasta que se guarde un ajus
 
 // clavesValidas es la lista de claves válidas, en un solo sitio, para los
 // mensajes de error.
-const clavesValidas = "siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+const clavesValidas = "siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, atajoVentana, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
 
 // maxIndice es el mayor entero que JavaScript trata como índice de lista en
 // Object.keys (2^32 - 2); a partir de ahí la clave va en el orden de inserción.
@@ -259,6 +263,12 @@ func Fundir(actuales Ajustes, recibido []byte) (Ajustes, error) {
 				return Ajustes{}, fmt.Errorf("«%s» tiene que ser booleano, no %s", p.clave, tipoDe(p.valor))
 			}
 			resultado.BandejaSistema = valor
+		case "atajoVentana":
+			valor, err := atajoVentana(p.clave, p.valor)
+			if err != nil {
+				return Ajustes{}, err
+			}
+			resultado.AtajoVentana = valor
 		case "radioActivo":
 			valor, ok := p.valor.(bool)
 			if !ok {
@@ -782,6 +792,80 @@ func ordenInicio(clave string, valor any) ([]string, error) {
 		salida = append(salida, id)
 	}
 	return salida, nil
+}
+
+// formatoAtajo es la ayuda del formato que se repite en el error de
+// atajoVentana, para que el mensaje diga cómo corregirlo.
+const formatoAtajo = "usa Ctrl, Alt, Shift o Win con una letra, un número o una tecla de F1 a F24"
+
+// atajoVentana valida el atajo global de la ventana: texto vacío (sin atajo) o
+// una combinación de uno o más modificadores y una única tecla. Los
+// modificadores no distinguen mayúsculas y no se repiten.
+func atajoVentana(clave string, valor any) (string, error) {
+	texto, ok := valor.(string)
+	if !ok {
+		return "", fmt.Errorf("«%s» tiene que ser texto, no %s", clave, tipoDe(valor))
+	}
+	texto = strings.TrimSpace(texto)
+	if texto == "" {
+		return "", nil
+	}
+	if !atajoValido(texto) {
+		return "", fmt.Errorf("«%s» no vale «%s»: %s", clave, texto, formatoAtajo)
+	}
+	return texto, nil
+}
+
+// atajoValido comprueba la gramática de un atajo no vacío: uno o más
+// modificadores (Ctrl/Control, Alt, Shift o Win/Windows, sin repetir) y una
+// tecla (letra A-Z, dígito 0-9 o F1-F24), separados por «+».
+func atajoValido(texto string) bool {
+	partes := strings.Split(texto, "+")
+	if len(partes) < 2 {
+		return false
+	}
+	if !teclaDeAtajo(partes[len(partes)-1]) {
+		return false
+	}
+	vistos := make(map[string]bool, len(partes)-1)
+	for _, parte := range partes[:len(partes)-1] {
+		var canon string
+		switch strings.ToLower(strings.TrimSpace(parte)) {
+		case "ctrl", "control":
+			canon = "ctrl"
+		case "alt":
+			canon = "alt"
+		case "shift":
+			canon = "shift"
+		case "win", "windows":
+			canon = "win"
+		default:
+			return false
+		}
+		if vistos[canon] {
+			return false
+		}
+		vistos[canon] = true
+	}
+	return true
+}
+
+// teclaDeAtajo dice si el texto es una tecla admitida: una letra A-Z, un dígito
+// 0-9 o una tecla de función de F1 a F24.
+func teclaDeAtajo(texto string) bool {
+	texto = strings.TrimSpace(texto)
+	if len(texto) == 1 {
+		c := texto[0]
+		if c >= 'a' && c <= 'z' {
+			c -= 'a' - 'A'
+		}
+		return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+	}
+	if len(texto) >= 2 && (texto[0] == 'F' || texto[0] == 'f') {
+		n, err := strconv.Atoi(texto[1:])
+		return err == nil && n >= 1 && n <= 24
+	}
+	return false
 }
 
 // minutosRefresco valida cada cuántos minutos se leen los feeds de podcasts:

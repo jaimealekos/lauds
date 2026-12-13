@@ -8,7 +8,7 @@ package version
 const Nombre = "lauds"
 
 // Numero es la versión de lauds, como en el JavaScript.
-const Numero = "0.1.0"
+const Numero = "0.1.1"
 
 // Agente es el principio del User-Agent de todas las peticiones de lauds, para
 // que la versión que se anuncia sea siempre Numero.

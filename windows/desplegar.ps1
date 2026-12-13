@@ -21,6 +21,15 @@ $ErrorActionPreference = 'Stop'
 if (-not $Destino) { $Destino = $env:LAUDS_DESTINO }
 if (-not $Destino) { $Destino = Join-Path $env:LOCALAPPDATA 'lauds' }
 
+# Solo rutas absolutas (C:\..., C:/... o \\servidor\...). Lanzado desde Git Bash
+# sin comillas, «D:\Apps\lauds» llega como «D:Appslauds», que Windows
+# entiende como relativa a la unidad y crea una carpeta basura en D:\.
+if ($Destino -notmatch '^([A-Za-z]:[\\/]|\\\\)') {
+    Write-Host "ERROR: -Destino debe ser una ruta absoluta y ha llegado «$Destino»." -ForegroundColor Red
+    Write-Host "Desde Bash, usa barras normales (D:/Apps/lauds) o pon la ruta entre comillas." -ForegroundColor Red
+    exit 1
+}
+
 $Raiz = $PSScriptRoot
 Set-Location -LiteralPath $Raiz
 

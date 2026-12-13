@@ -565,8 +565,12 @@ func (g *Gestor) Reintentar(id string) (Trabajo, error) {
 	if !filepath.IsAbs(r.CarpetaDescargas) {
 		return Trabajo{}, errCarpetaRelativa(r.CarpetaDescargas)
 	}
-	if err := g.comprobarDestino(r.Trabajo.Destino); err != nil {
-		return Trabajo{}, err
+	// Un suelto sin procesar aún no tiene destino: se elige en Procesar.
+	sinDestino := r.Trabajo.Suelto && r.Trabajo.Destino == ""
+	if !sinDestino {
+		if err := g.comprobarDestino(r.Trabajo.Destino); err != nil {
+			return Trabajo{}, err
+		}
 	}
 	if g.hayActivoConRGMBID(r.Trabajo.RGMBID, id) {
 		return Trabajo{}, errYaActivo()

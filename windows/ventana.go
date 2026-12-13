@@ -41,6 +41,7 @@ const (
 	nombrePuenteSiempreEncima = "laudsSiempreEncima"
 	nombrePuenteChincheta     = "laudsChincheta"
 	nombrePuenteBandeja       = "laudsBandejaSistema"
+	nombrePuenteAtajo         = "laudsAtajoVentana"
 	nombrePuenteArranque      = "laudsArranqueWindows"
 	// Puente que lee la entrada real del registro: la web deja de guardar este
 	// ajuste y pregunta a la carcasa cada vez que pinta la opción.
@@ -259,6 +260,7 @@ type Ventana interface {
 	ChinchetaPuesta() bool
 	PonerChincheta(activo bool)
 	PonerBandeja(activo bool)
+	PonerAtajo(texto string) error
 	Cerrar()
 	Salir()
 }
@@ -270,6 +272,11 @@ var ventanaActiva Ventana // la fija main.go al crear la ventana
 // completa. Eso no se escribe en lauds.ini.
 type ventanaWebView struct {
 	vista webview2.WebView
+
+	// hiloInterfaz es el id del hilo que creó la vista: PonerAtajo lo compara
+	// con el de quien llama para no hacer Dispatch desde el propio hilo de la
+	// interfaz (se quedaría esperando a sí mismo).
+	hiloInterfaz uint32
 
 	// destino es la URL de lauds con las marcas de app e idioma. Se guarda para
 	// que el reintento de la página de caída sepa adónde navegar; se escribe
@@ -571,7 +578,7 @@ func abrirVentana(cfg Configuracion, guardado EstadoVentana, hayGuardado, minimi
 	}
 	defer vista.Destroy()
 
-	v := &ventanaWebView{vista: vista}
+	v := &ventanaWebView{vista: vista, hiloInterfaz: windows.GetCurrentThreadId()}
 	ventanaActiva = v
 	// Nada más crear la ventana y antes de navegar: la web hace de barra de
 	// ventana, así que el marco del sistema sobra desde el principio.
@@ -589,6 +596,9 @@ func abrirVentana(cfg Configuracion, guardado EstadoVentana, hayGuardado, minimi
 		return EstadoVentana{}, false, err
 	}
 	if err := v.engancharBandeja(cfg.URL); err != nil {
+		return EstadoVentana{}, false, err
+	}
+	if err := v.engancharAtajo(cfg.URL); err != nil {
 		return EstadoVentana{}, false, err
 	}
 	if err := v.engancharArranque(cfg.URL); err != nil {
@@ -824,6 +834,17 @@ func (v *ventanaWebView) engancharChincheta(url string) error {
 func (v *ventanaWebView) engancharBandeja(url string) error {
 	if err := v.vista.Bind(nombrePuenteBandeja, func(activo bool) error { return BandejaSistema(activo) }); err != nil {
 		return fmt.Errorf("no se pudo inyectar el puente «%s» de la bandeja del sistema para la URL «%s»: %w; sin ese puente la opción no llegará a la ventana", nombrePuenteBandeja, OrigenDe(url), err)
+	}
+	return nil
+}
+
+// engancharAtajo expone AtajoVentana al JavaScript con el nombre del puente: la
+// página le pasa el atajo global guardado y la carcasa lo registra con
+// RegisterHotKey. Bind inyecta el JavaScript del puente, así que un fallo aquí
+// es un fallo de inyección, igual que el de los demás.
+func (v *ventanaWebView) engancharAtajo(url string) error {
+	if err := v.vista.Bind(nombrePuenteAtajo, func(texto string) error { return AtajoVentana(texto) }); err != nil {
+		return fmt.Errorf("no se pudo inyectar el puente «%s» del atajo de la ventana para la URL «%s»: %w; sin ese puente el atajo no se aplicará", nombrePuenteAtajo, OrigenDe(url), err)
 	}
 	return nil
 }
@@ -1081,6 +1102,10 @@ func procVentana(hwnd, msg, wParam, lParam uintptr) uintptr {
 		mostrarVentana(hwnd)
 		return 0
 	}
+	if atajoPuesto && msg == wmHotKey && wParam == idAtajoVentana {
+		atenderAtajo(hwnd)
+		return 0
+	}
 	if bandejaPuesta && msg == mensajeBandeja {
 		bandejaActual.atender(lParam)
 		return 0
@@ -1293,6 +1318,33 @@ func (v *ventanaWebView) ChinchetaPuesta() bool {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	return v.chincheta
+}
+
+// PonerAtajo valida el atajo en el hilo que llama y, si no es el de la
+// interfaz, lo registra en el correcto con Dispatch y un canal. Desde el propio
+// hilo de la interfaz se aplica directo: un Dispatch con espera se quedaría
+// esperándose a sí mismo.
+func (v *ventanaWebView) PonerAtajo(texto string) error {
+	if _, _, err := analizarAtajo(texto); err != nil {
+		return err
+	}
+	if windows.GetCurrentThreadId() == v.hiloInterfaz {
+		hwnd := uintptr(v.vista.Window())
+		if hwnd == 0 {
+			return fmt.Errorf("la ventana todavía no tiene HWND y no se puede poner el atajo")
+		}
+		return registrarAtajo(hwnd, texto)
+	}
+	hecho := make(chan error, 1)
+	v.vista.Dispatch(func() {
+		hwnd := uintptr(v.vista.Window())
+		if hwnd == 0 {
+			hecho <- fmt.Errorf("la ventana todavía no tiene HWND y no se puede poner el atajo")
+			return
+		}
+		hecho <- registrarAtajo(hwnd, texto)
+	})
+	return <-hecho
 }
 
 // entrarEnPantallaCompleta guarda el estilo y la geometría actuales, quita el

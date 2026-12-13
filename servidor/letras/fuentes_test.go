@@ -540,7 +540,7 @@ func TestLetraDeFueraCasos(t *testing.T) {
 	if vistas[0].url != "https://lrclib.net/api/get?artist_name=a%7Eb*c&track_name=x+y%21%27%28%29&album_name=%C3%B1&duration=1" {
 		t.Fatalf("url = %q", vistas[0].url)
 	}
-	if vistas[0].userAgent != "lauds/0.1.0 (reproductor personal de Plex)" {
+	if vistas[0].userAgent != "lauds/0.1.1 (reproductor personal de Plex)" {
 		t.Fatalf("User-Agent = %q", vistas[0].userAgent)
 	}
 

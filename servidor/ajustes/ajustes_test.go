@@ -19,7 +19,7 @@ import (
 )
 
 // mensajeSinClaves es el error exacto de un cuerpo sin claves.
-const mensajeSinClaves = "No llega ninguna clave; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
+const mensajeSinClaves = "No llega ninguna clave; las válidas son: siempreEncima, buscarMusicaNuevaAlArrancar, bandejaSistema, atajoVentana, radioActivo, radioMinutosDirecto, radioDiasHistorial, radioEnInicio, radioTiempoEnLaudstats, edicionActivo, soulseekActivo, soulseekPuerto, soulseekCalidad, soulseekModo, soulseekMinutosInactividad, soulseekEtiquetar, soulseekCarpetaDescargas, soulseekSegundosBusqueda, apuntesActivo, apuntesClaves, podcastsActivo, podcastsMinutosRefresco, podcastsCarpetaDescargas, podcastsEnInicio, podcastsCuentaEnMenu, podcastsTiempoEnLaudstats, mostrarReproducciones, edicionCarpetas, ordenInicio"
 
 // casoFundir es un caso de `fundir`: lleva `salida` o `error`.
 type casoFundir struct {
@@ -310,7 +310,7 @@ func TestAlmacen(t *testing.T) {
 	if !nuevos.SiempreEncima || !almacen.Leer().SiempreEncima {
 		t.Errorf("Cambiar no dejó siempreEncima a true: devuelve %+v, Leer %+v", nuevos, almacen.Leer())
 	}
-	contenidoEsperado := `{"siempreEncima":true,"buscarMusicaNuevaAlArrancar":false,"bandejaSistema":false,"radioActivo":false,"radioMinutosDirecto":30,"radioDiasHistorial":14,"radioEnInicio":true,"radioTiempoEnLaudstats":true,"edicionActivo":false,"soulseekActivo":false,"soulseekPuerto":2234,"soulseekCalidad":"flacPreferido","soulseekModo":"siempre","soulseekMinutosInactividad":5,"soulseekEtiquetar":true,"soulseekCarpetaDescargas":"","soulseekSegundosBusqueda":20,"apuntesActivo":false,"apuntesClaves":[],"podcastsActivo":false,"podcastsMinutosRefresco":60,"podcastsCarpetaDescargas":"","podcastsEnInicio":true,"podcastsCuentaEnMenu":true,"podcastsTiempoEnLaudstats":true,"mostrarReproducciones":false,"edicionCarpetas":[],"ordenInicio":[]}`
+	contenidoEsperado := `{"siempreEncima":true,"buscarMusicaNuevaAlArrancar":false,"bandejaSistema":false,"radioActivo":false,"radioMinutosDirecto":30,"radioDiasHistorial":14,"radioEnInicio":true,"radioTiempoEnLaudstats":true,"edicionActivo":false,"soulseekActivo":false,"soulseekPuerto":2234,"soulseekCalidad":"flacPreferido","soulseekModo":"siempre","soulseekMinutosInactividad":5,"soulseekEtiquetar":true,"soulseekCarpetaDescargas":"","soulseekSegundosBusqueda":20,"apuntesActivo":false,"apuntesClaves":[],"podcastsActivo":false,"podcastsMinutosRefresco":60,"podcastsCarpetaDescargas":"","podcastsEnInicio":true,"podcastsCuentaEnMenu":true,"podcastsTiempoEnLaudstats":true,"mostrarReproducciones":false,"edicionCarpetas":[],"ordenInicio":[],"atajoVentana":""}`
 	datos, err := os.ReadFile(ruta)
 	if err != nil {
 		t.Fatalf("no se pudo leer el fichero: %v", err)
@@ -519,7 +519,7 @@ func TestLeerSerializaClaves(t *testing.T) {
 	if err != nil {
 		t.Fatalf("json.Marshal devolvió error: %v", err)
 	}
-	esperado := `{"siempreEncima":false,"buscarMusicaNuevaAlArrancar":false,"bandejaSistema":false,"radioActivo":false,"radioMinutosDirecto":30,"radioDiasHistorial":14,"radioEnInicio":true,"radioTiempoEnLaudstats":true,"edicionActivo":false,"soulseekActivo":false,"soulseekPuerto":2234,"soulseekCalidad":"flacPreferido","soulseekModo":"siempre","soulseekMinutosInactividad":5,"soulseekEtiquetar":true,"soulseekCarpetaDescargas":"","soulseekSegundosBusqueda":20,"apuntesActivo":false,"apuntesClaves":[],"podcastsActivo":false,"podcastsMinutosRefresco":60,"podcastsCarpetaDescargas":"","podcastsEnInicio":true,"podcastsCuentaEnMenu":true,"podcastsTiempoEnLaudstats":true,"mostrarReproducciones":false,"edicionCarpetas":[],"ordenInicio":[]}`
+	esperado := `{"siempreEncima":false,"buscarMusicaNuevaAlArrancar":false,"bandejaSistema":false,"radioActivo":false,"radioMinutosDirecto":30,"radioDiasHistorial":14,"radioEnInicio":true,"radioTiempoEnLaudstats":true,"edicionActivo":false,"soulseekActivo":false,"soulseekPuerto":2234,"soulseekCalidad":"flacPreferido","soulseekModo":"siempre","soulseekMinutosInactividad":5,"soulseekEtiquetar":true,"soulseekCarpetaDescargas":"","soulseekSegundosBusqueda":20,"apuntesActivo":false,"apuntesClaves":[],"podcastsActivo":false,"podcastsMinutosRefresco":60,"podcastsCarpetaDescargas":"","podcastsEnInicio":true,"podcastsCuentaEnMenu":true,"podcastsTiempoEnLaudstats":true,"mostrarReproducciones":false,"edicionCarpetas":[],"ordenInicio":[],"atajoVentana":""}`
 	if string(datos) != esperado {
 		t.Errorf("Leer() = %s, se esperaba %s", datos, esperado)
 	}
@@ -1284,6 +1284,50 @@ func TestFundirOrdenInicio(t *testing.T) {
 			t.Errorf("Fundir(%s): se esperaba el error %q", caso.recibido, caso.error)
 		} else if err.Error() != caso.error {
 			t.Errorf("Fundir(%s): err = %q, se esperaba %q", caso.recibido, err.Error(), caso.error)
+		}
+	}
+}
+
+// TestFundirAtajoVentana cubre el atajo global de la ventana: combinación
+// válida, vacío (sin atajo), no-texto y los formatos rechazados.
+func TestFundirAtajoVentana(t *testing.T) {
+	valido, err := Fundir(PorDefecto(), []byte(`{"atajoVentana":"Ctrl+Alt+L"}`))
+	if err != nil {
+		t.Fatalf("Fundir válido devolvió error: %v", err)
+	}
+	if valido.AtajoVentana != "Ctrl+Alt+L" {
+		t.Errorf("AtajoVentana = %q, se esperaba %q", valido.AtajoVentana, "Ctrl+Alt+L")
+	}
+
+	vacio, err := Fundir(PorDefecto(), []byte(`{"atajoVentana":""}`))
+	if err != nil {
+		t.Fatalf("Fundir vacío devolvió error: %v", err)
+	}
+	if vacio.AtajoVentana != "" {
+		t.Errorf("AtajoVentana = %q, se esperaba vacío", vacio.AtajoVentana)
+	}
+
+	comprobarErroresFundir(t, []casoErrorFundir{
+		{`{"atajoVentana":5}`, "«atajoVentana» tiene que ser texto, no número"},
+		{`{"atajoVentana":null}`, "«atajoVentana» tiene que ser texto, no nulo"},
+	})
+	for _, recibido := range []string{
+		`{"atajoVentana":"L"}`,
+		`{"atajoVentana":"Ctrl+"}`,
+		`{"atajoVentana":"Ctrl+L+M"}`,
+		`{"atajoVentana":"Ctrl+F25"}`,
+		`{"atajoVentana":"Ctrl+Ctrl+L"}`,
+	} {
+		_, err := Fundir(PorDefecto(), []byte(recibido))
+		if err == nil {
+			t.Errorf("Fundir(%s): se esperaba error", recibido)
+			continue
+		}
+		if !strings.Contains(err.Error(), "atajoVentana") {
+			t.Errorf("Fundir(%s): el error debería nombrar atajoVentana y fue: %v", recibido, err)
+		}
+		if !strings.Contains(err.Error(), formatoAtajo) {
+			t.Errorf("Fundir(%s): el error debería explicar el formato y fue: %v", recibido, err)
 		}
 	}
 }

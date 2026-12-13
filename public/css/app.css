@@ -2097,6 +2097,15 @@ a.esp-col:hover .esp-b i { background: var(--ember); }
 }
 .config-etiqueta { font-size: 14px; }
 .config-ayuda { margin-top: 3px; color: var(--paper-3); font-size: 12px; }
+.config-atajo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.config-atajo button {
+  padding: 6px 10px; border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm); background: var(--ink-2); color: var(--paper-2);
+}
+.config-atajo #cfg-atajo-ventana { font-family: var(--mono); min-width: 120px; }
+.config-atajo button:hover:not(:disabled) { color: var(--paper); background: var(--ink-3); }
+.config-atajo button:disabled { opacity: .4; cursor: default; }
+.config-atajo button.capturando { border-color: var(--ember); color: var(--ember); }
 
 /* ayuda: la lista de atajos ------------------------------------------------
  *

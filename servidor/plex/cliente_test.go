@@ -53,7 +53,7 @@ func TestPedirCabecerasDeCliente(t *testing.T) {
 	esperadas := map[string]string{
 		"X-Plex-Client-Identifier": "id-prueba",
 		"X-Plex-Product":           "lauds",
-		"X-Plex-Version":           "0.1.0",
+		"X-Plex-Version":           "0.1.1",
 		"X-Plex-Platform":          "Web",
 		"X-Plex-Device":            dispositivo,
 		"X-Plex-Device-Name":       "lauds",

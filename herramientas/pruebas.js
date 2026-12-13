@@ -4093,6 +4093,85 @@ test('config.js liga cada interruptor con su clave en INTERRUPTORES', () => {
   assert.match(cuerpo, /guardarYAplicar\(/, 'el change no pasa por guardarYAplicar');
 });
 
+test('config.js pinta y cablea el atajo de la ventana', () => {
+  const fuente = sinComentarios(fs.readFileSync(path.join(RAIZ, 'public', 'js', 'config.js'), 'utf8'));
+  assert.match(fuente, /texto\('config\.atajoVentana'\)/, 'config.js no menciona el atajo de la ventana');
+  assert.match(fuente, /cfg-atajo-ventana/, 'config.js no tiene el botón del atajo');
+  assert.match(fuente, /cfg-atajo-quitar/, 'config.js no tiene el botón de quitar el atajo');
+
+  /* El puente se llama detrás de su guard en los tres sitios: al arrancar, al
+   * guardar cualquier ajuste y al guardar el atajo (ahí se espera la promesa
+   * para poder revertir si Windows no lo acepta). */
+  const guards = [...fuente.matchAll(/typeof\s+window\.laudsAtajoVentana\s*===\s*'function'/g)]
+    .map((m) => m.index);
+  const llamadas = [...fuente.matchAll(/window\.laudsAtajoVentana\(/g)].map((m) => m.index);
+  assert.strictEqual(guards.length, 3,
+    'config.js debe comprobar el guard typeof window.laudsAtajoVentana === \'function\' en sus TRES llamadas');
+  assert.strictEqual(llamadas.length, 3,
+    'config.js no llama al puente en arrancarAjustes, guardarYAplicar y aplicarAtajoVentana');
+  guards.forEach((g, i) => {
+    assert.ok(g < llamadas[i], `la llamada al atajo nº${i + 1} no está protegida por su guard`);
+  });
+
+  /* Mientras se graba, la captura corta la propagación para no disparar los
+   * atajos de la app, y Escape cancela. */
+  assert.match(fuente, /stopImmediatePropagation\(\)/, 'la captura no corta la propagación');
+  assert.match(fuente, /evento\.key === 'Escape'/, 'la captura no atiende Escape');
+});
+
+test('comboDeEvento arma la combinación y descarta lo que no vale como atajo', async () => {
+  const { comboDeEvento } = await cargar('config.mjs');
+  assert.strictEqual(comboDeEvento({ ctrlKey: true, altKey: true, code: 'KeyL' }), 'Ctrl+Alt+L');
+  assert.strictEqual(comboDeEvento({ ctrlKey: true, shiftKey: true, code: 'F9' }), 'Ctrl+Shift+F9');
+  assert.strictEqual(comboDeEvento({ metaKey: true, code: 'Digit7' }), 'Win+7');
+  assert.strictEqual(comboDeEvento({ altKey: true, code: 'KeyA' }), 'Alt+A');
+  assert.strictEqual(
+    comboDeEvento({ ctrlKey: true, altKey: true, shiftKey: true, metaKey: true, code: 'F24' }),
+    'Ctrl+Alt+Shift+Win+F24');
+  assert.strictEqual(comboDeEvento({ code: 'KeyL' }), null, 'sin modificador no vale');
+  assert.strictEqual(comboDeEvento({ ctrlKey: true }), null, 'un modificador solo no vale');
+  assert.strictEqual(comboDeEvento({ ctrlKey: true, code: 'ArrowLeft' }), null, 'las flechas no son tecla de atajo');
+  assert.strictEqual(comboDeEvento({ ctrlKey: true, code: 'ControlLeft' }), null, 'un modificador no es tecla');
+  assert.strictEqual(comboDeEvento(null), null);
+});
+
+test('vistaConfig en la carcasa pinta el atajo al final del reproductor', async () => {
+  const { api } = await cargar('api.mjs');
+  const { arrancarAjustes, vistaConfig } = await cargar('config.mjs');
+  const { fijarIdioma, IDIOMA_POR_DEFECTO } = await cargar('idiomas.mjs');
+  const originalAjustes = api.ajustes;
+  const originalWindow = globalThis.window;
+  const originalMatchMedia = globalThis.matchMedia;
+  fijarIdioma('es');
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.window = { laudsCarcasa: true, laudsAtajoVentana: async () => {} };
+  try {
+    api.ajustes = async () => ({ atajoVentana: 'Ctrl+Alt+L', bandejaSistema: true });
+    await arrancarAjustes();
+    const html = vistaConfig();
+    assert.ok(html.includes('Atajo para mostrar u ocultar la ventana'), 'falta la fila del atajo');
+    assert.ok(html.includes('Ctrl+Alt+L'), 'el botón no enseña el atajo guardado');
+    assert.ok(html.indexOf('cfg-siempre-encima') < html.indexOf('cfg-atajo-ventana'),
+      'la fila del atajo va después de la de siempre encima');
+    assert.ok(html.indexOf('cfg-atajo-ventana') < html.indexOf('cfg-mapa'),
+      'la fila del atajo cierra la sección del reproductor');
+    assert.ok(!/id="cfg-atajo-quitar"[^>]*disabled/.test(html),
+      'con atajo, el botón de quitar tiene que estar habilitado');
+
+    api.ajustes = async () => ({ atajoVentana: '', bandejaSistema: false });
+    await arrancarAjustes();
+    const vacio = vistaConfig();
+    assert.ok(vacio.includes('Sin atajo'), 'sin atajo, el botón dice «Sin atajo»');
+    assert.ok(/id="cfg-atajo-quitar"[^>]*disabled/.test(vacio),
+      'sin atajo, el botón de quitar tiene que estar deshabilitado');
+  } finally {
+    api.ajustes = originalAjustes;
+    if (originalWindow === undefined) delete globalThis.window; else globalThis.window = originalWindow;
+    if (originalMatchMedia === undefined) delete globalThis.matchMedia; else globalThis.matchMedia = originalMatchMedia;
+    fijarIdioma(IDIOMA_POR_DEFECTO);
+  }
+});
+
 test('main.js decide la búsqueda al arrancar con la función pura y sin await', () => {
   const fuente = fs.readFileSync(path.join(RAIZ, 'public', 'js', 'main.js'), 'utf8');
   const ini = fuente.indexOf('Cfg.arrancarAjustes()');
@@ -4137,7 +4216,7 @@ test('el menú busca a mano sin opciones y buscarMusicaNueva delega el aviso en 
 
 test('config.js arma el aviso de la búsqueda con fmtNum', () => {
   const fuente = sinComentarios(fs.readFileSync(path.join(RAIZ, 'public', 'js', 'config.js'), 'utf8'));
-  assert.match(fuente, /import \{ fmtNum \} from '\.\/fmt\.js'/,
+  assert.match(fuente, /import \{ fmtNum(?:, esc)? \} from '\.\/fmt\.js'/,
     'config.js no importa fmtNum para los números del aviso');
   const ini = fuente.indexOf('export function avisoDeBusqueda(');
   assert.notStrictEqual(ini, -1, 'falta avisoDeBusqueda exportada en config.js');

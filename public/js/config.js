@@ -27,7 +27,7 @@ import { api } from './api.js';
 import { toast, interruptor } from './ui.js';
 import { I } from './icons.js';
 import { vistaAyuda } from './ayuda.js';
-import { fmtNum } from './fmt.js';
+import { fmtNum, esc } from './fmt.js';
 import { texto, plural } from './idiomas.js';
 import { leerPreferencias, guardarPreferencia } from './mapa.js';
 import { state, laudstatsDisponible } from './store.js';
@@ -66,6 +66,11 @@ export async function arrancarAjustes() {
   }
   if (typeof window.laudsBandejaSistema === 'function') {
     window.laudsBandejaSistema(!!cache.bandejaSistema);
+  }
+  if (typeof window.laudsAtajoVentana === 'function') {
+    Promise.resolve()
+      .then(() => window.laudsAtajoVentana(cache.atajoVentana || ''))
+      .catch(console.warn);
   }
   avisarAjustes(cache);
   return cache;
@@ -156,6 +161,35 @@ export function filaRadioNav(entradas, ajustes) {
  * otra vez el GET. */
 export function debeBuscarAlArrancar(ajustes, esCarcasa) {
   return esCarcasa === true && !!ajustes && ajustes.buscarMusicaNuevaAlArrancar === true;
+}
+
+/* La tecla de un `event.code` para el atajo de la ventana: una letra, un dígito
+ * o F1-F24. Cualquier otra cosa devuelve null. Pura, como comboDeEvento. */
+function teclaDeCodigo(code) {
+  if (typeof code !== 'string') return null;
+  let m = /^Key([A-Z])$/.exec(code);
+  if (m) return m[1];
+  m = /^Digit([0-9])$/.exec(code);
+  if (m) return m[1];
+  m = /^F([1-9]|1[0-9]|2[0-4])$/.exec(code);
+  if (m) return 'F' + m[1];
+  return null;
+}
+
+/* Devuelve la combinación de un evento de teclado como «Ctrl+Alt+L», o null si
+ * no vale como atajo: hace falta al menos un modificador y una letra, un dígito
+ * o una tecla de F1 a F24. Pura, para poder probarla en Node sin teclado. */
+export function comboDeEvento(evento) {
+  if (!evento) return null;
+  const modificadores = [];
+  if (evento.ctrlKey) modificadores.push('Ctrl');
+  if (evento.altKey) modificadores.push('Alt');
+  if (evento.shiftKey) modificadores.push('Shift');
+  if (evento.metaKey) modificadores.push('Win');
+  if (modificadores.length === 0) return null;
+  const tecla = teclaDeCodigo(evento.code);
+  if (!tecla) return null;
+  return modificadores.concat(tecla).join('+');
 }
 
 /* Decide qué se dice al acabar una búsqueda de música nueva. Es la hermana de
@@ -356,6 +390,7 @@ export function vistaConfig() {
   const carcasa = window.laudsCarcasa === true;
   const buscar = !!(cache && cache.buscarMusicaNuevaAlArrancar);
   const bandeja = !!(cache && cache.bandejaSistema);
+  const atajo = (cache && cache.atajoVentana) || '';
   const activo = !!(cache && cache.siempreEncima);
   const filaArranque = filaArranqueWindows();
   const windows = carcasa ? `
@@ -382,6 +417,16 @@ export function vistaConfig() {
         <div class="config-ayuda">${texto('config.siempreEncimaAyuda')}</div>
       </div>
       ${interruptor('cfg-siempre-encima', { activo, etiqueta: texto('config.siempreEncima') })}
+    </div>
+    <div class="config-fila">
+      <div class="config-texto">
+        <div class="config-etiqueta">${texto('config.atajoVentana')}</div>
+        <div class="config-ayuda">${texto('config.atajoVentanaAyuda')}</div>
+      </div>
+      <div class="config-atajo">
+        <button type="button" id="cfg-atajo-ventana">${esc(atajo || texto('config.atajoVentanaNinguno'))}</button>
+        <button type="button" id="cfg-atajo-quitar"${atajo ? '' : ' disabled'}>${texto('config.atajoVentanaQuitar')}</button>
+      </div>
     </div>
   </section>` : '';
   return `<div class="config">${windows}${seccionBiblioteca(leerPreferencias().visible, !!(cache && cache.mostrarReproducciones))}
@@ -447,12 +492,99 @@ async function guardarYAplicar(campos) {
   if (typeof window.laudsBandejaSistema === 'function') {
     window.laudsBandejaSistema(!!nuevos.bandejaSistema);
   }
+  if (typeof window.laudsAtajoVentana === 'function') {
+    Promise.resolve()
+      .then(() => window.laudsAtajoVentana(nuevos.atajoVentana || ''))
+      .catch(console.warn);
+  }
   avisarAjustes(nuevos);
   return nuevos;
 }
 
 // Lo usa soulseek-opciones.js para guardar el puerto y la carpeta.
 export { guardarYAplicar as guardarAjustes };
+
+/* Repinta el botón del atajo con el valor de la caché: el guardado o el
+ * descarte de la captura lo dejan al día sin volver a pintar la pantalla. */
+function pintaBotonAtajo() {
+  if (typeof document === 'undefined') return;
+  const boton = document.getElementById('cfg-atajo-ventana');
+  const quitar = document.getElementById('cfg-atajo-quitar');
+  const atajo = (cache && cache.atajoVentana) || '';
+  if (boton) {
+    boton.textContent = atajo || texto('config.atajoVentanaNinguno');
+    boton.classList.remove('capturando');
+  }
+  if (quitar) quitar.disabled = !atajo;
+}
+
+// La función que suelta el keydown de la captura, o null si no se está grabando.
+let terminarCaptura = null;
+
+/* Entra en captura: el botón lo dice y se escucha el teclado en fase de captura
+ * para que los atajos de la app no se disparen mientras se graba. Escape
+ * cancela; Backspace/Delete sin modificadores quitan el atajo; cualquier otra
+ * tecla válida se guarda. */
+function empezarCapturaAtajo(boton) {
+  if (terminarCaptura) return;
+  boton.classList.add('capturando');
+  boton.textContent = texto('config.atajoVentanaPulsa');
+  const alPulsar = (evento) => {
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+    if (evento.repeat) return;
+    if (evento.key === 'Escape') {
+      terminar();
+      return;
+    }
+    if ((evento.key === 'Backspace' || evento.key === 'Delete')
+        && !evento.ctrlKey && !evento.altKey && !evento.shiftKey && !evento.metaKey) {
+      terminar();
+      aplicarAtajoVentana('');
+      return;
+    }
+    if (evento.key === 'Control' || evento.key === 'Alt' || evento.key === 'Shift' || evento.key === 'Meta') return;
+    const combo = comboDeEvento(evento);
+    if (!combo) return;
+    terminar();
+    aplicarAtajoVentana(combo);
+  };
+  const terminar = () => {
+    window.removeEventListener('keydown', alPulsar, true);
+    terminarCaptura = null;
+    pintaBotonAtajo();
+  };
+  terminarCaptura = terminar;
+  window.addEventListener('keydown', alPulsar, true);
+}
+
+/* Guarda el atajo y DESPUÉS se lo pasa a la carcasa. Si la carcasa rechaza el
+ * registro (otra aplicación lo tiene), se revierte el ajuste y se avisa: lo que
+ * se ve y lo que está aplicado no pueden separarse. */
+async function aplicarAtajoVentana(combo) {
+  const anterior = (cache && cache.atajoVentana) || '';
+  try {
+    await guardarYAplicar({ atajoVentana: combo });
+    pintaBotonAtajo();
+  } catch (err) {
+    toast(texto('config.errorGuardarAjuste', { error: err.message }), { error: true });
+    pintaBotonAtajo();
+    return;
+  }
+  if (typeof window.laudsAtajoVentana === 'function') {
+    try {
+      await window.laudsAtajoVentana(combo);
+    } catch (err) {
+      try {
+        await guardarYAplicar({ atajoVentana: anterior });
+      } catch (err2) {
+        console.warn(err2);
+      }
+      toast(texto('config.errorAtajoVentana', { error: err.message }), { error: true });
+    }
+  }
+  pintaBotonAtajo();
+}
 
 /* La sección «Módulos» se rehace entera al encender o apagar el módulo: las
  * opciones solo existen con el módulo encendido (no se ocultan), así que no
@@ -546,6 +678,18 @@ export function engancharConfig() {
       toast(texto('config.errorGuardarAjuste', { error: err.message }), { error: true });
     } finally {
       input.disabled = false;
+    }
+  });
+  vista.addEventListener('click', (e) => {
+    const boton = e.target;
+    if (!boton) return;
+    if (boton.id === 'cfg-atajo-ventana') {
+      empezarCapturaAtajo(boton);
+      return;
+    }
+    if (boton.id === 'cfg-atajo-quitar') {
+      if (terminarCaptura) terminarCaptura();
+      aplicarAtajoVentana('');
     }
   });
 }

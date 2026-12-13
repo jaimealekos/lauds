@@ -26,6 +26,7 @@ type ventanaFalsa struct {
 	chincheta       bool
 	chinchetas      []bool
 	bandejas        []bool
+	atajos          []string
 }
 
 func (v *ventanaFalsa) Recargar()                 { v.recargas++ }
@@ -46,8 +47,12 @@ func (v *ventanaFalsa) RedimensionarConElRaton(borde uintptr) {
 	v.redimensionados = append(v.redimensionados, borde)
 }
 func (v *ventanaFalsa) PonerBandeja(activo bool) { v.bandejas = append(v.bandejas, activo) }
-func (v *ventanaFalsa) Cerrar()                  { v.cierres++ }
-func (v *ventanaFalsa) Salir()                   { v.salidas++ }
+func (v *ventanaFalsa) PonerAtajo(texto string) error {
+	v.atajos = append(v.atajos, texto)
+	return nil
+}
+func (v *ventanaFalsa) Cerrar() { v.cierres++ }
+func (v *ventanaFalsa) Salir()  { v.salidas++ }
 
 // montarVentanaFalsa deja una ventana de mentira en ventanaActiva y devuelve la
 // función que repone la anterior. Cada prueba la aplaza nada más montarla.
@@ -492,6 +497,36 @@ func TestSiempreEncimaSinVentanaDevuelveError(t *testing.T) {
 	}
 }
 
+// AtajoVentana pasa el texto a PonerAtajo y a nada más; la ventana de mentira
+// solo apunta lo que le piden.
+func TestAtajoVentanaLlamaSoloASuMetodo(t *testing.T) {
+	falsa, restaurar := montarVentanaFalsa()
+	defer restaurar()
+
+	if err := AtajoVentana("Ctrl+Alt+L"); err != nil {
+		t.Fatalf("AtajoVentana no debería devolver error y llegó: %v", err)
+	}
+	if len(falsa.atajos) != 1 || falsa.atajos[0] != "Ctrl+Alt+L" {
+		t.Errorf("se esperaba una llamada a PonerAtajo(%q) y hubo %v", "Ctrl+Alt+L", falsa.atajos)
+	}
+	if falsa.recargas != 0 || falsa.pantallas != 0 || falsa.cierres != 0 {
+		t.Errorf("AtajoVentana no debería llamar a ningún otro método, y hubo recargas=%d, pantallas=%d, cierres=%d", falsa.recargas, falsa.pantallas, falsa.cierres)
+	}
+}
+
+// Sin ventana montada, AtajoVentana devuelve error en vez de reventar.
+func TestAtajoVentanaSinVentanaDevuelveError(t *testing.T) {
+	anterior := ventanaActiva
+	ventanaActiva = nil
+	defer func() { ventanaActiva = anterior }()
+
+	if err := AtajoVentana("Ctrl+Alt+L"); err == nil {
+		t.Fatal("con ventanaActiva a nil se esperaba error y no hubo ninguno")
+	} else if !strings.Contains(err.Error(), "ventana") {
+		t.Errorf("el error debería decir que todavía no hay ventana y fue: %v", err)
+	}
+}
+
 // Sin HWND no hay nada que aplicar: no se llama a SetWindowPos.
 func TestOrdenSiempreEncimaSinHwndNoAplica(t *testing.T) {
 	for _, activo := range []bool{true, false} {
@@ -894,6 +929,7 @@ func TestMensajesDeVentanaNoLlevanElSecreto(t *testing.T) {
 		{"engancharSiempreEncima", "url"},
 		{"engancharChincheta", "url"},
 		{"engancharBandeja", "url"},
+		{"engancharAtajo", "url"},
 		{"engancharArranque", "url"},
 	}
 	for _, enganche := range enganches {
@@ -953,6 +989,7 @@ func TestAbrirVentanaInstalaLaGuardaTrasLosBindYAntesDelMarcador(t *testing.T) {
 		"v.engancharSiempreEncima(cfg.URL)",
 		"v.engancharChincheta(cfg.URL)",
 		"v.engancharBandeja(cfg.URL)",
+		"v.engancharAtajo(cfg.URL)",
 		"v.engancharArranque(cfg.URL)",
 	} {
 		pos := strings.Index(cuerpo, enganche)
