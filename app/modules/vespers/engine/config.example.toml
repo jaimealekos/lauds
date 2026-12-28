@@ -1,0 +1,53 @@
+# Configuración de arranque de orxata.
+# Copia este fichero a /volume1/apps/bibliotecario/descargas/config.toml y descomenta solo lo que quieras cambiar.
+# Todas las claves son opcionales; a continuación se muestran sus valores por defecto.
+
+# Dirección y puerto de la web.
+#web_host = "0.0.0.0"
+#web_port = 8096
+
+# Puerto BitTorrent.
+#bt_port = 6882
+
+# Límite de conexiones.
+#connections_limit = 200
+
+# Directorio de estado (ruta absoluta).
+#state_dir = "/volume1/apps/bibliotecario/descargas/estado"
+
+# Raíz de datos y punto de montaje (rutas absolutas).
+#data_root = "/volume1/media/.bibliotecario/descargas"
+#mount_point = "/volume1/media"
+
+# Raíces navegables desde la web (rutas absolutas).
+#browse_roots = ["/volume1/media", "/volume2/media2"]
+
+# Correspondencias de rutas Linux/Windows.
+#[[path_map]]
+#linux = "/volume1/media"
+#windows = "\\\\nas\\media"
+#[[path_map]]
+#linux = "/volume2/media2"
+#windows = "\\\\nas\\media2"
+
+# Redes de confianza.
+#trusted_networks = ["127.0.0.0/8", "::1/128", "100.64.0.0/10", "fd7a:115c:a1e0::/48"]
+
+# TLS (certificado y clave se configuran juntos o no se configuran).
+#tls_cert = ""
+#tls_key = ""
+
+# URL de notificaciones ntfy.
+#ntfy_url = ""
+
+# Tiempo máximo de búsqueda en segundos.
+#search_timeout_s = 30
+
+# Descarga de subtítulos.
+#subs_url = "https://yts-subs.com"
+#subs_timeout_s = 20
+# Fuentes de subtítulos, en orden de prueba (yts-subs, opensubtitles, subdl).
+#subs_sources = ["yts-subs", "opensubtitles", "subdl"]
+
+# Nivel de registro: DEBUG, INFO, WARNING o ERROR.
+#log_level = "INFO"

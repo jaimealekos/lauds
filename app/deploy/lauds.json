@@ -1,0 +1,26 @@
+{
+  "core": {
+    "listen": ":8097",
+    "trusted_networks": ["127.0.0.1/32", "::1/128", "192.168.1.0/24", "100.64.0.0/10"],
+    "data_dir": "/volume1/apps/lauds/datos",
+    "tmp_dir": "/volume1/apps/lauds/tmp",
+    "web_dir": "/volume1/apps/lauds/web",
+    "legacy_listeners": []
+  },
+  "modules": {
+    "biblioteca": {
+      "plex_db": "/volume1/PlexMediaServer/AppData/Plex Media Server/Plug-in Support/Databases/com.plexapp.plugins.library.db",
+      "plex_data_dir": "/volume1/PlexMediaServer/AppData/Plex Media Server"
+    },
+    "vigilia": {
+      "play": {
+        "plex_url": "http://127.0.0.1:32400",
+        "plex_preferences": "/volume1/PlexMediaServer/AppData/Plex Media Server/Preferences.xml"
+      }
+    },
+    "lauds": {
+      "plex_db": "/volume1/PlexMediaServer/AppData/Plex Media Server/Plug-in Support/Databases/com.plexapp.plugins.library.db",
+      "sqlite": "sqlite3"
+    }
+  }
+}

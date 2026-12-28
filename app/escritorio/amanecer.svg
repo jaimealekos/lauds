@@ -1,0 +1,19 @@
+<svg class="amanecer" viewBox="16 3.72 96 118.28" aria-hidden="true"><defs>
+	<clipPath id="amanecer-vanos"><path d="M43 50.56L46.8 55.03L49.09 58.12L50.8 62.92L51.12 66.24L50.38 70.04L53.65 71.43L56.11 74.31L57 78V110H29V78L29.89 74.31L32.35 71.43L35.62 70.04L34.88 66.24L35.2 62.92L36.91 58.12L39.2 55.03ZM85 50.56L88.8 55.03L91.09 58.12L92.8 62.92L93.12 66.24L92.38 70.04L95.65 71.43L98.11 74.31L99 78V110H71V78L71.89 74.31L74.35 71.43L77.62 70.04L76.88 66.24L77.2 62.92L78.91 58.12L81.2 55.03Z"/></clipPath>
+	<linearGradient id="amanecer-noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1230"/><stop offset="0.7" stop-color="#1d2358"/><stop offset="1" stop-color="#3a2a6b"/></linearGradient>
+	<linearGradient id="amanecer-alba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a8c"/><stop offset="0.45" stop-color="#8a4fa8"/><stop offset="0.75" stop-color="#e0607a"/><stop offset="1" stop-color="#f79a5c"/></linearGradient>
+	<linearGradient id="amanecer-dia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8df0"/><stop offset="0.4" stop-color="#8fb8f2"/><stop offset="0.66" stop-color="#ffc98a"/><stop offset="1" stop-color="#ffe39a"/></linearGradient>
+	<radialGradient id="amanecer-halo"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffd877" stop-opacity=".75"/><stop offset="1" stop-color="#ffb24d" stop-opacity="0"/></radialGradient>
+	</defs>
+	<g clip-path="url(#amanecer-vanos)">
+		<rect x="22" y="44" width="84" height="74" fill="url(#amanecer-noche)"/>
+		<rect class="am-alba" x="22" y="44" width="84" height="74" fill="url(#amanecer-alba)"/>
+		<rect class="am-dia" x="22" y="44" width="84" height="74" fill="url(#amanecer-dia)"/>
+		<g class="am-estrellas" fill="#fff"><circle cx="43" cy="60" r="1.5"/><circle cx="36" cy="80" r="1.1"/><circle cx="51" cy="88" r="1.2"/><circle cx="85" cy="63" r="1.2"/><circle cx="77" cy="82" r="1.5"/><circle cx="93" cy="90" r="1.1"/></g>
+		<path class="am-rayos" fill="#fff3c9" d="M64 112L153.7 104.9L153.7 119.1ZM64 112L149.6 139.8L144.2 152.9ZM64 112L132.4 170.5L122.5 180.4ZM64 112L104.9 192.2L91.8 197.6ZM64 112L71.1 201.7L56.9 201.7ZM64 112L36.2 197.6L23.1 192.2ZM64 112L5.5 180.4L-4.4 170.5ZM64 112L-16.2 152.9L-21.6 139.8ZM64 112L-25.7 119.1L-25.7 104.9ZM64 112L-21.6 84.2L-16.2 71.1ZM64 112L-4.4 53.5L5.5 43.6ZM64 112L23.1 31.8L36.2 26.4ZM64 112L56.9 22.3L71.1 22.3ZM64 112L91.8 26.4L104.9 31.8ZM64 112L122.5 43.6L132.4 53.5ZM64 112L144.2 71.1L149.6 84.2Z"/>
+		<g class="am-sol"><circle class="am-halo" cx="64" cy="112" r="50" fill="url(#amanecer-halo)"/><circle cx="64" cy="112" r="23" fill="#fff8e2"/></g>
+		<path d="M22 118V78A58 58 0 0 1 106 78V118M22 104.9A44 44 0 0 1 106 104.9M34 118A30 30 0 0 1 94 118" fill="none" stroke="var(--marca-plomo)" stroke-width="2.2" stroke-opacity=".75"/>
+	</g>
+	<path class="am-cruz" fill="#ffefb8" d="M59 13H69V24H81V34H69V64H59V34H47V24H59Z"/>
+	<path class="am-destello" d="M17.5 122V73A72.5 72.5 0 0 1 64 5.3A72.5 72.5 0 0 1 110.5 73V122" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,112 @@
+{
+  "_": "Valores por defecto del PROGRAMA. Este fichero se versiona y es igual para todo el mundo: no pongas aqui nada tuyo. Tus carpetas, tu area de trabajo y tu Plex van en ajustes.json, dentro de la carpeta de datos de la aplicacion.",
+  "rutas": {
+    "_": "Vacio = se busca en el PATH. Pon una ruta completa solo si hace falta.",
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "reproductor": "mpv",
+    "trabajo": null,
+    "datos": null
+  },
+  "escaneo": {
+    "_hilos": "ffprobe sobre una unidad de red satura por latencia, no por CPU: mas de 8-16 hilos ya no mejora.",
+    "hilos": 8,
+    "tamano_minimo_mb": 20,
+    "seguir_enlaces": false
+  },
+  "papelera": {
+    "_": "Los originales sustituidos esperan aqui. Va SIEMPRE en el mismo volumen que la carpeta de trabajo elegida: entre volumenes, mover deja de ser instantaneo y pasa a ser copiar gigabytes.",
+    "nombre": "_papelera_kompressor",
+    "exigir_mismo_volumen": true,
+    "_dias_retencion": "dias que un original sustituido espera en la papelera antes de borrarse para siempre; intervalo_purga_s es cada cuantos segundos se mira la papelera.",
+    "dias_retencion": 30,
+    "intervalo_purga_s": 3600
+  },
+  "plex": {
+    "_": "Opcional, solo para acelerar. Aporta titulos, años, serie/temporada/episodio y evita el escaneo largo. La fisica del fichero se comprueba siempre en el disco.",
+    "usar": false,
+    "servidor": "",
+    "token": ""
+  },
+  "sonda": {
+    "segmentos": 3,
+    "_segmentos_calidad": "muestras para medir el resultado ya codificado. Mas que las de la sonda, y corridas media rejilla, para que sea una comprobacion de verdad y no la misma pregunta otra vez.",
+    "segmentos_calidad": 5,
+    "duracion_segmento": 30,
+    "crf_inicial": 21,
+    "crf_maximo": 26,
+    "crf_minimo": 18,
+    "paso_crf": 2,
+    "_pasos_extra": "cuantos CRF mas se prueban despues de encontrar uno bueno, buscando mas ahorro. Cada paso cuesta otra ronda de muestras.",
+    "pasos_extra": 2,
+    "ahorro_minimo": 0.25,
+    "_vmaf_minimo": "92 = muy bueno, diferencias solo en A/B a pantalla partida. Subelo a 94 si quieres ser intransigente (descarta casi todo lo que tenga grano); bajalo a 90 si quieres mas ahorro. Ver la tabla del LEEME.",
+    "vmaf_minimo": 92.0,
+    "_margen_ahorro": "cuanto por debajo de ahorro_minimo cuenta todavia como 'a un pelo de cumplir', y le da a la pelicula una segunda oportunidad remedida con mas muestras en vez de descartarla a la primera. Nace de un episodio real marcado 'no rentable' por un rebote entre los dos umbrales que en realidad era ruido de sondear con solo 3 muestras de 30 s.",
+    "margen_ahorro": 0.03,
+    "_margen_vmaf": "lo mismo que margen_ahorro pero para el VMAF: puntos por debajo de vmaf_minimo que se tratan como ruido de la medida corta antes de dar la pelicula por no rentable. CALIBRADO, no elegido a ojo: sobre 25 episodios de 'Futbol en accion' el desacuerdo entre el VMAF de la sonda y el vmaf_real medido despues (mismo fichero, ya codificado, con 5 muestras y la rejilla corrida) tuvo desviacion tipica 1,03 y llego a un maximo de 3,6 puntos en un solo episodio; con margen_vmaf en 1,0 (una sola sigma) se estaban descartando episodios por una diferencia que cabia dentro del error del propio instrumento de medida, no del contenido. Recalculalo sobre tu propia biblioteca con 'python _por_que_no_rentable.py --calibrar'.",
+    "margen_vmaf": 2.0,
+    "_segmentos_desempate": "muestras que se usan en esa segunda oportunidad. Mas que 'segmentos' (la sonda normal) para que el numero que decide el empate sea mas de fiar que el que fallo por poco.",
+    "segmentos_desempate": 5,
+    "preset": "medium",
+    "_nvenc": "valores de la sonda cuando el motor es la GPU (hevc_nvenc). El CQ de NVENC no se mezcla con el CRF de x265: suposicion sin medir, hay que calibrarlo en la estación.",
+    "nvenc": {
+      "crf_inicial": 26,
+      "crf_minimo": 22,
+      "crf_maximo": 32
+    }
+  },
+  "_tiempos": "Ninguna operacion puede quedarse colgada para siempre. Antes de congelarse en una pelicula, la app la abandona y sigue con la siguiente. Todo en segundos.",
+  "tiempos": {
+    "sin_avance": 300,
+    "factor_codificacion": 8,
+    "minimo_codificacion": 1800,
+    "sonda": 2400,
+    "verificacion": 1800,
+    "subtitulos": 900,
+    "analisis": 180,
+    "plex": 120
+  },
+  "codificacion": {
+    "preset": "medium",
+    "_contenedor": "Solo para originales que NO sean ya MP4; esos se quedan en MP4. Y ojo: esto es el contenedor de DENTRO, no la extension. El fichero resultante conserva siempre la extension del original, para que Plex vea la misma ruta y no pierda la caratula ni el titulo que le hayas puesto a mano. Un .avi acaba siendo un Matroska llamado .avi.",
+    "contenedor": "mkv",
+    "parametros_x265": "log-level=error",
+    "pix_fmt": "yuv420p10le",
+    "_nvenc": "parametros de hevc_nvenc cuando codifica la estacion GPU; el CQ ocupa el lugar del CRF de x265.",
+    "nvenc": {
+      "parametros": ["-preset", "p7", "-tune", "hq", "-rc", "vbr", "-b:v", "0", "-spatial-aq", "1", "-rc-lookahead", "32"],
+      "pix_fmt": "p010le"
+    },
+    "copiar_audio": true,
+    "copiar_subtitulos": true,
+    "hilos": 0,
+    "margen_disco_gb": 5
+  },
+  "_estacion": "estación GPU: hilos para libvmaf, tiempo sin respuesta antes de darla por perdida y pausa (s) en la que se usa la CPU tras perderla o encontrarla ocupada, para no reintentar en bucle.",
+  "estacion": {
+    "hilos_vmaf": 8,
+    "perdida_s": 60,
+    "pausa_perdida_s": 30,
+    "_max_espera_cola_s": "si un encargo sigue en queued o suspended (estacion en pausa) mas de estos segundos, se cancela y se da por perdido para volver a la CPU.",
+    "max_espera_cola_s": 300,
+    "_segundos_por_trabajo": "estimacion de segundos por trabajo pendiente para anunciar el atraso en el panel de la estacion.",
+    "segundos_por_trabajo": 600
+  },
+  "verificacion": {
+    "tolerancia_duracion": 0.005,
+    "exigir_menor_tamano": true,
+    "exigir_mismas_pistas_audio": true
+  },
+  "subtitulos": {
+    "_idiomas": "Codigos ISO y nombres que cuentan como 'tu idioma' al buscar subtitulos. Por defecto se toma el del sistema en el primer arranque.",
+    "idiomas_preferidos": [
+      "es",
+      "spa",
+      "esp",
+      "castellano"
+    ],
+    "desfase_aceptable": 0.3,
+    "usar_ffsubsync": true
+  }
+}

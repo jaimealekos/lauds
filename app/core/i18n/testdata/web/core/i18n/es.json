@@ -1,0 +1,5 @@
+{
+  "core.app": "Lauds",
+  "core.saludo": "Hola, {nombre}",
+  "core.titulos": {"one": "{n} título", "other": "{n} títulos"}
+}

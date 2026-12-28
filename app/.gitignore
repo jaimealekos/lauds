@@ -1,0 +1,10 @@
+tmp/
+build/
+exportacion/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/pruebas/node_modules/
+frontend/pruebas/capturas/
+frontend/pruebas/test-results/
+frontend/pruebas/playwright-report/

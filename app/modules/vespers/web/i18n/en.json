@@ -1,0 +1,6 @@
+{
+	"vespers.aviso.aceptar": "I understand, continue",
+	"vespers.aviso.cuerpo": "This module searches for and downloads files over BitTorrent, a peer-to-peer network. Downloading or sharing copyrighted material without permission may be illegal where you live. What you do with it is your responsibility; lauds neither hosts nor controls anything on that network.",
+	"vespers.aviso.titulo": "Before you use downloads",
+	"vespers.menu": "Downloads"
+}

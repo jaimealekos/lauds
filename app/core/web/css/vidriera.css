@@ -1,0 +1,64 @@
+/* La vidriera de la marca (js/vidriera.js). Al pasar por encima o llegar con el teclado
+ * amanece: noche, alba, sale el sol, se enciende la cruz y la luz cae de color bajo la
+ * ventana. Todo son transiciones con retardo; al salir se funde y solo entonces se
+ * rebobina, para que nada salte a la vista. */
+.titulo-app { position: relative; }
+.vidriera {
+  --am-fundido: .7s;
+  position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  width: calc(var(--titulo) * .5795); height: calc(var(--titulo) * .714);
+  border-radius: 50% 50% 3px 3px / 60% 60% 3px 3px;
+}
+.vidriera:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+.amanecer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Resplandor detrás del arco y luz de colores que cae por debajo. */
+.vidriera::before, .vidriera::after { content: ''; position: absolute; pointer-events: none; }
+.vidriera::before {
+  inset: -70%; z-index: -1; scale: .7;
+  background: radial-gradient(closest-side, rgb(255 206 120 / .42), rgb(240 130 90 / .16) 52%, transparent);
+}
+.vidriera::after {
+  left: 14%; top: 98%; width: 190%; height: 130%;
+  transform: skewX(34deg); transform-origin: 0 0;
+  background: linear-gradient(90deg, rgb(74 141 240 / .5), rgb(224 96 122 / .5) 18%, rgb(255 190 100 / .55) 32%, transparent 34%, transparent 43%, rgb(255 210 120 / .55) 45%, rgb(224 96 122 / .5) 62%, rgb(138 79 168 / .45) 76%, transparent 78%);
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent);
+  filter: blur(2.5px);
+}
+
+/* En reposo: invisible. Lo que se mueve vuelve a su sitio cuando ya no se ve. */
+.amanecer, .vidriera::before, .vidriera::after { opacity: 0; transition: opacity var(--am-fundido) ease-out; }
+.vidriera::before { transition: opacity var(--am-fundido) ease-out, scale 0s var(--am-fundido); }
+.am-alba, .am-dia, .am-rayos, .am-cruz { opacity: 0; transition: opacity 0s var(--am-fundido); }
+.am-estrellas { transition: opacity 0s var(--am-fundido); }
+.am-sol { transform: translateY(58px); transition: transform 0s var(--am-fundido); }
+.am-rayos { transform-origin: 64px 112px; }
+.am-halo { transform-origin: 64px 112px; }
+.am-destello { opacity: 0; stroke-dasharray: .16 1.2; stroke-dashoffset: .2; transition: stroke-dashoffset 0s var(--am-fundido), opacity 0s var(--am-fundido); }
+
+.vidriera:is(:hover, :focus-visible) .amanecer { opacity: 1; transition: opacity .45s ease-out; }
+.vidriera:is(:hover, :focus-visible) .am-estrellas { opacity: 0; transition: opacity 1.1s ease-in .7s; }
+.vidriera:is(:hover, :focus-visible) .am-alba { opacity: 1; transition: opacity 1.3s ease-in-out .35s; }
+.vidriera:is(:hover, :focus-visible) .am-dia { opacity: 1; transition: opacity 2s ease-in-out 1.5s; }
+.vidriera:is(:hover, :focus-visible) .am-sol { transform: none; transition: transform 2.9s cubic-bezier(.22, .7, .25, 1) .5s; }
+.vidriera:is(:hover, :focus-visible) .am-rayos { opacity: .5; transition: opacity 1.8s ease-out 1.7s; animation: am-girar 48s linear infinite; }
+.vidriera:is(:hover, :focus-visible) .am-halo { animation: am-respirar 5s ease-in-out 3.4s infinite; }
+.vidriera:is(:hover, :focus-visible) .am-cruz { opacity: 1; transition: opacity 1.4s ease-out 2.1s; }
+.vidriera:is(:hover, :focus-visible) .am-destello { opacity: .85; stroke-dashoffset: -1.1; transition: stroke-dashoffset 1.9s cubic-bezier(.45, 0, .35, 1) 2s; }
+.vidriera:is(:hover, :focus-visible)::before { opacity: 1; scale: 1; transition: opacity 2s ease-out 1.1s, scale 2.6s cubic-bezier(.22, .7, .25, 1) 1.1s; }
+.vidriera:is(:hover, :focus-visible)::after { opacity: .75; transition: opacity 1.8s ease-out 1.9s; }
+
+@keyframes am-girar { to { transform: rotate(360deg); } }
+@keyframes am-respirar { 50% { transform: scale(1.12); } }
+
+/* Con el carril plegado el título se recorta al arco: la luz de fuera saldría cortada
+ * en rectángulo. El selector es el mismo que lo pliega en css/app.css. */
+@media (min-width: 901px) and (max-width: 1099px) {
+  :root:not(:has(.rail.abierto)) .vidriera::before, :root:not(:has(.rail.abierto)) .vidriera::after { display: none; }
+}
+
+/* Sin movimiento: la ventana aparece ya amanecida. */
+@media (prefers-reduced-motion: reduce) {
+  .vidriera *, .vidriera::before, .vidriera::after { transition: none !important; animation: none !important; }
+  .am-destello { display: none; }
+}

@@ -1,0 +1,649 @@
+/* Módulo Edición — base visual.
+ *
+ * Se importa desde app.css ANTES de sus reglas: a igual especificidad gana
+ * app.css, por eso lo que pisa algo de la casa lleva doble clase. Ningún color
+ * nuevo: solo medidas y dos velos derivados de --ember y --danger. */
+
+html.lauds-cargado, html.lauds-activo {
+  /* Medidas del editor de disco */
+  --ed-editor-ancho: 1040px;       /* ancho máximo del diálogo; deja 6 columnas cómodas */
+  --ed-editor-alto: 88vh;          /* alto máximo en escritorio */
+  --ed-caratula: 112px;            /* cuadro de carátula en la cabecera del editor */
+  --ed-celda-alto: 36px;           /* alto de fila de la tabla de pistas (44 px con puntero grueso) */
+  --ed-col-num: 58px;              /* columnas «Disco» y «N.º» */
+  --ed-col-estado: 28px;           /* columna de marca (candado / punto de cambio) */
+
+  /* Fondos de destino de arrastre: velo encima del cartel, no fondo de texto */
+  --ed-destino-velo: color-mix(in srgb, var(--ember) 22%, transparent);     /* --ember al 22 % */
+  --ed-prohibido-velo: color-mix(in srgb, var(--danger) 20%, transparent);   /* --danger al 20 % */
+
+  /* Verde de las insignias «Casa» y de la marca de hecho (mismos valores que radio.css) */
+  --ok-2: #5cc8a0;                               /* 9,52:1 sobre --ink-0 */
+  --insignia-ok-fondo: color-mix(in srgb, var(--ok) 18%, var(--ink-0));}
+@media (pointer: coarse) { html.lauds-cargado, html.lauds-activo {
+  --ed-celda-alto: 44px;} }
+
+/* Texto solo para lectores de pantalla */
+html.lauds-activo .vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------ 5.1 Aviso de operación */
+
+html.lauds-cargado .tostada.ed-op { gap: 10px; padding-left: 13px; max-width: min(560px, calc(100vw - 28px)); }
+html.lauds-cargado .tostada.ed-op .giro { width: 14px; height: 14px; }
+html.lauds-activo .ed-op-txt { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html.lauds-activo .ed-op-paso { color: var(--paper-2); white-space: nowrap; }          /* 7,4:1 sobre el fondo de la tostada */
+html.lauds-activo .ed-op-paso::before { content: '·'; margin-right: 8px; color: var(--paper-3); }
+html.lauds-cargado .tostada.ed-op.hecho .giro, html.lauds-cargado .tostada.ed-op.err .giro { display: none; }
+html.lauds-cargado .tostada.ed-op.hecho::before {                                         /* marca verde al terminar */
+  content: ''; width: 14px; height: 14px; flex-shrink: 0;
+  background: var(--ok-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L20 6.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L20 6.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 480px) { html.lauds-activo .ed-op-paso { display: none; } }        /* en el iPhone, solo la frase principal */
+
+/* ------------------------------------------------------ 5.2 Casilla */
+
+html.lauds-cargado .casilla { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 32px; cursor: pointer; font-size: 14px; color: var(--paper); }
+html.lauds-cargado .casilla input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+html.lauds-cargado .casilla-caja {
+  width: 18px; height: 18px; flex-shrink: 0; border-radius: var(--r-sm);
+  background: var(--ink-0); border: 1.5px solid var(--paper-4);
+  display: flex; align-items: center; justify-content: center;
+  transition: background .12s, border-color .12s;
+}
+html.lauds-cargado .casilla:hover .casilla-caja { border-color: var(--paper-3); }
+html.lauds-cargado .casilla input:checked + .casilla-caja {
+  background: var(--ember) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%230a0c12' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+  border-color: var(--ember);
+}
+html.lauds-cargado .casilla input:focus-visible + .casilla-caja { outline: 2px solid var(--ember); outline-offset: 2px; }
+html.lauds-cargado .casilla input:disabled + .casilla-caja, html.lauds-cargado .casilla input:disabled ~ .casilla-txt { opacity: .45; }
+html.lauds-cargado .casilla:has(input:disabled) { cursor: default; }
+/* `.modal label` (app.css) la pintaría como rótulo: de 10 px, en mayúsculas y con margen */
+html.lauds-cargado .modal .casilla { display: inline-flex; margin-bottom: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--paper); }
+@media (pointer: coarse) { html.lauds-cargado .casilla { min-height: 44px; } html.lauds-cargado .casilla-caja { width: 22px; height: 22px; } }
+
+/* ------------------------------------------------ 5.3 Celda editable */
+
+html.lauds-cargado .modal.ed-editor .ed-celda {
+  width: 100%; height: var(--ed-celda-alto); padding: 0 9px;
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-xs);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--paper);
+  text-overflow: ellipsis;
+  transition: background .1s, border-color .1s;
+}
+html.lauds-cargado .modal.ed-editor .ed-celda.num {  font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; padding-right: 10px; }
+html.lauds-cargado .modal.ed-editor .ed-celda::placeholder { color: var(--paper-3); font-style: italic; font-weight: 400; }
+html.lauds-cargado .modal.ed-editor .ed-celda:hover:not(:disabled) { border-color: var(--rule-2); }
+html.lauds-cargado .modal.ed-editor .ed-celda:focus { outline: 2px solid var(--ember); outline-offset: -2px; background: var(--ink-0); border-color: transparent; text-overflow: clip; }
+
+/* Cambiada respecto a lo leído del fichero: fondo oro suave + filete de 2 px a la izquierda */
+html.lauds-cargado .modal.ed-editor .ed-celda.cambiada { background: var(--ember-soft); box-shadow: inset 2px 0 0 var(--ember); }
+html.lauds-cargado .modal.ed-editor .ed-celda.cambiada:focus { background: var(--ink-0); }
+
+/* Error de validación (año 0–9999, números ≥ 0) */
+html.lauds-cargado .modal.ed-editor .ed-celda[aria-invalid="true"] { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+/* Fila de pista no editable (m4a, ogg, wav…): se edita igual, pero se verá solo en Plex */
+html.lauds-cargado .modal.ed-editor .ed-celda:disabled { color: var(--paper-3); cursor: not-allowed; }
+
+/* ------------------------------------------------ 5.4 Insignias */
+
+html.lauds-activo .ed-insignia {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  height: 18px; padding: 0 7px; border-radius: var(--r-sm); border: 1px solid;
+  font-size: 12px; font-weight: 500; letter-spacing: .06em; line-height: 16px;
+  text-transform: uppercase; white-space: nowrap;
+}
+html.lauds-activo .ed-insignia svg { width: 11px; height: 11px; }
+html.lauds-activo .ed-insignia.plex   { background: var(--ink-3); color: var(--paper-2); border-color: var(--rule-2); }                        /* «Solo en Plex» 7,42:1 */
+html.lauds-activo .ed-insignia.casa   { background: var(--insignia-ok-fondo); color: var(--ok-2); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }     /* «Casa» 7,75:1 */
+html.lauds-activo .ed-insignia.difiere{ background: var(--ink-3); color: var(--ember-texto); border-color: color-mix(in srgb, var(--ember) 45%, transparent); }               /* «14 pistas» 8,77:1 */
+html.lauds-activo .ed-insignia.nueva  { background: var(--ember); color: var(--sobre-ember); border-color: var(--ember); }                         /* «Nueva» 11,49:1 */
+
+/* ------------------------------------------------ 5.5 Fila de carpeta */
+
+html.lauds-activo .ed-fila {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 16px; align-items: center; gap: 10px;
+  width: 100%; height: 40px; padding: 0 10px; border-radius: var(--r-sm);
+  text-align: left; font-size: 14px; color: var(--paper);
+  transition: background .1s;
+}
+html.lauds-activo .ed-fila > svg:first-child { width: 17px; height: 17px; color: var(--paper-3); }
+html.lauds-activo .ed-fila-sub { font-size: 12px; color: var(--paper-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-fila-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-fila-ir { width: 14px; height: 14px; color: var(--paper-3); }
+html.lauds-activo .ed-fila:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+html.lauds-activo .ed-fila:focus-visible { outline-offset: -2px; }
+html.lauds-activo .ed-fila[aria-disabled="true"] { cursor: not-allowed; }
+html.lauds-activo .ed-fila[aria-disabled="true"] .ed-fila-n, html.lauds-activo .ed-fila[aria-disabled="true"] > svg:first-child { opacity: .45; }
+html.lauds-activo .ed-fila[aria-disabled="true"] .ed-fila-sub { color: var(--paper-2); }   /* el porqué se lee entero */
+@media (pointer: coarse) { html.lauds-activo .ed-fila { height: 48px; } }
+
+html.lauds-activo .ed-modulo-aviso { color: var(--paper-2); }      /* 9,07:1 sobre --ink-1: se tiene que leer */
+
+/* ------------------------------------------- C. Carpetas de música (Edición)
+ * docs/modulos/pub-web-carpetas.md §3.1 y pub-interfaz-grafico.md §3.1. */
+html.lauds-activo #modulo-edicion .interruptor:has(input:disabled), html.lauds-activo #modulo-edicion .interruptor input:disabled + .interruptor-caja { cursor: not-allowed; }
+html.lauds-activo .ed-carp { padding: 12px 16px 14px 70px; border-top: 1px solid var(--rule); } html.lauds-activo .ed-carp .config-etiqueta { font-size: 14px; }
+html.lauds-activo .ed-carp-lista { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+html.lauds-activo .ed-carp-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; gap: 8px; align-items: end; }
+html.lauds-activo .ed-carp-campo { min-width: 0; } html.lauds-activo .ed-carp-campo label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); }
+html.lauds-activo .ed-carp-fila .sk-cfg-campo { font-family: var(--mono); font-size: 12px; text-overflow: ellipsis; } html.lauds-activo .ed-carp-fila .sk-cfg-campo.mal { border-color: var(--danger); }
+html.lauds-activo .ed-carp-quitar { width: 34px; height: 34px; }
+html.lauds-activo .ed-carp-vacio { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--rule-2); border-radius: var(--r-sm); font-size: 12px; color: var(--paper-3); }
+html.lauds-activo .ed-carp-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; } html.lauds-activo .ed-carp-sug-t { font-size: 12px; color: var(--paper-3); }
+html.lauds-activo .ed-carp-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; } html.lauds-activo .ed-carp-pie .btn { height: 32px; }
+@media (min-width: 601px) { html.lauds-activo .ed-carp-fila + .ed-carp-fila label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 600px) { html.lauds-activo .ed-carp-fila { grid-template-columns: minmax(0, 1fr) 34px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); } html.lauds-activo .ed-carp-campo { grid-column: 1; } html.lauds-activo .ed-carp-quitar { grid-column: 2; grid-row: 1 / span 2; align-self: center; } }
+@media (max-width: 480px) { html.lauds-activo .ed-carp { padding-left: 16px; } }
+@media (pointer: coarse) { html.lauds-activo .ed-carp-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } html.lauds-activo .ed-carp-fila .sk-cfg-campo { font-size: 16px; } html.lauds-activo .ed-carp-quitar { width: 44px; height: 44px; } html.lauds-activo .ed-carp-pie .btn, html.lauds-activo .ed-carp-sug .sk-chip { height: 44px; } }
+@media (pointer: coarse) and (max-width: 600px) { html.lauds-activo .ed-carp-fila { grid-template-columns: minmax(0, 1fr) 44px; } }
+
+/* ===================================================== D. Editor de disco
+ * docs/modulos/edicion-grafico.md §D. Aquí solo lo propio del editor. */
+
+html.lauds-cargado .modal.ed-editor {
+  width: min(var(--ed-editor-ancho), calc(100vw - 40px)); max-width: none;
+  height: min(860px, var(--ed-editor-alto)); max-height: none;
+  padding: 0; overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+html.lauds-activo .ed-editor [hidden] { display: none !important; }
+html.lauds-cargado .modal.ed-editor label, html.lauds-cargado .modal.ed-editor .rotulo { color: var(--paper-3); }
+html.lauds-cargado .modal.ed-editor .casilla { color: var(--paper); }
+html.lauds-activo .ed-cab { display: flex; align-items: center; gap: 18px; padding: 20px 22px 16px; border-bottom: 1px solid var(--rule); }
+html.lauds-activo .ed-caratula {
+  position: relative; flex-shrink: 0; width: var(--ed-caratula); height: var(--ed-caratula);
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-3);
+  box-shadow: 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k)));
+}
+html.lauds-activo .ed-caratula img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .ed-caratula .vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+html.lauds-activo .ed-caratula .vacia svg { width: 30px; height: 30px; }
+html.lauds-activo .ed-caratula-velo {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: rgb(10 12 18 / .66); color: var(--sobre-foto); font-size: 12px; font-weight: 500;
+  opacity: 0; transition: opacity .15s;
+}
+html.lauds-activo .ed-caratula-velo svg { width: 20px; height: 20px; }
+html.lauds-activo .ed-caratula:hover .ed-caratula-velo, html.lauds-activo .ed-caratula:focus-visible .ed-caratula-velo { opacity: 1; }
+html.lauds-activo .ed-caratula .ed-insignia.nueva { position: absolute; left: 6px; bottom: 6px; }
+html.lauds-activo .ed-cab-txt { flex: 1; min-width: 0; }
+html.lauds-activo .ed-cab-txt .rotulo { margin-bottom: 6px; }
+html.lauds-activo .ed-cab .ed-cab-titulo {
+  font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+html.lauds-activo .ed-ruta {
+  margin-top: 6px; font-family: var(--mono); font-size: 12px; line-height: 1.4; color: var(--paper-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left;
+}
+html.lauds-activo .ed-cerrar { align-self: flex-start; margin: -6px -8px 0 0; }
+html.lauds-activo .ed-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 0; }
+html.lauds-activo .ed-campos { border: 0; margin: 0; padding: 0; min-width: 0; }
+html.lauds-activo .ed-campos:disabled { opacity: .55; }
+
+html.lauds-activo .ed-disco { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 96px minmax(0, 1.3fr); gap: 12px; }
+html.lauds-activo .ed-disco .field { margin-bottom: 0; }
+html.lauds-activo .ed-disco input.num {  font-variant-numeric: tabular-nums; }
+html.lauds-cargado .modal.ed-editor .field input.cambiada { background: color-mix(in srgb, var(--ember) 14%, var(--ink-0)); border-color: color-mix(in srgb, var(--ember) 55%, transparent); }
+html.lauds-cargado .modal.ed-editor .field input.cambiada:focus { border-color: var(--ember); }
+html.lauds-cargado .modal.ed-editor input[aria-invalid="true"] { border-color: var(--danger); }
+html.lauds-activo .ed-cambio-punto { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--ember); vertical-align: 1px; }
+
+html.lauds-activo .ed-herr { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+html.lauds-activo .ed-herr .corto { display: none; }
+html.lauds-activo .ed-estado { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--paper-2); }
+html.lauds-activo .ed-contador { color: var(--ember-texto); font-weight: 500; }
+html.lauds-activo .ed-contador:empty, html.lauds-activo .ed-hecho:empty { display: none; }
+html.lauds-activo .ed-enlace {
+  min-height: 32px; font-size: 12px; font-weight: 500; color: var(--paper-2);
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--rule-2);
+}
+html.lauds-activo .ed-enlace:hover { color: var(--paper); text-decoration-color: currentColor; }
+@media (pointer: coarse) { html.lauds-activo .ed-enlace { min-height: 44px; padding: 0 6px; } }
+
+/* La caja del aviso vale igual dentro que fuera de los modales (T69). El
+ * selector lleva también `.modal .ed-aviso` para subir la especificidad a
+ * (0,2,0): si no, `.modal p` de app.css (0,1,1) le gana el margen y el
+ * interlineado a los avisos que son `<p>` dentro de un modal. */
+html.lauds-activo .ed-aviso, html.lauds-cargado .modal .ed-aviso {
+  display: flex; align-items: flex-start; gap: 9px; margin: 0 0 12px; padding: 9px 12px;
+  background: var(--ink-3); border-radius: var(--r-sm); font-size: 12px; line-height: 1.45; color: var(--paper-2);
+}
+html.lauds-activo .ed-aviso svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; color: var(--paper-3); }
+html.lauds-activo .ed-aviso.oro { box-shadow: inset 2px 0 0 var(--ember); }
+html.lauds-activo .ed-aviso.oro svg { color: var(--ember-texto); }
+html.lauds-activo .ed-aviso.peligro { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger-2); box-shadow: inset 2px 0 0 var(--danger); }
+html.lauds-activo .ed-aviso.peligro svg { color: var(--danger-2); }
+
+html.lauds-activo .ed-tabla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; margin-bottom: 18px; }
+html.lauds-activo .ed-tabla .c-estado { width: var(--ed-col-estado); }
+html.lauds-activo .ed-tabla .c-num { width: var(--ed-col-num); }
+html.lauds-activo .ed-tabla .c-titulo { width: 40%; }
+html.lauds-activo .ed-tabla .c-artista { width: 26%; }
+html.lauds-activo .ed-tabla col.c-fichero { width: 190px; }
+html.lauds-activo .ed-tabla col.c-borrar { width: 34px; }
+html.lauds-activo .ed-tabla thead th {
+  position: sticky; top: -18px; z-index: 1;
+  height: 30px; padding: 0 10px; background: var(--ink-2); border-bottom: 1px solid var(--rule);
+  text-align: left; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3);
+  white-space: nowrap;
+}
+html.lauds-activo .ed-tabla th.der { text-align: right; }
+html.lauds-activo .ed-tabla td { padding: 0 2px; vertical-align: middle; }
+html.lauds-cargado .modal.ed-editor .ed-celda { scroll-margin-top: 34px; }
+html.lauds-activo .ed-marca { text-align: center; }
+html.lauds-activo .ed-marca svg { width: 13px; height: 13px; color: var(--paper-3); vertical-align: middle; }
+html.lauds-activo .ed-punto { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ember); }
+html.lauds-activo .ed-tabla td.ed-fichero {
+  padding-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--paper-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-activo .ed-pista.no-editable .ed-fichero { color: var(--paper-2); }
+html.lauds-activo .ed-borrar { text-align: center; }
+html.lauds-activo .ed-borrar-pista {
+  width: 26px; height: 26px; border-radius: var(--r-xs);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--paper-3); opacity: 0;
+  transition: opacity .12s, color .12s, background .12s;
+}
+html.lauds-activo .ed-borrar-pista svg { width: 15px; height: 15px; }
+html.lauds-activo .ed-pista:hover .ed-borrar-pista, html.lauds-activo .ed-borrar-pista:focus-visible { opacity: 1; }
+html.lauds-activo .ed-borrar-pista:hover:not(:disabled) { color: var(--danger-2); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+html.lauds-activo .ed-pista .ed-borrar-pista:disabled { opacity: .35; cursor: default; }
+@media (hover: none) { html.lauds-activo .ed-borrar-pista { opacity: 1; } }
+html.lauds-activo .ed-tabla .ed-sep-disco td {
+  height: 30px; padding: 10px 10px 0; vertical-align: bottom; border-top: 1px solid var(--rule);
+  font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3);
+}
+html.lauds-activo .ed-igualar {
+  margin-left: 8px; height: 20px; padding: 0 7px; border-radius: var(--r-sm); border: 1px solid var(--rule-2);
+  font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--paper-2);
+  opacity: 0; transition: opacity .12s, color .12s, border-color .12s;
+}
+html.lauds-activo .ed-tabla thead:hover .ed-igualar, html.lauds-activo .ed-igualar:focus-visible { opacity: 1; }
+html.lauds-activo .ed-igualar:hover { color: var(--paper); border-color: var(--paper-3); }
+html.lauds-activo .ed-igualar:disabled { opacity: .45; cursor: default; }
+@media (hover: none) { html.lauds-activo .ed-igualar { opacity: 1; } }
+@media (max-width: 1180px) {
+  html.lauds-activo .ed-tabla col.c-fichero, html.lauds-activo .ed-tabla .c-fichero { display: none; }
+  html.lauds-activo .ed-tabla .c-titulo { width: 46%; }
+  html.lauds-activo .ed-tabla .c-artista { width: 30%; }
+}
+
+html.lauds-activo .ed-soltar {
+  position: absolute; inset: 0; z-index: 5; padding: 12px;
+  background: rgb(10 12 18 / .80); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  animation: fade .12s ease;
+}
+html.lauds-activo .ed-soltar-in {
+  height: 100%; border: 2px dashed var(--ember); border-radius: var(--r);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  color: var(--sobre-foto); font-size: 12px;
+}
+html.lauds-activo .ed-soltar-in svg { width: 34px; height: 34px; color: var(--ember-foto); }
+html.lauds-activo .ed-soltar-in strong { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--sobre-foto); }
+html.lauds-activo .ed-soltar.no .ed-soltar-in { border-color: var(--danger); }
+html.lauds-activo .ed-soltar.no .ed-soltar-in svg { color: var(--danger-foto); }
+
+html.lauds-activo .ed-pie {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+  padding: 14px 22px 16px; border-top: 1px solid var(--rule); background: var(--ink-2);
+}
+html.lauds-activo .ed-carpeta { flex: 1; min-width: 0; max-width: 620px; display: grid; gap: 6px; justify-items: start; }
+html.lauds-cargado .modal.ed-editor .ed-carpeta-nombre {
+  width: 100%; height: 34px; padding: 0 10px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  font-variant-numeric: tabular-nums; font-size: 12px; color: var(--paper);
+}
+html.lauds-cargado .modal.ed-editor .ed-carpeta-nombre:disabled { color: var(--paper-3); background: transparent; }
+html.lauds-cargado .modal.ed-editor .ed-carpeta-nombre:focus { border-color: var(--ember); outline: none; }
+html.lauds-activo .ed-pie-botones { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
+html.lauds-activo .ed-pie > .ed-borrar-disco { flex-shrink: 0; }
+html.lauds-activo .ed-pie > .ed-borrar-disco svg { width: 15px; height: 15px; }
+html.lauds-activo .ed-pie.descartar { align-items: center; background: color-mix(in srgb, var(--danger) 8%, var(--ink-2)); }
+html.lauds-activo .ed-pie.descartar p { margin: 0; font-size: 14px; font-weight: 500; color: var(--paper); }
+
+html.lauds-activo .ed-paso-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+html.lauds-activo .ed-paso-titulo { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+html.lauds-cargado .btn.ed-volver { height: 32px; padding: 0 12px 0 8px; }
+html.lauds-activo .ed-mb-busca { display: flex; gap: 8px; margin-bottom: 12px; }
+html.lauds-activo .ed-mb-busca input { flex: 1; }
+html.lauds-activo .ed-mb-lista { display: grid; gap: 2px; padding-bottom: 14px; }
+html.lauds-activo .ed-mb-despacio { margin-left: 8px; color: var(--paper-3); }
+html.lauds-activo .ed-mb {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: 64px; padding: 8px 12px 8px 8px; border-radius: var(--r-sm); cursor: pointer;
+  transition: background .1s;
+}
+html.lauds-activo .ed-mb:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+html.lauds-activo .ed-mb[aria-checked="true"] { background: var(--ember-soft); box-shadow: inset 2px 0 0 var(--ember); }
+html.lauds-activo .ed-mb:focus-visible { outline-offset: -2px; }
+html.lauds-activo .ed-mb-arte { width: 48px; height: 48px; border-radius: var(--r-xs); object-fit: cover; background: var(--ink-3); }
+html.lauds-activo .ed-mb-arte.vacia { display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+html.lauds-activo .ed-mb-arte.vacia svg { width: 22px; height: 22px; }
+html.lauds-activo .ed-mb-t { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-mb-desamb { font-weight: 400; color: var(--paper-2); margin-left: 6px; }
+html.lauds-activo .ed-mb-s { margin-top: 2px; font-size: 12px; color: var(--paper-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-mb-mas { padding-bottom: 14px; }
+
+html.lauds-cargado .modal .ed-resumen { margin: 0 0 12px; font-size: 14px; color: var(--paper-2); }
+html.lauds-activo .ed-previa { padding-bottom: 16px; }
+html.lauds-activo .ed-previa .rotulo { margin: 16px 0 6px; }
+html.lauds-activo .ed-dif {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr) 18px minmax(0, 1fr); align-items: baseline; gap: 10px;
+  padding: 7px 10px; border-radius: var(--r-xs); font-size: 14px;
+}
+html.lauds-activo .ed-dif:nth-of-type(odd) { background: color-mix(in srgb, var(--paper) 2.5%, transparent); }
+html.lauds-activo .ed-dif-campo { font-size: 12px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-dif del { color: var(--paper-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 70%, transparent); overflow-wrap: anywhere; }
+html.lauds-activo .ed-dif ins { color: var(--paper); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+html.lauds-activo .ed-dif-flecha { color: var(--ember-texto); text-align: center; }
+html.lauds-activo .ed-dif del:empty::before, html.lauds-activo .ed-dif ins:empty::before { content: attr(data-vacio); font-style: italic; color: var(--paper-3); }
+
+html.lauds-activo .ed-error {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 11px 12px 11px 14px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--r-sm);
+  font-size: 12px; line-height: 1.5; color: var(--danger-2);
+}
+html.lauds-activo .ed-error > svg { width: 16px; height: 16px; flex-shrink: 0; }
+html.lauds-activo .ed-error strong { color: var(--paper); font-weight: 500; }
+html.lauds-activo .ed-error .btn { margin-left: auto; flex-shrink: 0; height: 32px; }
+
+@media (max-width: 900px) {
+  html.lauds-cargado, html.lauds-activo {
+  --ed-caratula: 64px;}
+  html.lauds-cargado .modal-root:has(.modal.ed-editor) { align-items: stretch; }
+  html.lauds-cargado .modal.ed-editor { width: 100vw; height: 100dvh; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); }
+  html.lauds-activo .ed-cab { gap: 12px; padding: 12px 14px 12px 16px; }
+  html.lauds-activo .ed-cab .ed-cab-titulo { font-size: 20px; -webkit-line-clamp: 1; }
+  html.lauds-activo .ed-ruta { font-size: 12px; }
+  html.lauds-cargado .icono-btn.ed-cerrar { width: 44px; height: 44px; margin: -8px -8px 0 0; }
+  html.lauds-activo .ed-cuerpo { padding: 14px 16px 0; }
+  html.lauds-activo .ed-disco { grid-template-columns: minmax(0, 1fr) 96px; }
+  html.lauds-activo .ed-disco .field:nth-child(1), html.lauds-activo .ed-disco .field:nth-child(2) { grid-column: 1 / -1; }
+  html.lauds-activo .ed-disco .field:nth-child(4) { grid-column: 1; grid-row: 3; }
+  html.lauds-activo .ed-disco .field:nth-child(3) { grid-column: 2; grid-row: 3; }
+  html.lauds-cargado .modal.ed-editor input[type=text] { height: 44px; font-size: 16px; }
+  html.lauds-activo .ed-herr { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 14px -16px 10px; padding: 0 16px; }
+  html.lauds-activo .ed-herr .accion { height: 40px; flex-shrink: 0; }
+  html.lauds-activo .ed-herr .largo { display: none; }
+  html.lauds-activo .ed-herr .corto { display: inline; }
+  html.lauds-activo .ed-estado { display: none; }
+
+  html.lauds-activo .ed-tabla, html.lauds-activo .ed-tabla tbody { display: block; }
+  html.lauds-activo .ed-tabla colgroup, html.lauds-activo .ed-tabla thead { display: none; }
+  html.lauds-activo .ed-pista {
+    display: grid; grid-template-columns: 64px 64px minmax(0, 1fr) 20px 44px;
+    grid-template-areas: "disco num fich marca borrar" "titulo titulo titulo titulo titulo" "artista artista artista artista artista";
+    gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--rule);
+  }
+  html.lauds-activo .ed-pista td { display: block; padding: 0; }
+  html.lauds-activo .ed-pista td:nth-child(1) { grid-area: marca; align-self: center; }
+  html.lauds-activo .ed-pista td:nth-child(2) { grid-area: disco; }
+  html.lauds-activo .ed-pista td:nth-child(3) { grid-area: num; }
+  html.lauds-activo .ed-pista td:nth-child(4) { grid-area: titulo; }
+  html.lauds-activo .ed-pista td:nth-child(5) { grid-area: artista; }
+  html.lauds-activo .ed-pista td.ed-fichero { grid-area: fich; align-self: end; padding: 0 0 12px 4px; display: block; }
+  html.lauds-activo .ed-pista td.ed-borrar { grid-area: borrar; align-self: center; justify-self: end; }
+  html.lauds-activo .ed-borrar-pista { width: 44px; height: 44px; }
+  html.lauds-activo .ed-pista td[data-rotulo]::before {
+    content: attr(data-rotulo); display: block; margin-bottom: 4px;
+    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3);
+  }
+  html.lauds-cargado .modal.ed-editor .ed-celda { height: 44px; font-size: 16px; border-color: var(--rule-2); background: var(--ink-1); }
+  html.lauds-cargado .modal.ed-editor .ed-celda.num { font-size: 16px; }
+  html.lauds-activo .ed-tabla .ed-sep-disco { display: block; }
+
+  html.lauds-activo .ed-pie { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  html.lauds-activo .ed-carpeta { max-width: none; }
+  html.lauds-cargado .modal.ed-editor .ed-carpeta-nombre { height: 44px; font-size: 16px; }
+  html.lauds-activo .ed-pie-botones { margin-left: 0; }
+  html.lauds-activo .ed-pie-botones .btn { flex: 1; height: 44px; }
+  html.lauds-activo .ed-pie-botones [data-ed="cancel"] { display: none; }
+  html.lauds-activo .ed-pie > .ed-borrar-disco { width: 100%; height: 44px; justify-content: center; }
+  html.lauds-activo .ed-dif { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  html.lauds-activo .ed-dif-flecha { display: none; }
+  html.lauds-activo .ed-dif del::before { content: '− '; }
+  html.lauds-activo .ed-dif ins::before { content: '+ '; color: var(--ember-texto); }
+}
+
+/* Movimiento (§7.3): lo animado de este módulo, quieto si se pide */
+@media (prefers-reduced-motion: reduce) {
+  html.lauds-activo .ed-soltar { animation: none; }
+  html.lauds-cargado .modal.ed-editor .ed-celda, html.lauds-activo .ed-mb { transition: none; }
+}
+
+/* ============================================ E. Diálogo «Cambiar carátula» */
+
+html.lauds-cargado .modal.ed-caratula-dlg { width: 560px; }
+html.lauds-activo .ed-caratula-dlg [hidden] { display: none !important; }
+html.lauds-activo .ed-car-par { display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center; gap: 10px; margin-bottom: 14px; }
+html.lauds-activo .ed-car { margin: 0; }
+html.lauds-activo .ed-car-img {
+  position: relative; aspect-ratio: 1; border-radius: var(--r-sm); overflow: hidden; background: var(--ink-3);
+  box-shadow: 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k)));
+}
+html.lauds-activo .ed-car-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .ed-car-vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+html.lauds-activo .ed-car-vacia svg { width: 34px; height: 34px; }
+html.lauds-activo .ed-car figcaption { margin-top: 8px; font-size: 12px; color: var(--paper-3); display: flex; justify-content: space-between; gap: 8px; }
+html.lauds-activo .ed-car-dim { color: var(--paper-2); font-size: 12px; }
+html.lauds-activo .ed-car-flecha { color: var(--ember-texto); text-align: center; font-size: 20px; }
+html.lauds-activo .ed-car-zona {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px;
+  background: var(--ink-0); box-shadow: none; border: 1.5px dashed var(--rule-2); cursor: pointer;
+  font-size: 12px; color: var(--paper-3); text-align: center; transition: border-color .12s, background .12s;
+}
+html.lauds-activo .ed-car-zona svg { width: 26px; height: 26px; color: var(--paper-4); }
+html.lauds-activo .ed-car-zona:hover, html.lauds-activo .ed-car-zona.encima { border-color: var(--ember); background: color-mix(in srgb, var(--ember) 8%, var(--ink-0)); }
+html.lauds-activo .ed-car-zona.encima svg { color: var(--ember-texto); }
+html.lauds-activo .ed-car-zona.no { border-color: var(--danger); }
+html.lauds-activo .ed-car-origen { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+html.lauds-activo .ed-car-internet { margin-bottom: 14px; }
+html.lauds-activo .ed-car-internet .car-lista {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin: 0; padding: 0; overflow: visible;
+}
+html.lauds-activo .ed-car-internet .car-op {
+  display: grid; gap: 4px; width: auto; padding: 0;
+  background: none; border: 0; border-radius: 0;
+  text-align: left; font-size: 12px; color: var(--paper-2);
+}
+html.lauds-activo .ed-car-internet .car-op img {
+  width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--r-xs); background: var(--ink-3);
+}
+html.lauds-activo .ed-car-internet .car-op[aria-pressed="true"] { border: 0; }
+html.lauds-activo .ed-car-internet .car-op[aria-pressed="true"] img { outline: 2px solid var(--ember); outline-offset: 2px; }
+html.lauds-activo .ed-car-internet .cargando, html.lauds-activo .ed-car-internet .nada { padding: 24px; }
+@media (max-width: 480px) {
+  html.lauds-activo .ed-car-internet .car-lista { grid-template-columns: repeat(3, 1fr); }
+  html.lauds-activo .ed-car-par { grid-template-columns: 1fr 18px 1fr; }
+}
+
+/* ============================================ C. «⋯» de las tarjetas */
+
+html.lauds-activo .tarjeta-mas {
+  position: absolute; top: 7px; right: 7px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgb(10 12 18 / .72); color: var(--sobre-foto);
+  border: 1px solid var(--rule-2);
+  opacity: 0; transition: opacity .15s var(--ease-out), background .12s;
+}
+html.lauds-activo .tarjeta-mas svg { width: 16px; height: 16px; }
+html.lauds-activo .tarjeta:hover .tarjeta-mas, html.lauds-activo .tarjeta-mas:focus-visible, html.lauds-activo .tarjeta-mas[aria-expanded="true"] { opacity: 1; }
+html.lauds-activo .tarjeta-mas:hover { background: var(--ink-3); }
+@media (hover: none) { html.lauds-activo .tarjeta-mas { opacity: 1; } }
+@media (pointer: coarse) { html.lauds-activo .tarjeta-mas::after { content: ''; position: absolute; inset: -7px; } }   /* acierto de 44 px */
+
+/* ============================================ F. Borrar disco y carpetas */
+
+html.lauds-cargado .modal.ed-borrar { width: 460px; }
+html.lauds-activo .ed-borrar [hidden] { display: none !important; }
+html.lauds-activo .ed-perdida {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; padding: 12px 14px;
+  background: var(--ink-1); border-radius: var(--r-sm); font-size: 12px; color: var(--paper-2);
+}
+html.lauds-activo .ed-perdida b { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--paper); margin-right: 4px; }
+html.lauds-activo .ed-borrar-lista { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; max-height: 160px; overflow-y: auto; }
+html.lauds-activo .ed-borrar-lista li { display: flex; align-items: center; gap: 8px; font-size: 14px; min-width: 0; }
+html.lauds-activo .ed-borrar-lista li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .ed-borrar-lista svg { width: 15px; height: 15px; color: var(--paper-3); flex-shrink: 0; }
+html.lauds-activo .ed-borrar-alcance { font-size: 12px; color: var(--paper-2); margin-bottom: 12px; }
+html.lauds-activo .ed-error[hidden] { display: none; }
+
+/* ============================================ G. Explorador */
+
+/* G.2 selección múltiple */
+html.lauds-activo .tarjeta.ed-sel .tarjeta-arte { outline: 2px solid var(--ember); outline-offset: 3px; }
+html.lauds-activo .tarjeta.ed-sel .tarjeta-arte::after {
+  content: ''; position: absolute; top: 7px; left: 7px; z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ember) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%230a0c12' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+  box-shadow: 0 2px 8px rgb(var(--sombra-rgb) / calc(.5 * var(--sombra-k)));
+}
+html.lauds-activo .rejilla.ed-seleccionando .tarjeta:not(.ed-sel) .tarjeta-arte::after {
+  content: ''; position: absolute; top: 7px; left: 7px; z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--paper); background: rgb(10 12 18 / .45); box-shadow: 0 2px 8px rgb(var(--sombra-rgb) / calc(.5 * var(--sombra-k)));
+}
+html.lauds-activo .rejilla.ed-seleccionando .tarjeta-play { display: none; }
+
+html.lauds-activo .ed-barra-sel {
+  position: fixed; left: calc(var(--rail) + (100vw - var(--rail)) / 2); translate: -50% 0;
+  bottom: calc(var(--bar) + 16px); z-index: 60;
+  display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 8px 0 18px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ink-3) 96%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  animation: ed-sube .2s var(--ease-out);
+}
+@keyframes ed-sube { from { opacity: 0; translate: -50% 10px; } }
+html.lauds-activo .ed-barra-n { font-size: 14px; font-weight: 500; color: var(--paper); margin-right: 6px; white-space: nowrap; }
+html.lauds-activo .accion.ed-peligro { color: var(--danger-2); }
+html.lauds-activo .accion.ed-peligro:hover { border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger-2); }
+html.lauds-cargado body:has(.ed-barra-sel) .tostadas, html.lauds-cargado body:has(.ed-barra-sel) #toasts { bottom: calc(var(--bar) + 80px); }
+
+/* G.3 renombrar en el sitio */
+html.lauds-activo .ed-renombrar {
+  width: calc(100% + 12px); height: 26px; margin: -3px -6px; padding: 0 6px;
+  background: var(--ink-0); border: 1px solid var(--ember); border-radius: var(--r-xs);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--paper);
+}
+html.lauds-activo .ed-renombrar:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 25%, transparent); }
+html.lauds-activo .ed-renombrar[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+html.lauds-activo .ed-renombrar:disabled { color: var(--paper-3); }
+html.lauds-activo .tarjeta:has(.ed-renombrar) { position: relative; }
+html.lauds-activo .ed-renombrar-error {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 3; margin-top: 6px; padding: 7px 10px;
+  background: var(--ink-3); border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent); border-radius: var(--r-sm); box-shadow: var(--sombra);
+  font-size: 12px; line-height: 1.4; color: var(--danger-2);
+}
+html.lauds-activo .ed-renombrar-error[hidden] { display: none; }
+html.lauds-activo .tarjeta-t:has(.ed-giro-campo) { position: relative; }
+html.lauds-activo .ed-giro-campo { position: absolute; right: -2px; top: 50%; translate: 0 -50%; width: 12px; height: 12px; border-width: 2px; }
+
+/* G.4 nueva carpeta y carpetas que el índice no conoce */
+html.lauds-activo .tarjeta.ed-nueva .tarjeta-arte {
+  background: var(--ink-1); box-shadow: none; border: 1.5px dashed var(--rule-2);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-4);
+}
+html.lauds-activo .tarjeta.ed-nueva .tarjeta-arte svg { width: 30px; height: 30px; }
+html.lauds-activo .tarjeta.ed-nueva .tarjeta-arte .vacia { position: static; }
+html.lauds-activo .tarjeta .tarjeta-arte .vacia svg { width: 30px; height: 30px; }
+
+/* G.5 arrastrar y soltar */
+html.lauds-activo .tarjeta.ed-destino .tarjeta-arte { outline: 2px dashed var(--ember); outline-offset: 3px; transform: scale(1.03); }
+html.lauds-activo .tarjeta.ed-destino .tarjeta-arte::before, html.lauds-activo .tarjeta.ed-prohibido .tarjeta-arte::before {
+  content: attr(data-rotulo-destino); position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center;
+  font-size: 12px; font-weight: 500; color: var(--paper); text-shadow: 0 1px 6px rgb(0 0 0 / .8);
+}
+html.lauds-activo .tarjeta.ed-destino .tarjeta-arte::before { background: var(--ed-destino-velo); }
+html.lauds-activo .tarjeta.ed-prohibido .tarjeta-arte { outline: 2px dashed var(--danger); outline-offset: 3px; }
+html.lauds-activo .tarjeta.ed-prohibido .tarjeta-arte::before { background: var(--ed-prohibido-velo); }
+html.lauds-cargado .drag-ghost.ed-no { border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger-2); }
+html.lauds-activo .miga.ed-destino {
+  padding: 2px 6px; margin: -2px -6px; border-radius: var(--r-xs); color: var(--paper);
+  background: color-mix(in srgb, var(--ember) 20%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--ember) 70%, transparent); outline-offset: -1.5px;
+}
+html.lauds-activo .miga.ed-prohibido { outline: 1.5px dashed color-mix(in srgb, var(--danger) 70%, transparent); outline-offset: 2px; border-radius: var(--r-xs); }
+html.lauds-activo .vista.ed-arrastrando, html.lauds-activo .vista.ed-arrastrando * { cursor: grabbing; }
+html.lauds-activo .vista.ed-arrastrando .ed-prohibido, html.lauds-activo .vista.ed-arrastrando .ed-prohibido * { cursor: no-drop; }
+
+/* G.6 tarjeta con una operación en curso */
+html.lauds-activo .tarjeta.ed-ocupada { pointer-events: none; }
+html.lauds-activo .tarjeta.ed-ocupada .tarjeta-arte > :not(.giro) { opacity: .45; }
+html.lauds-activo .tarjeta.ed-ocupada .tarjeta-arte .giro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 22px; height: 22px; border-width: 2.5px; z-index: 3; }
+
+@media (max-width: 900px) { html.lauds-activo .ed-barra-sel { left: 50%; } }
+@media (max-width: 480px) {
+  html.lauds-activo .ed-barra-sel { padding-left: 14px; gap: 4px; }
+  html.lauds-activo .ed-barra-sel .accion span { display: none; }
+  html.lauds-activo .ed-barra-sel .accion { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: var(--r-sm); }
+  html.lauds-activo .ed-barra-sel .icono-btn { width: 44px; height: 44px; }
+}
+
+/* ============================================ H. Diálogo «Mover a…» */
+
+html.lauds-cargado .modal.ed-mover { width: 560px; height: min(640px, 85vh); display: flex; flex-direction: column; }
+html.lauds-activo .ed-mover [hidden] { display: none !important; }
+html.lauds-activo .ed-mover-busca { position: relative; margin-bottom: 10px; }
+html.lauds-activo .ed-mover-busca svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 15px; height: 15px; color: var(--paper-3); pointer-events: none; }
+html.lauds-cargado .modal .ed-mover-busca input {
+  width: 100%; height: 38px; padding: 0 12px 0 34px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+}
+html.lauds-activo .ed-mover-barra { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-bottom: 6px; }
+html.lauds-activo .ed-mover-migas { flex: 1; min-width: 0; margin: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* Inline-flex centrado: la raíz es un botón (centra su texto) y la carpeta actual un
+ * span (lo pegaría arriba de sus 28 px); así las dos salen a la misma altura. */
+html.lauds-activo .ed-mover-migas .miga { display: inline-flex; align-items: center; white-space: nowrap; min-height: 28px; padding: 0 2px; }
+html.lauds-activo .ed-mover-lista {
+  flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 -22px; padding: 4px 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+html.lauds-activo .ed-mover-lista:focus-visible { outline-offset: -2px; }
+html.lauds-activo .ed-fila.activa { background: color-mix(in srgb, var(--paper) 5.5%, transparent); box-shadow: inset 2px 0 0 var(--ember); }
+html.lauds-activo .ed-fila { cursor: pointer; }
+html.lauds-activo .ed-fila-ir svg { width: 14px; height: 14px; }
+html.lauds-activo .ed-fila .ed-renombrar { margin: 0; width: 100%; height: 30px; }
+html.lauds-activo .ed-fila-nueva .ed-fila-sub { color: var(--danger-2); }
+html.lauds-activo .ed-mover-lista .nada, html.lauds-activo .ed-mover-lista .cargando { padding: 36px 20px; }
+html.lauds-activo .ed-mover-lista .nada .btn { margin-top: 10px; }
+html.lauds-activo .ed-mover-pie { padding-top: 12px; }
+html.lauds-activo .ed-mover-destino { margin: 0; font-size: 12px; color: var(--paper-2); display: flex; gap: 6px; min-width: 0; }
+html.lauds-activo .ed-mover-destino .ed-ruta { margin: 0; color: var(--paper); flex: 1; min-width: 0; }
+html.lauds-activo .ed-mover .modal-actions { margin-top: 12px; }
+
+/* Panel «Carpeta» de una pista (tarea 45): la ruta de disco que se mueve, con
+ * su botón de copiar, encima del selector de destino —que reutiliza el
+ * «Mover a…»—. */
+html.lauds-activo .ed-mp-ruta {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px; min-width: 0;
+  font-size: 12px; color: var(--paper-2);
+}
+html.lauds-activo .ed-mp-ruta .ed-ruta { flex: 1; min-width: 0; margin: 0; color: var(--paper); }
+html.lauds-activo .ed-mp-ruta .accion.icono { flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  html.lauds-cargado .modal-root:has(.modal.ed-mover) { align-items: stretch; }
+  html.lauds-cargado .modal.ed-mover { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; border: 0;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); }
+  html.lauds-activo .ed-mover-lista { margin: 0 -16px; padding: 4px 8px; }
+  html.lauds-cargado .modal .ed-mover-busca input { height: 44px; font-size: 16px; }
+  html.lauds-activo .ed-mover .modal-actions .btn { flex: 1; height: 44px; }
+  html.lauds-activo .ed-mover-barra .accion.icono { width: 44px; height: 44px; border-radius: var(--r-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lauds-activo .ed-barra-sel { animation: none; }
+  html.lauds-activo .tarjeta.ed-destino .tarjeta-arte { transform: none; }
+  html.lauds-activo .ed-fila, html.lauds-activo .tarjeta-mas { transition: none; }
+}

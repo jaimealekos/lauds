@@ -1,0 +1,13 @@
+# Contexto de deploy/motores/Dockerfile: solo los motores de los módulos y build/ffmpeg-btbn/.
+*
+!modules/vespers/engine/
+!modules/scriptorium/engine/
+!modules/vigilia/engine/
+!build/
+build/*
+!build/ffmpeg-btbn/
+!build/ffmpeg-btbn/ffmpeg
+!build/ffmpeg-btbn/ffprobe
+modules/**/__pycache__
+modules/**/*.pyc
+modules/**/.pytest_cache

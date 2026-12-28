@@ -1,23 +1,13 @@
-# Node (el proyecto no usa dependencias, pero por si algún día hiciera falta)
+# Compilación y herramientas
+app/build/
 node_modules/
-npm-debug.log*
-
-# Build (no hay paso de build hoy)
-dist/
-build/
-
-# Go (la carcasa de Windows; el vendor de la raíz SÍ se comitea, el recurso y el .exe no)
+__pycache__/
 *.syso
-windows/dist/
 
-# Entorno y logs
+# Configuración y datos locales
 .env
-.env.*
-!.env.example
+*.token
 *.log
-
-# Datos del servidor y ficheros locales de la app de Windows
-data/
 lauds.ini
 lauds-estado.ini
 
@@ -25,6 +15,3 @@ lauds-estado.ini
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Cachés de herramientas de la sesión
-.atl/

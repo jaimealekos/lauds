@@ -1,0 +1,5 @@
+{
+  "biblioteca.titulo": "Library",
+  "biblioteca.n_titulos": {"one": "{n} title", "other": "{n} titles"},
+  "biblioteca.reanudar": "Resume"
+}

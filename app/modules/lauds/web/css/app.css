@@ -1,0 +1,2630 @@
+/* lauds — sistema visual
+ *
+ * La paleta es la de starsmusic, su hermana: noche azulada (#0a0c12), tinta
+ * cálida (#f2f0e9) y un oro suave (#e8c268) como único acento. Se comparte a
+ * propósito, porque se pasa de una a otra sin salir de la pestaña y dos temas
+ * distintos harían que pareciesen dos programas cosidos con alambre.
+ *
+ * Sobre esa base, lo demás del color NO lo pone el tema: lo pone la música.
+ * Plex calcula cuatro colores por carátula y esos son los que tiñen el fondo de
+ * cada disco y cada artista, así que la interfaz cambia de temperatura según lo
+ * que suene sin analizar una sola imagen en el navegador.
+ *
+ * Tipografía: Geist para todo, en negrita los titulares y con cifras tabulares
+ * los números; Geist Mono, solo para código, rutas y nombres de fichero.
+ *
+ * Nada de tarjetas con borde por todas partes: filetes de un píxel al 8%, como
+ * en una revista. Las carátulas van cuadradas, que es como son los discos.
+ */
+
+@import url('/lauds/css/radio.css');
+@import url('/lauds/css/edicion.css');
+@import url('/lauds/css/soulseek.css');
+@import url('/lauds/css/playlists.css');
+@import url('/lauds/css/acerca.css');
+@import url('/lauds/css/podcasts.css');
+
+html.lauds-cargado, html.lauds-activo {
+  --bar: 84px;
+
+  --ease: cubic-bezier(.22, .68, .3, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* mapa de la biblioteca: medidas */
+  --mapa-alto: 104px;           /* alto CSS del lienzo */
+  --mapa-franja: 28px;          /* lo que queda visible del lienzo con la banda pegada */
+  --mapa-relleno: 4px;          /* relleno vertical de la banda: aloja el anillo de foco */
+  --mapa-suelo: 3px;            /* franja bajo las barras: 1 px de aire + 2 px de subrayado */
+  --mapa-barras-min: 24px;      /* alto que siempre queda para las barras sobre las portadas */
+  --mapa-eje-alto: 20px;
+  --mapa-zoom-alto: 14px;       /* alto de la pista de zoom (zona de acierto) */
+  --mapa-sangria: 22px;         /* = relleno lateral de .vista-in */
+  --mapa-cursor-min: 2px;       /* ancho mínimo de la columna del cursor */
+  --mapa-marcador-ancho: 10px;
+  --mapa-marcador-alto: 7px;
+  --mapa-bocadillo-ancho: 296px;
+  --mapa-bocadillo-portada: 56px;
+
+  /* mapa de la biblioteca: colores que pinta el lienzo */
+  --mapa-sin-sonar: var(--ember);                  /* = --ember */
+  --mapa-sonado: color-mix(in srgb, var(--paper) 20%, transparent);     /* tinta al 20 % */
+  --mapa-ventana: color-mix(in srgb, var(--paper) 8%, transparent);
+  --mapa-subrayado: var(--paper);                  /* = --paper */
+  --mapa-base: color-mix(in srgb, var(--paper) 13%, transparent);      /* = --rule-2 */
+  --mapa-cursor: var(--paper);
+  --mapa-cursor-filete: color-mix(in srgb, var(--paper) 60%, transparent);
+  --mapa-cursor-margen: var(--ink-0);              /* = --ink-0 */
+  --mapa-marcador: var(--ember-2);                   /* = --ember-2 */
+  --mapa-marcador-borde: var(--ink-0);
+  --mapa-portada-vacia: var(--ink-3);              /* = --ink-3 */}
+
+
+
+
+/* --------------------------------------------------------------- en iOS
+ *
+ * `100vh` en Safari cuenta la ventana SIN las barras que aparecen y
+ * desaparecen al hacer scroll, así que la barra de reproducción se iba por
+ * debajo del borde. `100dvh` mide lo que de verdad se ve en cada momento.
+ *
+ * `overscroll-behavior: none` quita el rebote elástico: en una aplicación a
+ * pantalla completa ese rebote deja ver el fondo del navegador y delata que
+ * esto es una web, además de disparar el «tirar para recargar».
+ */
+
+
+/* Los mandos no son texto que copiar: seleccionarlos sin querer al pulsar, o
+   que salte el menú de «copiar imagen», estorba más que ayuda. */
+html.lauds-cargado .lauds-carril .nav-item, html.lauds-cargado .rail-fila, html.lauds-activo .pista, html.lauds-cargado .cola-fila, html.lauds-cargado .barra {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* pero el texto de las fichas sí se puede seleccionar */
+html.lauds-activo .hero-txt, html.lauds-cargado .escenario-txt { -webkit-user-select: text; user-select: text; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* tipografía de servicio -------------------------------------------------- */
+
+html.lauds-activo .rotulo {
+  font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--paper-3);
+}
+html.lauds-activo .num {  font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- armazón */
+
+html.lauds-cargado .app { grid-template-rows: 1fr var(--bar); }
+
+/* ------------------------------------------------------------------- rail */
+
+/* Colocación explícita, no por orden de aparición. Con `display:none` un
+ * elemento sale de la retícula, y entonces el centro se colaba en la primera
+ * columna —la de la barra lateral, de 0 px en móvil— y la aplicación entera
+ * quedaba con ancho cero: pantalla en negro. Diciendo dónde va cada uno, da
+ * igual que la barra esté o no. */
+
+
+/* Las filas del menú son las del armazón (.rail-fila en core/web/css/app.css), las mismas que en vídeo. */
+
+
+html.lauds-cargado .rail-cab:not([hidden]) { display: flex !important; }   /* gana al display:none en línea de modulo.js */
+html.lauds-cargado .rail-cab {
+  align-items: center; justify-content: space-between;
+  padding: 2px 14px 8px 18px; flex-shrink: 0; gap: 8px;
+}
+html.lauds-cargado .rail-tabs { display: flex; gap: 1px; background: var(--ink-1); border-radius: var(--r-sm); padding: 2px; }
+html.lauds-cargado .rail-tabs button {
+  padding: 3px 9px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--paper-4);
+  transition: color .12s, background .12s;
+}
+html.lauds-cargado .rail-tabs button:hover { color: var(--paper-2); }
+html.lauds-cargado .rail-tabs button.on { background: var(--ink-3); color: var(--paper); }
+
+/* El único input[type=range] de la casa, así que trae su propio aspecto: la
+   vía es un filete y el pulgar un punto que se enciende al agarrarlo. Sin
+   número al lado: lo que dice cuánto vale es la retícula, que cambia debajo.
+
+   Vive en la barra de arriba y no en la barra de orden: la variable que mueve
+   manda en TODAS las retículas -inicio, álbumes, artistas, playlists,
+   colecciones, favoritos y explorador- y la barra de orden solo la tienen dos
+   de esas vistas. Además, ahí arriba se pinta una vez y no se repinta nunca. */
+
+
+
+
+
+
+
+
+/* La lista no se desplaza por su cuenta: lo hace el carril entero. Con su propio
+ * `overflow` y `overscroll-behavior: contain` se quedaba con la rueda. */
+html.lauds-cargado .rail-lista { padding: 0 8px 16px; overflow-x: clip; }
+html.lauds-cargado :where(.rail-lista) .rail-fila {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 6px 8px; border-radius: var(--r-sm); text-align: left;
+  transition: background .12s;
+}
+html.lauds-cargado :where(.rail-lista) .rail-fila:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); }
+html.lauds-cargado :where(.rail-lista) .rail-fila.on { background: color-mix(in srgb, var(--paper) 7%, transparent); }
+html.lauds-cargado :where(.rail-lista) .rail-fila.on .rail-fila-t { color: var(--ember-texto); }
+/* La playlist que quedaría de destino mientras se arrastra una pista hacia
+ * ella desde una lista (`arrastre.js`, `objetivoFuera`). Un color distinto del
+ * de «abierta» (`.on`) a propósito: son dos estados que pueden darse a la vez
+ * —arrastrar sobre la playlist que ya se está viendo—. */
+html.lauds-cargado :where(.rail-lista) .rail-fila.destino-arrastre {
+  background: color-mix(in srgb, var(--ember) 20%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--ember) 70%, transparent);
+  outline-offset: -1.5px;
+}
+/* La fila donde lo que se arrastra YA ESTÁ: se pone en cuanto se sabe -al
+ * armar el gesto, o en cuanto contesta la petición que faltaba
+ * (main.js, `marcarDestinosYaEstan`)- y dura mientras el arrastre siga.
+ * `pointer-events: none` es lo que de verdad la saca del sitio para
+ * `elementFromPoint`: `objetivoFuera` ya la rechaza por su cuenta, pero así
+ * ni siquiera hace falta que compruebe nada, porque el puntero nunca la ve
+ * a ella, ve lo que hay debajo. */
+html.lauds-cargado :where(.rail-lista) .rail-fila.ya-esta { opacity: .4; pointer-events: none; }
+html.lauds-cargado .rail-cover {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--r-xs);
+  object-fit: cover; background: var(--ink-2);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-4);
+  box-shadow: 0 1px 4px rgb(var(--sombra-rgb) / calc(.4 * var(--sombra-k)));
+}
+html.lauds-cargado .rail-cover svg { width: 14px; height: 14px; }
+/* Nombre y cifra comparten línea base; el hueco las separa del todo. El nombre
+ * se queda con el hueco disponible y la cifra no se toca. */
+html.lauds-cargado :where(.rail-lista) .rail-fila-n { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 14px; }
+html.lauds-cargado :where(.rail-lista) .rail-fila-num { flex-shrink: 0; margin-left: auto; font-size: 12px; color: var(--paper-3); }
+/* Los nombres largos no llevan puntos suspensivos: se difuminan con una máscara
+ * que se desvanece en los últimos 24 px del hueco y termina unos 12 px antes
+ * del borde. La cifra de la derecha es hermana, así que no se difumina. */
+html.lauds-cargado :where(.rail-lista) .rail-fila-t {
+  display: block; flex: 1 1 auto; min-width: 0;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+  overflow: hidden; transition: color .12s;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 12px));
+}
+/* El nombre en edición (tarea 55): en el mismo sitio y con la misma tipografía
+ * que el nombre, para que no salte nada al pulsar «Renombrar». */
+html.lauds-cargado :where(.rail-lista) .rail-fila-edit {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  font: inherit; font-size: 12px; font-weight: 500; color: var(--paper);
+  background: var(--ink-2); border: 1px solid var(--ember); border-radius: var(--r-xs);
+  padding: 1px 6px; outline: none;
+}
+html.lauds-cargado .rail-vacio { padding: 18px 14px; color: var(--paper-4); font-size: 12px; text-align: center; line-height: 1.6; }
+
+/* El tirador del ancho del carril (tarea 47): vive en el armazón —hermano de
+ * `.rail`, para que su `overflow-x: hidden` no lo recorte—, centrado en el
+ * borde que separa la columna del contenido. Dibuja una línea de 1 px que se
+ * enciende al pasar o al arrastrar; en el móvil el carril es un cajón y no hay
+ * tirador. */
+html.lauds-activo .rail-tirador {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--rail) - 4px); width: 8px;
+  cursor: col-resize; z-index: 20; touch-action: none;
+}
+html.lauds-activo .rail-tirador::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+  translate: -50% 0; background: transparent; transition: background .12s;
+}
+html.lauds-activo .rail-tirador:hover::before, html.lauds-activo .rail-tirador.arrastrando::before, html.lauds-activo .rail-tirador:focus-visible::before { background: var(--ember); }
+html.lauds-activo .rail-tirador:focus-visible { outline-offset: -1px; }
+/* En el móvil el carril es un cajón: no hay borde que arrastrar. */
+/* Por debajo de 1.181 px el ancho del carril es fijo (210 px o cajón). */
+@media (max-width: 1180px) { html.lauds-activo .rail-tirador { display: none; } }
+
+/* ------------------------------------------------------------------ centro */
+
+
+
+
+
+
+/* Las dos filas de la barra: arriba el historial, la búsqueda y los botones de
+ * ventana; abajo, alineados a la derecha, el tamaño de las tarjetas, el
+ * selector de biblioteca, laudstats y el menú de usuario. En el móvil la
+ * primera fila se deshace con `display: contents` y todo vuelve a ser una
+ * sola. */
+
+
+
+/* Los mandos gordos son solo para el dedo: en escritorio duplicarían el
+ * transporte del centro. */
+html.lauds-cargado .barra-movil { display: none; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+html.lauds-cargado #q-esc {
+  position: absolute; right: 9px; font-size: 12px;
+  color: var(--paper-2); background: var(--ink-3); padding: 2px 6px; border-radius: var(--r-sm); cursor: pointer;
+}
+html.lauds-cargado #q-esc:hover { color: var(--paper); }
+/* En las rutas de lauds el buscador es suyo: con texto, su «esc» sustituye al
+ * atajo «/» del armazón. */
+html.lauds-activo #q-esc:not([hidden]) ~ #q-atajo { display: none; }
+
+/* Búsquedas recientes: la caja enfocada que se prolonga hacia abajo. Fondo
+ * opaco porque .top ya lleva backdrop-filter y un desenfoque aquí dentro no
+ * vería la vista de debajo. Se abre con recientes-in al quitarle [hidden]; se
+ * cierra con .fuera y main.js pone [hidden] en animationend. */
+html.lauds-cargado .recientes {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 5;
+  padding: 5px; background: var(--ink-2);
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra);
+  animation: recientes-in .2s var(--ease-out);
+}
+html.lauds-cargado .recientes.fuera { animation: recientes-out .12s var(--ease) forwards; pointer-events: none; }
+/* El clip-path sobra por los lados y por abajo para no cortar --sombra
+ * (0 10px 40px) mientras baja la persiana. */
+@keyframes recientes-in {
+  from { opacity: 0; transform: translateY(-4px); clip-path: inset(-30px -50px 100% -50px); }
+  to   { opacity: 1; transform: none; clip-path: inset(-30px -50px -60px -50px); }
+}
+@keyframes recientes-out { to { opacity: 0; transform: translateY(-3px); } }
+html.lauds-cargado .recientes-cab {
+  padding: 7px 10px 5px; font-size: 12px; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--paper-3);
+}
+html.lauds-cargado .recientes-lista { list-style: none; margin: 0; padding: 0; }
+html.lauds-activo .reciente {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 4px 0 10px;
+  border-radius: var(--r-xs); font-size: 12px; line-height: 1; color: var(--paper-2); cursor: pointer;
+}
+html.lauds-activo .reciente > svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--paper-4); }
+html.lauds-activo .reciente-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .reciente:hover, html.lauds-activo .reciente[aria-selected="true"] { background: color-mix(in srgb, var(--paper) 9%, transparent); color: var(--paper); }
+html.lauds-activo .reciente:hover > svg, html.lauds-activo .reciente[aria-selected="true"] > svg { color: var(--paper-3); }
+html.lauds-activo .reciente[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--ember); }
+html.lauds-activo .reciente:active { background: color-mix(in srgb, var(--paper) 13%, transparent); }
+html.lauds-activo .reciente-x {
+  width: 26px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-xs); color: var(--paper-3); opacity: 0;
+}
+html.lauds-activo .reciente-x svg { width: 13px; height: 13px; }
+html.lauds-activo .reciente:hover .reciente-x, html.lauds-activo .reciente[aria-selected="true"] .reciente-x { opacity: 1; }
+html.lauds-activo .reciente-x:hover { color: var(--danger-texto); }
+html.lauds-activo .reciente-x:active { transform: scale(.9); }
+@media (hover: none) { html.lauds-activo .reciente-x { opacity: 1; } }
+
+html.lauds-activo .top-der { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+html.lauds-cargado .icono-btn {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--paper-3); transition: color .12s, background .12s;
+}
+html.lauds-cargado .icono-btn:hover { color: var(--paper); background: var(--ink-2); }
+html.lauds-cargado .icono-btn svg { width: 17px; height: 17px; }
+html.lauds-cargado .icono-btn.on { color: var(--ember-texto); }
+/* El botón de cerrar de la barra de ventana (app de Windows): rojo al pasar
+ * por encima, el gesto universal de cerrar. Los otros dos reutilizan
+ * `.icono-btn` sin cambios. */
+html.lauds-activo .ventana-cerrar:hover { color: var(--paper); background: var(--danger); }
+/* Las asas del borde de arriba de la app de Windows (public/js/ventana.js):
+ * invisibles, pegadas al borde y por encima de todas las capas —el escenario
+ * está en 45 y los diálogos en 200— para que la ventana se redimensione
+ * siempre. No se pone `display` para que el atributo hidden siga ocultándolas
+ * al maximizar. Las esquinas van por encima del asa larga. */
+html.lauds-activo .ventana-tirador {
+  position: fixed; top: 0; height: 6px; background: transparent;
+  z-index: 300; cursor: ns-resize;
+}
+html.lauds-activo .ventana-tirador-larga { left: 0; right: 0; }
+html.lauds-activo .ventana-tirador-izquierda { left: 0; width: 12px; cursor: nwse-resize; z-index: 301; }
+html.lauds-activo .ventana-tirador-derecha { right: 0; width: 12px; cursor: nesw-resize; z-index: 301; }
+
+html.lauds-cargado .usuario {
+  display: flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px;
+  border-radius: var(--r-sm); background: var(--ink-1); color: var(--paper-2);
+  font-size: 12px; font-weight: 500; transition: background .12s, color .12s;
+}
+html.lauds-cargado .usuario:hover { background: var(--ink-2); color: var(--paper); }
+html.lauds-cargado .usuario-av {
+  width: 23px; height: 23px; border-radius: 50%; background: var(--ember);
+  color: var(--sobre-ember); display: flex; align-items: center; justify-content: center;
+  font-weight: 500; font-size: 12px; text-transform: uppercase;
+}
+
+/* zona de contenido ------------------------------------------------------- */
+
+html.lauds-activo .vista { -webkit-overflow-scrolling: touch; }
+/* Sin ancho máximo: el contenido sigue al ancho real de la ventana —a mano,
+   maximizada o en pantalla completa— y las retículas de abajo, que son
+   `auto-fill`, meten más tarjetas por fila al mismo tamaño. Los anchos de
+   lectura que sí se quedan están cada uno en lo suyo: `.config` (640px),
+   `.fav-lema` (62ch) y `.letra-in` (560px). */
+
+
+
+/* cabecera de página ------------------------------------------------------ */
+
+html.lauds-activo .hero { display: flex; gap: 26px; align-items: flex-end; padding: 34px 0 26px; }
+html.lauds-activo .hero-arte {
+  width: 216px; height: 216px; flex-shrink: 0; border-radius: var(--r);
+  object-fit: cover; background: var(--ink-2);
+  box-shadow: var(--sombra);
+}
+html.lauds-activo .hero-arte-caja {
+  width: 216px; height: 216px; flex-shrink: 0; border-radius: var(--r);
+  background: var(--ink-2); box-shadow: var(--sombra);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-4);
+}
+html.lauds-activo .hero-arte.redonda, html.lauds-activo .hero-arte-caja.redonda { border-radius: 50%; }
+html.lauds-activo .hero-arte-caja svg { width: 44px; height: 44px; }
+html.lauds-activo .hero-arte-anadir { border: 0; padding: 0; font: inherit; cursor: pointer; }
+html.lauds-activo .hero-arte-anadir:hover:not(:disabled), html.lauds-activo .hero-arte-anadir:focus-visible { color: var(--paper-2); }
+html.lauds-activo .hero-arte-anadir:disabled { cursor: progress; }
+html.lauds-activo .hero-txt { min-width: 0; flex: 1; padding-bottom: 5px; }
+html.lauds-activo .hero-tipo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+html.lauds-activo .hero-h1 {
+  font-family: var(--sans); font-weight: 700;
+  font-size: 32px; line-height: .98; letter-spacing: -.035em;
+  margin-bottom: 13px; text-wrap: balance;
+}
+html.lauds-activo .hero-h1.largo { font-size: 32px; }
+html.lauds-activo .hero-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--paper-2); font-size: 12px; }
+html.lauds-activo .hero-meta a { font-weight: 500; color: var(--paper); }
+html.lauds-activo .hero-meta a:hover { color: var(--ember-texto); }
+html.lauds-activo .punto { width: 3px; height: 3px; border-radius: 50%; background: var(--paper-4); flex-shrink: 0; }
+
+/* Migas de pan del Explorador: por dónde se ha bajado, cada tramo pulsable
+ * menos el último. Es metadato de dónde estás, no un título, así que comparte
+ * tamaño con `.hero-meta` en vez de con el `.rotulo` en mayúsculas -una ruta
+ * de verdad en versalitas se hace ilegible enseguida. */
+html.lauds-activo .migas { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+html.lauds-activo .miga { color: var(--paper-3); font-weight: 500; }
+html.lauds-activo .miga:hover { color: var(--ember-texto); }
+html.lauds-activo .miga.actual { color: var(--paper-2); font-weight: 500; }
+html.lauds-activo .miga-sep { display: flex; color: var(--paper-4); }
+html.lauds-activo .miga-sep svg { width: 12px; height: 12px; }
+
+html.lauds-activo .acciones { display: flex; align-items: center; gap: 11px; padding: 4px 0 22px; }
+html.lauds-activo .play-grande {
+  width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ember); color: var(--sobre-ember);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ember) 80%, transparent);
+  transition: transform .14s var(--ease-out), background .14s;
+}
+html.lauds-activo .play-grande:hover { transform: scale(1.055); background: var(--ember-2); }
+html.lauds-activo .play-grande:active { transform: scale(.97); }
+html.lauds-activo .play-grande svg { width: 20px; height: 20px; }
+html.lauds-activo .play-grande .ico-play { margin-left: 2px; }
+
+:is(html.lauds-activo, html.lauds-acerca :where(.modal-root)) .accion {
+  height: 34px; padding: 0 14px; border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--rule-2); color: var(--paper-2);
+  font-size: 12px; font-weight: 500;
+  transition: color .12s, border-color .12s, background .12s;
+}
+:is(html.lauds-activo, html.lauds-acerca :where(.modal-root)) .accion:hover { color: var(--paper); border-color: var(--paper-3); background: color-mix(in srgb, var(--paper) 4%, transparent); }
+:is(html.lauds-activo, html.lauds-acerca :where(.modal-root)) .accion svg { width: 15px; height: 15px; }
+:is(html.lauds-activo, html.lauds-acerca :where(.modal-root)) .accion.icono { width: 34px; padding: 0; justify-content: center; }
+html.lauds-activo .accion.on { color: var(--ember-texto); border-color: color-mix(in srgb, var(--ember) 50%, transparent); }
+html.lauds-activo .accion:disabled { opacity: .45; cursor: default; }
+
+/* secciones --------------------------------------------------------------- */
+
+html.lauds-activo .seccion { margin: 34px 0 0; }
+html.lauds-activo .seccion-cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 15px; }
+html.lauds-activo .seccion-h2 {
+  font-family: var(--sans); font-weight: 700; font-size: 20px;
+  letter-spacing: -.02em;
+}
+html.lauds-activo .seccion-cab .ver-todo { margin-left: auto; font-size: 12px; color: var(--paper-3); font-weight: 500; }
+html.lauds-activo .seccion-cab .ver-todo:hover { color: var(--ember-texto); }
+
+/* Reordenar los grupos del Inicio arrastrando su título (inicio-arrastre.js). */
+html.lauds-activo .grupo-inicio .seccion-h2 { cursor: grab; user-select: none; }
+html.lauds-activo body.inicio-ordenando, html.lauds-activo body.inicio-ordenando * { cursor: grabbing !important; user-select: none; }
+html.lauds-activo .inicio-arrastrando { opacity: .35; }
+html.lauds-activo .inicio-hueco {
+  height: 2px; background: var(--ember); border-radius: 1px;
+  margin: 16px 0 -18px;
+}
+
+/* «Más escuchadas · Favoritas», las dos pestañas de la ficha de un artista en
+ * el mismo renglón que antes llevaba un solo título. La tipografía la sigue
+ * poniendo el `<h2>`, que las envuelve; los botones solo heredan (`font:
+ * inherit`) y se quitan de encima lo que trae un <button> de fábrica —fondo,
+ * borde, relleno—. La que no está activa se apaga en gris y sin negrita, que
+ * es lo que la distingue sin tocar el tamaño. */
+html.lauds-activo .pestanas-top { display: flex; align-items: baseline; gap: 7px; }
+html.lauds-activo .pestana-top {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
+html.lauds-activo .pestana-top.apagada { color: var(--paper-4); font-weight: 500; }
+html.lauds-activo .pestana-top.apagada:hover { color: var(--paper-2); }
+html.lauds-activo .tab-punto { color: var(--paper-4); font-size: 16px; }
+
+/* El «ver más» de Más escuchadas, bajo la lista. Mismo tratamiento que
+ * `.ver-todo` —discreto, se enciende de ámbar al pasar el ratón— porque hace
+ * el mismo trabajo: llevar a más de lo mismo sin ser la acción principal. */
+html.lauds-activo .pistas-vermas {
+  display: block; width: 100%; margin-top: 6px; padding: 7px 0;
+  font-size: 12px; font-weight: 500; color: var(--paper-3); text-align: center;
+}
+html.lauds-activo .pistas-vermas:hover { color: var(--ember-texto); }
+
+/* retícula de tarjetas ---------------------------------------------------- */
+
+html.lauds-activo .rejilla { display: grid; gap: 22px 18px; grid-template-columns: repeat(auto-fill, minmax(var(--tam-tarjeta), 1fr)); }
+/* El 1,165 es 184/158: la proporción que ya había entre las dos retículas, y
+   lo que hace que la de artistas respire más que la de álbumes. */
+html.lauds-activo .rejilla.ancha { grid-template-columns: repeat(auto-fill, minmax(calc(var(--tam-tarjeta) * 1.165), 1fr)); }
+/* Por debajo de 124 px el subtítulo no cabe en una línea y estorba más que
+   ayuda. Lo apaga una clase en :root, no un repintado de la retícula. */
+html.lauds-activo.tarjetas-compactas .tarjeta-s { display: none; }
+/* Y con él la línea del artista, por lo mismo: a 112 px bajo la carátula solo
+   cabe el título, que es justo lo que había antes de que el artista tuviera
+   línea propia. La del estado —el motivo en oro del fondo del armario— se
+   queda: ahí es el dato, no el adorno. */
+html.lauds-activo.tarjetas-compactas .tarjeta-a { display: none; }
+
+html.lauds-activo .tarjeta { position: relative; contain: none; text-align: left; min-width: 0; display: block; }
+html.lauds-activo .lauds-herramientas:not([hidden]) { display: flex !important; align-items: center; gap: 8px; }
+/* Con sitio, las herramientas suben a la fila del buscador, junto a los botones de
+ * ventana, y la segunda fila desaparece (salvo con las pestañas de Salud y Ajustes,
+ * que darían un salto al pasar de una a otra). Por debajo, dos filas. */
+@media (min-width: 1280px) {
+  html.lauds-activo:not(:has(.pestanas:not([hidden]))) { --top2: 0px; }
+  html.lauds-activo .top { flex-direction: row; }
+  html.lauds-activo .top > .top-fila:not(.top-herramientas) { flex: 1 1 0; min-width: 0; padding-right: 0; }
+  html.lauds-activo .top > .top-herramientas { height: var(--top); gap: 18px; padding-right: calc(var(--ventana-botones, 0px) + 22px); }
+  html.lauds-activo .lauds-herramientas:not([hidden]) { gap: 14px; }
+}
+@media (min-width: 1280px) and (max-width: 1479px) {
+  html.lauds-cargado .usuario span:not(.usuario-av) { display: none; }
+  html.lauds-cargado .usuario { padding: 4px; }
+}
+html.lauds-activo .tarjeta-arte {
+  position: relative; aspect-ratio: 1; margin-bottom: 11px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-2);
+  box-shadow: 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k)));
+  transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out);
+}
+html.lauds-activo .tarjeta.redonda .tarjeta-arte { border-radius: 50%; }
+html.lauds-activo .tarjeta-arte img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+html.lauds-activo .tarjeta-arte img.ok { opacity: 1; }
+html.lauds-activo .tarjeta-arte .vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+html.lauds-activo .tarjeta-arte .vacia svg { width: 26px; height: 26px; }
+html.lauds-activo .tarjeta:hover .tarjeta-arte { transform: translateY(-3px); box-shadow: 0 14px 30px -10px rgb(var(--sombra-rgb) / calc(.78 * var(--sombra-k))); }
+
+html.lauds-activo .tarjeta-play {
+  position: absolute; right: 9px; bottom: 9px;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ember); color: var(--sobre-ember);
+  box-shadow: 0 6px 18px -4px rgb(var(--sombra-rgb) / calc(.6 * var(--sombra-k)));
+  opacity: 0; translate: 0 8px;
+  transition: opacity .19s var(--ease-out), translate .19s var(--ease-out), background .12s;
+}
+html.lauds-activo .tarjeta:hover .tarjeta-play, html.lauds-activo .tarjeta-play:focus-visible { opacity: 1; translate: 0 0; }
+html.lauds-activo .tarjeta-play:hover { background: var(--ember-2); }
+html.lauds-activo .tarjeta-play svg { width: 15px; height: 15px; margin-left: 2px; }
+/* El círculo recorta la esquina: el botón se mete hacia dentro para verse entero. */
+html.lauds-activo .tarjeta.redonda .tarjeta-play { right: 15%; bottom: 15%; }
+
+/* EL DISCO QUE SUENA. La tarjeta lo dice con el MISMO ecualizador que la fila
+   de una lista —tres barras que se paran en pausa—, y no con una marca nueva:
+   la casa ya tiene un idioma para esto. Las barras las mete y las quita
+   `marcarTarjetas()` en main.js, y SOLO en la tarjeta que suena: pintarlas en
+   las 2.468 de la retícula de Álbumes para enseñarlas en una sería el error que
+   costó 1,7 MB en Favoritos.
+
+   Van ARRIBA A LA IZQUIERDA porque las otras esquinas están cogidas: abajo a la
+   derecha, el play que sale al pasar por encima; el centro, la papelera del
+   modo borrado de una colección. El velo redondeado es lo que hace que se lean
+   sobre una carátula clara. */
+html.lauds-activo .tarjeta-barras {
+  position: absolute; left: 8px; top: 8px;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+  background: rgb(0 0 0 / .6);
+}
+html.lauds-activo .tarjeta-barras i { width: 2px; background: var(--ember); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+html.lauds-activo .tarjeta-barras i:nth-child(1) { height: 6px; animation-delay: -.2s; }
+html.lauds-activo .tarjeta-barras i:nth-child(2) { height: 11px; animation-delay: -.5s; }
+html.lauds-activo .tarjeta-barras i:nth-child(3) { height: 8px; animation-delay: -.8s; }
+/* Una animación que sigue corriendo con la música parada miente. */
+html.lauds-activo .tarjeta.pausada .tarjeta-barras i { animation-play-state: paused; }
+
+/* EL MODO BORRADO de una colección. La papelera no se pone al lado del play:
+ * lo SUSTITUYE, en el mismo sitio y con el mismo gesto, porque dos botones
+ * redondos peleándose por la esquina de una portada serían dos ocasiones de
+ * pulsar el que no era. Mientras el modo está encendido, en esa esquina solo
+ * hay una cosa y hace una cosa.
+ *
+ * Va en el centro y no en la esquina, y es más grande: el play se busca, la
+ * papelera hay que verla venir. */
+html.lauds-activo .tarjeta-quitar {
+  position: absolute; inset: 0; margin: auto;
+  width: 52px; height: 52px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--danger) 92%, transparent); color: #fff;
+  box-shadow: 0 6px 18px -4px rgb(var(--sombra-rgb) / calc(.7 * var(--sombra-k)));
+  transition: background .12s, transform .1s var(--ease-out);
+}
+html.lauds-activo .tarjeta-quitar svg { width: 20px; height: 20px; }
+html.lauds-activo .tarjeta-quitar:hover { background: rgb(214, 78, 78); transform: scale(1.06); }
+html.lauds-activo .rejilla.modo-borrado .tarjeta-quitar { display: flex; }
+html.lauds-activo .rejilla.modo-borrado .tarjeta-play { display: none; }
+/* Y la retícula entera avisa de en qué modo está, para que no se descubra al
+   pulsar: la portada se apaga un poco y el disco al que apuntas se enciende. */
+html.lauds-activo .rejilla.modo-borrado .tarjeta-arte { opacity: .62; }
+html.lauds-activo .rejilla.modo-borrado .tarjeta:hover .tarjeta-arte { opacity: 1; }
+/* El botón de la barra de acciones se queda encendido mientras dura. */
+html.lauds-activo .accion.borrando { color: var(--danger-texto); border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+html.lauds-activo .tarjeta-t { font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .tarjeta:hover .tarjeta-t { color: var(--ember-texto); }
+/* EL ARTISTA, en su propia línea bajo el título y llevando a su ficha. Es un
+   `span` con `role="link"` y no un `<a>`: la tarjeta entera ya es un enlace y
+   los enlaces no se anidan (ver `lineaArtista` en views.js). Un punto más
+   pequeño que el título y en gris, para que se lea como lo que es: quién firma
+   el disco, no el disco. El subrayado al pasar por encima es el mismo de la
+   columna de artista de una lista de pistas. */
+html.lauds-activo .tarjeta-a { font-size: 12px; color: var(--paper-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .tarjeta-a [data-artista] { cursor: pointer; }
+html.lauds-activo .tarjeta-a [data-artista]:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+html.lauds-activo .tarjeta-s { font-size: 12px; color: var(--paper-4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .tarjeta.redonda .tarjeta-t, html.lauds-activo .tarjeta.redonda .tarjeta-s, html.lauds-activo .tarjeta.redonda .tarjeta-a { text-align: center; }
+/* La línea de estado de una tarjeta: por qué está ese disco ahí. Es la ÚNICA
+   línea en oro de la retícula, y por eso se lee como lo que es —el motivo— y
+   no como un tercer dato del disco. En mono porque casi siempre es una cifra:
+   «nunca sonó · 15 meses», «callado 2,4 años». */
+html.lauds-activo .tarjeta-estado {
+  margin-top: 2px; font-variant-numeric: tabular-nums; font-size: 12px;
+  color: color-mix(in srgb, var(--ember) 90%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-activo .tarjeta.redonda .tarjeta-estado { text-align: center; }
+
+/* La placa de dos tintas, para lo que no tiene imagen: los doce artistas sin
+   retrato y las carpetas sin una sola carátula dentro. Componer el hueco en vez
+   de rellenarlo con un icono gris.
+
+   Los tres colores los pone `placaHtml` en el `style` del elemento, sacados de
+   la paleta de la obra, y la tinta no se elige por gusto: la decide el
+   contraste contra los DOS extremos del degradado (ver `bandaDePlaca`).
+
+   No lleva `border-radius` ni `overflow` propios: los hereda de
+   `.tarjeta-arte`, que ya recorta, y así en una tarjeta redonda sale redonda
+   sin una regla más. */
+html.lauds-activo .placa {
+  position: absolute; inset: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px; color: var(--placa-tinta);
+  background: linear-gradient(155deg, var(--placa-fondo), var(--placa-acento));
+}
+/* La inicial gigante asomando por la esquina: es textura, no información, y
+   por eso va al 13% y la recorta el propio cuadro. */
+html.lauds-activo .placa .ini {
+  position: absolute; top: -18%; right: -6%;
+  font-family: var(--sans); font-weight: 700; font-size: 118px;
+  line-height: 1; letter-spacing: -.06em; opacity: .13;
+  pointer-events: none; user-select: none;
+}
+html.lauds-activo .placa .nom {
+  position: relative; font-family: var(--sans); font-weight: 700;
+  font-size: 16px; line-height: 1.15; letter-spacing: -.02em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html.lauds-activo .placa .sub {
+  position: relative; margin-top: 3px; font-variant-numeric: tabular-nums;
+  font-size: 12px; opacity: .7;
+}
+/* En una placa redonda el texto se centra, igual que ya hacen el título y el
+   subtítulo de una tarjeta redonda, y se mete hacia dentro para no salirse por
+   la curva. */
+html.lauds-activo .tarjeta.redonda .placa {
+  align-items: center; justify-content: center; text-align: center; padding: 16px 18px;
+}
+html.lauds-activo .tarjeta.redonda .placa .nom { -webkit-line-clamp: 2; }
+
+/* El cartel de una carpeta: hasta cuatro carátulas de dentro, a sangre, con el
+   nombre encima. Con mosaico el cuadro ya no es una carátula, es un cartel, y
+   sin el nombre dentro no se sabría de qué carpeta es. */
+html.lauds-activo .carpeta-mosaico {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+}
+html.lauds-activo .carpeta-mosaico.una { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+html.lauds-activo .carpeta-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .carpeta-velo {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 12, 18, .10) 30%, rgba(10, 12, 18, .82));
+}
+html.lauds-activo .carpeta-nombre {
+  position: absolute; left: 11px; right: 11px; bottom: 9px;
+  font-family: var(--sans); font-weight: 700; font-size: 14px;
+  line-height: 1.2; letter-spacing: -.015em; color: var(--sobre-foto);
+  text-shadow: 0 1px 6px rgb(0 0 0 / .8);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* El mapa de la biblioteca: una columna por disco, bajo la barra de orden.
+   Aspecto, medidas y justificaciones: docs/modulos/mapa-grafico.md. Nace
+   visible; solo lo esconde (con [hidden]) un navegador sin contexto 2D o un
+   montaje que falla (mapa-vista.js). */
+
+/* cabecera: el título a la izquierda; mandos y resumen a la derecha. Ni el
+   zoom ni el modo mueven la banda un píxel: el resumen tiene su renglón
+   reservado y el título su alto mínimo. */
+html.lauds-activo .mapa-cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "titulo modos zoom" "titulo rango rango";
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 12px;
+}
+/* display: grid pisa al atributo hidden */
+html.lauds-activo .mapa-cabecera[hidden], html.lauds-activo .mapa-banda[hidden] { display: none; }
+
+html.lauds-activo .mapa-titulo { grid-area: titulo; align-self: start; min-width: 0; min-height: 52px; margin-right: 12px; }
+/* .mapa-rotulo hereda .rotulo: 10px, 600, .14em, mayúsculas, --paper-3 */
+html.lauds-activo .mapa-rotulo { display: block; line-height: 14.5px; }
+html.lauds-activo .mapa-leyenda { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--paper-3); }
+html.lauds-activo .mapa-leyenda .num { color: var(--paper-2); }
+
+html.lauds-activo .mapa-muestra {
+  display: inline-block; width: 9px; height: 9px; margin-right: 5px;
+  border-radius: var(--r-xs); vertical-align: -1px;
+}
+html.lauds-activo .mapa-muestra.sin-sonar { background: var(--mapa-sin-sonar); }
+html.lauds-activo .mapa-muestra.sonado { background: var(--mapa-sonado); box-shadow: inset 0 0 0 1px var(--paper-4); }
+
+html.lauds-activo .mapa-rango {
+  grid-area: rango; justify-self: end; min-height: 16px;
+  font-size: 12px; line-height: 16px; color: var(--paper-3); white-space: nowrap;
+}
+html.lauds-activo .mapa-rango .num { color: var(--paper-2); }
+
+html.lauds-activo .mapa-modos { grid-area: modos; }
+html.lauds-activo .mapa-zoom { grid-area: zoom; }
+html.lauds-activo .mapa-grupo { display: flex; gap: 1px; padding: 2px; background: var(--ink-1); border-radius: var(--r-sm); }
+html.lauds-activo .mapa-grupo button {
+  position: relative; height: 24px; min-width: 24px; padding: 0 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-xs);
+  font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--paper-3);
+  transition: color .12s, background .12s, transform .08s;
+}
+html.lauds-activo .mapa-grupo button.icono { width: 24px; padding: 0; }
+html.lauds-activo .mapa-grupo button svg { width: 12px; height: 12px; }
+html.lauds-activo .mapa-grupo button:hover:not(:disabled) { color: var(--paper); background: color-mix(in srgb, var(--paper) 5%, transparent); }
+html.lauds-activo .mapa-grupo button[aria-pressed="true"] { color: var(--paper); background: var(--ink-3); }
+html.lauds-activo .mapa-grupo button:active:not(:disabled) { transform: scale(.96); }
+html.lauds-activo .mapa-grupo button:disabled { opacity: .35; cursor: default; }
+/* :focus-visible: el general de la casa (2px --ember, desfase 2px, radio --r-xs); no se toca */
+
+/* banda: a sangre en .vista, para que el fondo pegado cubra de borde a borde.
+   `.vista-in > *` tiene la misma especificidad que `.mapa-banda`: se escribe
+   así para que su position: sticky gane siempre. */
+html.lauds-activo .vista-in > .mapa-banda {
+  position: sticky;
+  top: calc(var(--mapa-franja) - var(--mapa-alto) - var(--mapa-relleno));
+  z-index: 12;
+  margin: 0 calc(-1 * var(--mapa-sangria)) 20px;
+  padding: var(--mapa-relleno) var(--mapa-sangria);
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+html.lauds-activo .mapa-banda.pegada {
+  background-color: color-mix(in srgb, var(--ink-0) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom-color: var(--rule);
+  box-shadow: 0 12px 24px -16px rgb(var(--sombra-rgb) / calc(.8 * var(--sombra-k)));
+}
+/* anillo hacia dentro: .vista recorta en horizontal */
+html.lauds-activo .mapa-banda:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; border-radius: 0; }
+html.lauds-activo .mapa-banda.arrastrando, html.lauds-activo .mapa-banda.arrastrando * { cursor: grabbing; }
+html.lauds-activo .mapa-lienzo { display: block; width: 100%; height: var(--mapa-alto); }
+
+/* eje: marcas y etiquetas colocadas por JS (left en px), sin traslados */
+html.lauds-activo .mapa-eje { position: relative; height: var(--mapa-eje-alto); }
+html.lauds-activo .mapa-tic { position: absolute; top: 0; width: 1px; height: 5px; background: var(--paper-4); }
+html.lauds-activo .mapa-tic.menor { height: 3px; background: var(--rule-2); }
+html.lauds-activo .mapa-etiqueta {
+  position: absolute; top: 7px;
+   font-size: 12px; font-weight: 400; line-height: 16px;
+  letter-spacing: 0; font-variant-numeric: tabular-nums;
+  color: var(--paper-3); white-space: nowrap;
+}
+html.lauds-activo .mapa-etiqueta.nombre { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .01em; }
+
+/* pista de zoom: alto reservado siempre, visible solo con zoom */
+html.lauds-activo .mapa-zoom-pista { position: relative; height: var(--mapa-zoom-alto); visibility: hidden; touch-action: none; }
+html.lauds-activo .mapa-banda.con-zoom .mapa-zoom-pista { visibility: visible; }
+html.lauds-activo .mapa-zoom-pista::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  height: 4px; margin-top: -2px; border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--paper) 10%, transparent);
+}
+html.lauds-activo .mapa-zoom-tirador {
+  position: absolute; top: 50%; height: 4px; margin-top: -2px; min-width: 24px;
+  border-radius: var(--r-xs); background: var(--paper-3); cursor: grab;
+  transition: background .12s, height .12s, margin-top .12s;
+}
+html.lauds-activo .mapa-zoom-pista:hover .mapa-zoom-tirador { background: var(--paper-2); height: 6px; margin-top: -3px; }
+html.lauds-activo .mapa-zoom-tirador:hover, html.lauds-activo .mapa-banda.moviendo-zoom .mapa-zoom-tirador { background: var(--ember); height: 6px; margin-top: -3px; }
+html.lauds-activo .mapa-banda.moviendo-zoom, html.lauds-activo .mapa-banda.moviendo-zoom * { cursor: grabbing; }
+
+/* bocadillo: left y --mapa-flecha-x los escribe el JS; transform es solo el
+   de la animación */
+html.lauds-activo .mapa-bocadillo {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 1;
+  width: var(--mapa-bocadillo-ancho);
+  display: grid; grid-template-columns: var(--mapa-bocadillo-portada) minmax(0, 1fr);
+  column-gap: 12px; align-items: start;
+  padding: 10px 12px 10px 10px;
+  background: var(--ink-2); border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra);
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transform: translateY(4px) scale(.98);
+  transform-origin: var(--mapa-flecha-x, 50%) 100%;
+  transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+}
+html.lauds-activo .mapa-bocadillo.visible {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .14s var(--ease-out), transform .14s var(--ease-out), visibility 0s;
+}
+html.lauds-activo .mapa-bocadillo.abajo {
+  bottom: auto; top: calc(100% + 6px);
+  transform: translateY(-4px) scale(.98);
+  transform-origin: var(--mapa-flecha-x, 50%) 0;
+}
+html.lauds-activo .mapa-bocadillo.abajo.visible { transform: none; }
+
+/* la flecha: un cuadrado de 10 px girado, con el filete en sus dos lados de fuera */
+html.lauds-activo .mapa-bocadillo::after {
+  content: ''; position: absolute; left: calc(var(--mapa-flecha-x, 50%) - 5px); bottom: -6px;
+  width: 10px; height: 10px; background: var(--ink-2);
+  border: solid var(--rule-2); border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+html.lauds-activo .mapa-bocadillo.abajo::after { bottom: auto; top: -6px; border-width: 1px 0 0 1px; }
+html.lauds-activo .mapa-bocadillo.sin-flecha::after { display: none; }
+
+html.lauds-activo .mapa-bocadillo-arte {
+  display: block; width: var(--mapa-bocadillo-portada); height: var(--mapa-bocadillo-portada);
+  border-radius: var(--r-xs); object-fit: cover; background: var(--mapa-portada-vacia);
+}
+html.lauds-activo .mapa-bocadillo-t {
+  font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--paper);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+html.lauds-activo .mapa-bocadillo-a {
+  margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--paper-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-activo .mapa-bocadillo-d {
+  margin-top: 5px;  font-size: 12px; line-height: 1.35;
+  font-variant-numeric: tabular-nums; color: var(--paper-3);
+}
+html.lauds-activo .mapa-bocadillo-nunca { font-family: var(--sans); font-weight: 500; color: var(--ember-texto); }
+html.lauds-activo .mapa-bocadillo-ayuda {
+  grid-column: 1 / -1; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--rule);
+  font-size: 12px; line-height: 1.35; color: var(--paper-3);
+}
+@media (hover: none) { html.lauds-activo .mapa-bocadillo-ayuda { display: none; } }
+
+/* destello de la tarjeta de destino: lo pone y lo quita mapa-vista.js */
+html.lauds-activo .tarjeta.destello .tarjeta-arte { animation: mapa-destello 1.2s var(--ease) both; }
+html.lauds-activo .tarjeta.destello .tarjeta-t { color: var(--ember-texto); }
+@keyframes mapa-destello {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ember) 0%, transparent), 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k))); }
+  10%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 100%, transparent), 0 0 26px 2px color-mix(in srgb, var(--ember) 38%, transparent); }
+  45%  { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 100%, transparent), 0 0 26px 2px color-mix(in srgb, var(--ember) 38%, transparent); }
+  100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 0%, transparent), 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k))); }
+}
+/* la regla global de reducir movimiento lo dejaría en 0,01 ms: anillo fijo */
+@media (prefers-reduced-motion: reduce) {
+  html.lauds-activo .tarjeta.destello .tarjeta-arte {
+    animation: none;
+    box-shadow: 0 0 0 3px #e8c268, 0 4px 16px -6px rgb(var(--sombra-rgb) / calc(.65 * var(--sombra-k)));
+  }
+}
+
+/* móvil (≤ 900 px), muy estrecho (≤ 480 px) y puntero grueso */
+@media (max-width: 900px) {
+  html.lauds-cargado, html.lauds-activo {
+  --mapa-alto: 72px;
+    --mapa-franja: 20px;
+    --mapa-eje-alto: 18px;
+    --mapa-zoom-alto: 20px;
+    --mapa-sangria: 14px;
+    --mapa-bocadillo-ancho: 248px;
+    --mapa-bocadillo-portada: 48px;}
+  html.lauds-activo .mapa-leyenda.larga { display: none; }
+  html.lauds-activo .mapa-etiqueta { top: 6px; }
+  html.lauds-activo .mapa-cabecera { margin-bottom: 10px; }
+  html.lauds-activo .mapa-bocadillo { column-gap: 10px; padding: 9px 10px 9px 9px; }
+}
+@media (max-width: 480px) {
+  html.lauds-cargado, html.lauds-activo {
+  --mapa-bocadillo-ancho: min(248px, calc(100vw - 28px));}
+  html.lauds-activo .mapa-cabecera {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "titulo titulo" "modos zoom" "rango rango";
+    row-gap: 6px;
+  }
+  html.lauds-activo .mapa-titulo { min-height: 36px; margin-right: 0; }
+  html.lauds-activo .mapa-zoom { justify-self: end; }
+}
+@media (pointer: coarse) {
+  html.lauds-activo .mapa-grupo button { height: 40px; min-width: 44px; padding: 0 12px; font-size: 12px; }
+  html.lauds-activo .mapa-grupo button.icono { width: 44px; }
+  html.lauds-activo .mapa-grupo button svg { width: 14px; height: 14px; }
+  /* 2 px de relleno del grupo arriba y abajo: la zona de acierto llega a 44 px */
+  html.lauds-activo .mapa-grupo button::after { content: ''; position: absolute; inset: -2px 0; }
+  html.lauds-activo .mapa-zoom-tirador { height: 6px; margin-top: -3px; }
+}
+
+
+/* lista de pistas --------------------------------------------------------- */
+
+html.lauds-activo .pistas { margin-top: 4px; }
+/* La lista de favoritas que despliega el botón «Favoritos» del Explorador sale
+ * pegada a las acciones de la carpeta: necesita aire contra los botones de
+ * arriba y contra la retícula de subcarpetas que va debajo. El `hidden` la
+ * pliega. */
+html.lauds-activo .pistas-favoritas { margin: 2px 0 26px; }
+html.lauds-activo .pista-cab {
+  display: grid; grid-template-columns: var(--cols); align-items: center;
+  gap: 14px; padding: 0 12px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 6px;
+}
+html.lauds-activo .pista-cab > * { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); }
+html.lauds-activo .pista-cab .der { text-align: right; }
+/* El reloj de la cabecera es un rótulo más, no una ilustración. Los iconos de
+ * esta casa van sin ancho ni alto propios —los pone quien los usa—, así que
+ * dentro de una celda de la retícula se estiraban a lo que midiera la columna:
+ * 62 px en escritorio y 52 en el móvil, un despertador encima de una fila de
+ * letras de 10 px. Llevaba así desde que existe la columna de duración. */
+html.lauds-activo .pista-cab svg { width: 13px; height: 13px; vertical-align: middle; }
+
+html.lauds-activo .pista {
+  display: grid; grid-template-columns: var(--cols); align-items: center;
+  gap: 14px; height: 46px; padding: 0 12px; border-radius: var(--r-sm);
+  transition: background .1s;
+}
+html.lauds-activo .pista:hover { background: color-mix(in srgb, var(--paper) 5.5%, transparent); }
+
+/* REORDENAR ARRASTRANDO. Mientras dura, las filas se apartan con `transform`
+ * y nadie toca el DOM: mover elementos de verdad en cada píxel obligaría a
+ * recalcular la lista entera. La transición va SOLO en las que se apartan; la
+ * cogida sigue al puntero y con transición iría a rastras. */
+html.lauds-activo .pistas.reordenando .pista { transition: transform .17s var(--ease-out); }
+html.lauds-activo .pistas.reordenando .pista.cogida { transition: none; }
+html.lauds-activo .pista.cogida {
+  position: relative; z-index: 5;
+  background: var(--ink-3);
+  box-shadow: 0 16px 34px -12px rgb(var(--sombra-rgb) / calc(.8 * var(--sombra-k)));
+  cursor: grabbing;
+}
+/* Mientras se arrastra no hay que seleccionar el texto de los títulos ni
+   disparar los gestos de las demás filas. */
+html.lauds-activo .pistas.reordenando { -webkit-user-select: none; user-select: none; }
+html.lauds-activo .pistas.reordenando .pista:not(.cogida) { pointer-events: none; }
+
+/* SACAR UNA PISTA HACIA LA IZQUIERDA, para soltarla en una playlist de la
+ * barra lateral (`arrastre.js`). La fila de origen no se mueve —lo que sigue
+ * al puntero es el fantasma, `.drag-ghost`, ver más abajo—, así que aquí basta
+ * con atenuarla para que quede claro qué se está llevando. */
+html.lauds-activo .pista.arrastre-fuera { opacity: .4; cursor: grabbing; }
+html.lauds-activo .pistas.arrastrando-fuera { -webkit-user-select: none; user-select: none; }
+
+/* Mismo gesto, origen tarjeta: sacar el álbum de una tarjeta hacia una
+ * colección de la barra. */
+html.lauds-activo .tarjeta.arrastre-fuera { opacity: .4; cursor: grabbing; }
+html.lauds-activo .rejilla.arrastrando-fuera { -webkit-user-select: none; user-select: none; }
+
+/* Y EL `draggable="false"` DE LA TARJETA NO LLEGA A LA CARÁTULA. `draggable`
+ * no se hereda —y una `<img>` es arrastrable por su cuenta, sin que nadie se
+ * lo pida—, así que apagar el arrastre nativo del ENLACE deja abierto el de la
+ * IMAGEN, que ocupa casi toda la tarjeta: empezar el gesto por la portada
+ * —que es por donde se empieza— volvía a poner dos arrastres a la vez. Vale
+ * para las dos miniaturas que son origen de un arrastre, la de la tarjeta y la
+ * de una fila. */
+html.lauds-activo .tarjeta img, html.lauds-activo .pista-mini { -webkit-user-drag: none; }
+
+/* Fila SELECCIONADA. «Levemente» es la palabra: un poco más que el hover y con
+ * un filete ámbar a la izquierda, que es lo que la distingue de estar
+ * simplemente señalada con el ratón. */
+html.lauds-activo .pista.sel { background: color-mix(in srgb, var(--paper) 9%, transparent); }
+html.lauds-activo .pista.sel::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 2px; border-radius: var(--r-xs); background: var(--ember);
+}
+html.lauds-activo .pista.sel { position: relative; }
+html.lauds-activo .pista.suena .pista-t { color: var(--ember-texto); }
+
+html.lauds-activo .pista-n { position: relative; display: flex; align-items: center; justify-content: flex-end; }
+html.lauds-activo .pista-n .n {  font-size: 12px; color: var(--paper-4); font-variant-numeric: tabular-nums; }
+html.lauds-activo .pista-n .go { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--paper); }
+html.lauds-activo .pista-n .go svg { width: 13px; height: 13px; }
+/* El play sobre el número es el recurso de cuando NO hay carátula en la fila:
+ * en la ficha de un álbum, donde la portada ya preside la página. Donde sí la
+ * hay, el play se enciende dentro de ella y el número se queda a la vista, que
+ * en una playlist es dato y no relleno. */
+html.lauds-activo .pista:not(.con-arte):hover .pista-n .n { opacity: 0; }
+html.lauds-activo .pista:not(.con-arte):hover .pista-n .go { display: flex; }
+html.lauds-activo .pista.suena .pista-n .n { opacity: 0; }
+html.lauds-activo .pista.suena .barras { display: flex; }
+html.lauds-activo .pista:not(.con-arte).suena:hover .barras { display: none; }
+
+html.lauds-activo .barras { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 2px; }
+html.lauds-activo .barras i { width: 2px; background: var(--ember); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+html.lauds-activo .barras i:nth-child(1) { height: 7px; animation-delay: -.2s; }
+html.lauds-activo .barras i:nth-child(2) { height: 12px; animation-delay: -.5s; }
+html.lauds-activo .barras i:nth-child(3) { height: 9px; animation-delay: -.8s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.42); } 50% { transform: scaleY(1); } }
+html.lauds-activo .pista.pausada .barras i { animation-play-state: paused; }
+
+html.lauds-activo .pista-obra { display: flex; align-items: center; gap: 11px; min-width: 0; }
+/* La caja de la carátula: recorta el play a las esquinas redondeadas y le da
+ * un sitio donde posarse. Es la zona de toque para hacer sonar la pista. */
+html.lauds-activo .pista-arte {
+  position: relative; width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: var(--r-xs); overflow: hidden; background: var(--ink-2);
+  cursor: pointer;
+}
+html.lauds-activo .pista-mini { width: 100%; height: 100%; display: block; object-fit: cover; opacity: 0; transition: opacity .2s; }
+html.lauds-activo .pista-mini.ok { opacity: 1; }
+/* Sin carátula, `filaPista` pinta esto en vez de un <img> con `src=""`: el
+ * mismo relleno que usa `arte()` en toda la casa (`.tarjeta-arte .vacia`),
+ * visible desde el primer pintado y no detrás de un opacity:0 que nadie va a
+ * quitar. */
+html.lauds-activo .pista-arte .vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--paper-4); }
+html.lauds-activo .pista-arte .vacia svg { width: 15px; height: 15px; }
+html.lauds-activo .pista-arte .go {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  background: rgb(0 0 0 / .55); color: var(--sobre-foto);
+}
+html.lauds-activo .pista-arte .go svg { width: 15px; height: 15px; margin-left: 1px; }
+html.lauds-activo .pista:hover .pista-arte .go { display: flex; }
+/* La que suena enseña el play al pasar por encima: es el botón de retomarla. */
+html.lauds-activo .pista.suena .pista-arte .go { background: rgb(0 0 0 / .62); }
+html.lauds-activo .pista-txt { min-width: 0; }
+/* .pista-tl envuelve el título y la marca de apunte: el lápiz va FUERA de
+ * .pista-t (que recorta con ellipsis) para que no se recorte con él en un
+ * título largo, y no crece porque no lleva min-width. */
+html.lauds-activo .pista-tl { display: flex; align-items: center; min-width: 0; }
+html.lauds-activo .pista-t { font-size: 14px; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .pista-apunte { display: inline-flex; flex-shrink: 0; margin-left: 7px; color: var(--paper-4); vertical-align: middle; }
+html.lauds-activo .pista-apunte svg { width: 12px; height: 12px; }
+html.lauds-activo .pista-a { font-size: 12px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .pista-a a:hover, html.lauds-activo .pista-al a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+html.lauds-activo .pista-al { font-size: 12px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* La nota de cada fila. Se enseña SOLO si la pista la tiene; las vacías salen
+ * al pasar el ratón por la fila. Es a propósito: de 36.000 pistas hay 850
+ * puntuadas, así que cinco estrellas apagadas en cada renglón serían ruido en
+ * el 97,6 % de la lista, y con la mancha ámbar apareciendo sola se lee de un
+ * vistazo cuáles son las buenas.
+ *
+ * La celda ocupa su hueco aunque esté invisible —`opacity`, no `display`—
+ * porque si no, la retícula bailaría al pasar el ratón por cada fila.
+ *
+ * Van más pequeñas que las de la barra: aquí acompañan a un renglón de 13 px,
+ * no presiden una consola. */
+/* La fecha de incorporación. Va en la mono tabular como todo lo que es un dato
+ * numérico en esta casa, y en el gris de segunda fila: es una referencia que se
+ * consulta, no algo que compita con el título. */
+html.lauds-activo .pista-fecha {
+  font-size: 12px; color: var(--paper-4); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-activo .pista-cab .cab-fecha { text-align: left; }
+
+html.lauds-activo .pista-nota { display: flex; align-items: center; }
+
+/* En REPOSO la nota no son cinco elementos: es un hueco pintado de ámbar a
+ * través de una máscara de estrellas repetida. Cuesta un atributo de estilo y
+ * ni un nodo, que es lo que permite tenerla en las 854 filas del diario de
+ * Favoritos. Sin nota, --n es 0 y el hueco mide 0: no se ve nada.
+ *
+ * La máscara la inyecta main.js en --marca-estrella desde icons.js, para que
+ * la geometría de la estrella siga viviendo en un solo sitio.
+ *
+ * LAS MEDIDAS NO SON REDONDAS Y NO PUEDEN SERLO: tienen que caer justo encima
+ * de las estrellas pulsables, o al señalar la fila la nota daría un salto.
+ * Cada botón mide 16 px y lleva 1 px de hueco detrás, así que el paso es 17 y
+ * cinco ocupan 5×17−1 = 84, que es el ancho de la columna. De ahí la baldosa
+ * de 17 px y el −1 del final. Y por eso la marca va pegada a la IZQUIERDA: las
+ * estrellas dadas son siempre las primeras, y ahí es donde caen. */
+html.lauds-activo .pista-nota::before {
+  content: ''; height: 16px; width: calc(var(--n, 0) * 17px - 1px);
+  background: var(--ember);
+  -webkit-mask: var(--marca-estrella) left center / 17px 16px repeat-x;
+  mask: var(--marca-estrella) left center / 17px 16px repeat-x;
+}
+/* Y cuando la fila está señalada, las estrellas de verdad sustituyen a la
+ * marca: son las mismas de la barra (ui.starsHtml), a menor escala porque
+ * aquí acompañan a un renglón de 13 px en vez de presidir una consola. */
+html.lauds-activo .pista-nota:has(.stars)::before { display: none; }
+html.lauds-activo .pista-nota .estrella { width: 16px; height: 16px; }
+html.lauds-activo .pista-nota .estrella svg { width: 12px; height: 12px; }
+
+html.lauds-activo .pista-d {  font-size: 12px; color: var(--paper-4); text-align: right; font-variant-numeric: tabular-nums; }
+/* Las reproducciones de «Más escuchadas» del artista. No todas las pistas
+ * traen el dato —ver la nota de `filaPista`—, y cuando falta la celda se deja
+ * en blanco: mismo criterio que el bitrate, que se calla en vez de mentir con
+ * un cero que nadie midió. */
+html.lauds-activo .pista-repro {  font-size: 12px; color: var(--paper-4); text-align: right; font-variant-numeric: tabular-nums; }
+/* Con «Cheat codes», el número de oídas es un botón sin aspecto de botón. Al
+ * pasar por encima se subraya con puntos y al enfocarlo se ve el foco; la caja
+ * de edición ocupa el ancho de la columna y no cambia el alto de la fila. */
+html.lauds-activo .pista-repro .oidas-editar {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0;
+  width: 100%; height: 24px; line-height: 24px; text-align: right; cursor: pointer;
+  border-radius: var(--r-xs);
+}
+html.lauds-activo .pista-repro button.oidas-editar:hover {
+  color: var(--paper); text-decoration: underline dotted; text-underline-offset: 3px;
+}
+html.lauds-activo .pista-repro button.oidas-editar:focus-visible {
+  outline: 1px solid var(--ember); outline-offset: 2px;
+}
+html.lauds-activo .pista-repro input.oidas-editar {
+  box-sizing: border-box; height: 24px; padding: 0 4px;
+  background: var(--ink-2); border: 1px solid var(--ember);
+  color: var(--paper);  font-size: 12px;
+  text-align: right; font-variant-numeric: tabular-nums; outline: none;
+  border-radius: var(--r-xs);
+}
+html.lauds-activo .pista-acc { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+html.lauds-activo .pista-acc button { opacity: 0; transition: opacity .12s, color .12s; color: var(--paper-3); padding: 5px; border-radius: var(--r-xs); }
+html.lauds-activo .pista:hover .pista-acc button { opacity: 1; }
+html.lauds-activo .pista-acc button:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+html.lauds-activo .pista-acc button.on { opacity: 1; color: var(--ember-texto); }
+html.lauds-activo .pista-acc svg { width: 15px; height: 15px; }
+
+html.lauds-activo .disco-sep { display: flex; align-items: center; gap: 10px; padding: 20px 12px 8px; color: var(--paper-4); }
+html.lauds-activo .disco-sep .rotulo { white-space: nowrap; }
+html.lauds-activo .disco-sep::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+/* barra inferior ---------------------------------------------------------- */
+
+html.lauds-cargado .barra {
+  grid-column: 1 / -1; grid-row: 2 / 3;
+  display: grid; grid-template-columns: minmax(180px, 1fr) minmax(340px, 2fr) minmax(180px, 1fr);
+  align-items: center; gap: 16px; padding: 0 16px;
+  border-top: 1px solid var(--rule); z-index: 30;
+  background: color-mix(in srgb, var(--ink-1) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+}
+html.lauds-cargado .barra.vacia .barra-centro, html.lauds-cargado .barra.vacia .barra-der { opacity: .35; pointer-events: none; }
+
+/* El filete de progreso es cosa del móvil, donde va posicionado en absoluto
+ * sobre el borde de la barra. En escritorio tiene que estar FUERA: la barra
+ * declara tres columnas y este es el cuarto hijo, así que ocupaba una celda y
+ * mandaba .barra-der a una segunda fila. Con dos filas dentro de una barra de
+ * altura fija, el contenido se pegaba al borde de arriba y el bloque derecho
+ * se salía por abajo. */
+html.lauds-cargado .barra-progreso { display: none; }
+
+html.lauds-cargado .barra-izq { display: flex; align-items: center; gap: 13px; min-width: 0; }
+html.lauds-cargado .barra-arte {
+  width: 56px; height: 56px; border-radius: var(--r-sm); flex-shrink: 0;
+  object-fit: cover; background: var(--ink-2); cursor: pointer;
+  box-shadow: 0 3px 12px -3px rgb(var(--sombra-rgb) / calc(.7 * var(--sombra-k)));
+  transition: transform .18s var(--ease-out);
+}
+html.lauds-cargado .barra-arte:hover { transform: scale(1.04); }
+html.lauds-cargado .barra-info { min-width: 0; }
+html.lauds-cargado .barra-t { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .barra-a { font-size: 12px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .barra-a a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+html.lauds-cargado .barra-estrellas { margin-top: 2px; margin-left: -3px; }
+
+/* ------------------------------------------------------------- estrellas
+ *
+ * Cinco estrellas para la puntuación de Plex (0-10, dos puntos cada una). El
+ * mismo componente sirve en la barra y en la pantalla completa; cada sitio le
+ * cambia el tamaño y el gris de las vacías, nada más.
+ *
+ * Van en SVG y no con «★» porque el relleno tiene que poder encenderse y
+ * apagarse: `fill` pasa de transparente a currentColor. Con un carácter no se
+ * puede, y además cada sistema lo dibuja a su manera.
+ *
+ * En la barra, las vacías se quedan en --paper-4, el gris más bajo que sigue
+ * pasando de 4,5:1 sobre la noche: tienen que verse, porque son el asidero
+ * para puntuar, pero no pueden competir con el título. */
+
+html.lauds-cargado .stars { display: inline-flex; align-items: center; gap: 1px; line-height: 1; }
+html.lauds-cargado .estrella {
+  display: grid; place-items: center;
+  width: 20px; height: 18px; padding: 0; border: 0; background: none;
+  color: var(--estrella-vacia, var(--paper-4));
+  transition: color .13s var(--ease-out), transform .13s var(--ease-out);
+}
+html.lauds-cargado .estrella svg { width: 14px; height: 14px; }
+html.lauds-cargado .estrella svg path { fill: transparent; transition: fill .13s var(--ease-out); }
+html.lauds-cargado .estrella.f { color: var(--ember-texto); }
+html.lauds-cargado .estrella.f svg path { fill: currentColor; }
+html.lauds-cargado .stars.editable .estrella { cursor: pointer; }
+
+/* La previsualización al pasar el ratón, sin JavaScript: dentro del grupo se
+ * encienden todas y luego se apagan las que van DESPUÉS de la señalada. El
+ * truco necesita que las estrellas sean HERMANAS: si algún día se envuelve
+ * cada una en su caja, deja de funcionar en silencio. */
+@media (hover: hover) {
+  html.lauds-cargado .stars.editable:hover .estrella { color: var(--ember-texto); }
+  html.lauds-cargado .stars.editable:hover .estrella svg path { fill: currentColor; }
+  html.lauds-cargado .stars.editable .estrella:hover ~ .estrella { color: var(--estrella-vacia, var(--paper-4)); }
+  html.lauds-cargado .stars.editable .estrella:hover ~ .estrella svg path { fill: transparent; }
+  html.lauds-cargado .stars.editable .estrella:active { transform: scale(.88); }
+}
+html.lauds-cargado .stars.editable .estrella:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; border-radius: var(--r-xs); }
+
+html.lauds-cargado .barra-centro { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; width: 100%; }
+html.lauds-cargado .mandos { display: flex; align-items: center; gap: 6px; }
+html.lauds-cargado .mando {
+  width: 32px; height: 32px; border-radius: 50%; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--paper-3); transition: color .12s, transform .1s;
+}
+html.lauds-cargado .mando:hover { color: var(--paper); }
+html.lauds-cargado .mando:active { transform: scale(.9); }
+html.lauds-cargado .mando svg { width: 16px; height: 16px; }
+html.lauds-cargado .mando.on { color: var(--ember-texto); }
+html.lauds-cargado .mando.on::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; translate: -50% 0;
+  width: 3px; height: 3px; border-radius: 50%; background: var(--ember);
+}
+html.lauds-cargado .mando:disabled { opacity: .28; cursor: default; }
+html.lauds-cargado .mando-play {
+  width: 36px; height: 36px; margin: 0 4px;
+  background: var(--paper); color: var(--ink-0);
+  transition: transform .13s var(--ease-out), background .12s;
+}
+html.lauds-cargado .mando-play:hover { transform: scale(1.07); }
+html.lauds-cargado .mando-play:active { transform: scale(.96); }
+html.lauds-cargado .mando-play svg { width: 14px; height: 14px; }
+html.lauds-cargado .mando-play .ico-play { margin-left: 2px; }
+
+html.lauds-cargado .tiempo { display: flex; align-items: center; gap: 10px; width: 100%; }
+html.lauds-cargado .tiempo .num { font-size: 12px; color: var(--paper-4); min-width: 36px; }
+html.lauds-cargado .tiempo .num.der { text-align: right; }
+
+html.lauds-cargado .pista-barra { flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+html.lauds-cargado .pista-barra .riel {
+  width: 100%; height: 3px; border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+  position: relative; transition: height .12s var(--ease);
+}
+html.lauds-cargado .pista-barra:hover .riel, html.lauds-cargado .pista-barra.agarrando .riel { height: 5px; }
+html.lauds-cargado .pista-barra .buffer { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--paper) 10%, transparent); width: 0; }
+html.lauds-cargado .pista-barra .relleno { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-xs); background: var(--paper); width: 0; }
+html.lauds-cargado .pista-barra:hover .relleno, html.lauds-cargado .pista-barra.agarrando .relleno { background: var(--ember); }
+html.lauds-cargado .pista-barra .tirador {
+  position: absolute; top: 50%; translate: -50% -50%;
+  width: 11px; height: 11px; border-radius: 50%; background: var(--paper);
+  box-shadow: 0 1px 5px rgb(var(--sombra-rgb) / calc(.6 * var(--sombra-k))); opacity: 0; transition: opacity .12s;
+}
+html.lauds-cargado .pista-barra:hover .tirador, html.lauds-cargado .pista-barra.agarrando .tirador { opacity: 1; }
+
+html.lauds-cargado .barra-der { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+html.lauds-cargado .volumen { display: flex; align-items: center; gap: 7px; margin-left: 3px; }
+html.lauds-cargado .vol-barra { width: 88px; height: 14px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+html.lauds-cargado .vol-barra .riel { width: 100%; height: 3px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--paper) 14%, transparent); position: relative; }
+html.lauds-cargado .vol-barra .relleno { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-xs); background: var(--paper-2); width: 100%; }
+html.lauds-cargado .vol-barra:hover .relleno { background: var(--ember); }
+html.lauds-cargado .vol-barra .tirador {
+  position: absolute; top: 50%; translate: -50% -50%; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--paper); opacity: 0; transition: opacity .12s;
+}
+html.lauds-cargado .vol-barra:hover .tirador { opacity: 1; }
+
+/* --------------------------------------------------------- panel de la cola */
+
+/* Sin sesión no hay playlists: las pestañas del carril saldrían sin estilo. */
+html:not(.lauds-cargado) .lauds-carril .rail-cab { display: none; }
+html.lauds-cargado .panel {
+  position: fixed; top: var(--cabecera-sup); right: 0; bottom: var(--bar); width: 348px; z-index: 40;
+  background: var(--ink-1); border-left: 1px solid var(--rule);
+  display: flex; flex-direction: column;
+  translate: 100% 0; transition: translate .3s var(--ease-out);
+}
+html.lauds-cargado .panel.abierto { translate: 0 0; box-shadow: -20px 0 50px -20px rgb(var(--sombra-rgb) / calc(.7 * var(--sombra-k))); }
+/* En la app de Windows, bajo los botones de la ventana. */
+html.lauds-cargado.ventana-propia .panel { top: max(var(--top), var(--cabecera-sup)); }
+/* En la app de Windows la cola arranca bajo la barra de ventana: arriba se
+ * quedan a la vista atrás, adelante, la búsqueda y los tres iconos. */
+html.lauds-cargado .panel-cab {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 16px 12px; border-bottom: 1px solid var(--rule); flex-shrink: 0;
+}
+html.lauds-cargado .panel-h { font-family: var(--sans); font-weight: 700; font-size: 16px; letter-spacing: -.015em; }
+html.lauds-cargado .panel-cuerpo {
+  flex: 1; overflow-y: auto; padding: 10px 8px 20px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+html.lauds-cargado .panel-grupo { padding: 12px 10px 6px; }
+html.lauds-cargado .cola-fila {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 6px 8px; border-radius: var(--r-sm); text-align: left; transition: background .1s;
+}
+html.lauds-cargado .cola-fila:hover { background: color-mix(in srgb, var(--paper) 6%, transparent); }
+html.lauds-cargado .cola-fila.suena { background: color-mix(in srgb, var(--ember) 12%, transparent); }
+html.lauds-cargado .cola-fila.suena .cola-t { color: var(--ember-texto); }
+html.lauds-cargado .cola-arte { width: 38px; height: 38px; border-radius: var(--r-xs); object-fit: cover; background: var(--ink-2); flex-shrink: 0; }
+html.lauds-cargado .cola-txt { min-width: 0; flex: 1; }
+html.lauds-cargado .cola-t { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .cola-a { font-size: 12px; color: var(--paper-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .cola-x { opacity: 0; color: var(--paper-3); padding: 5px; border-radius: var(--r-xs); }
+html.lauds-cargado .cola-fila:hover .cola-x { opacity: 1; }
+html.lauds-cargado .cola-x:hover { color: var(--danger-texto); }
+html.lauds-cargado .cola-x svg { width: 13px; height: 13px; }
+
+/* -------------------------------------------------------- pantalla completa
+ *
+ * El escenario es un cartel, no una plantilla: toda la composición descansa
+ * sobre una «repisa», y la repisa es la propia línea de tiempo de la canción,
+ * un filete de borde a borde que se va llenando de papel. Encima, la portada
+ * (abajo-izquierda, la protagonista) y el título a cuerpo de cartel comparten
+ * esa misma base; debajo, la consola: álbum y ficha técnica como créditos de
+ * sobre de vinilo, y el transporte centrado. Arriba solo aire y dos esquinas
+ * de servicio. Nada está centrado en vertical: la masa abajo, el aire arriba.
+ *
+ * El contraste sobre un fondo que cambia con cada disco se garantiza en tres
+ * capas: (1) los colores de la carátula entran PREMEZCLADOS con la noche
+ * —nunca más del 55% de arte, así que ni una carátula blanca puede aclarar el
+ * fondo por encima de eso—; (2) un velo vertical ESTÁTICO, más denso arriba y
+ * abajo, que es donde vive el texto pequeño (la animación de respirar vive en
+ * otra capa: la protección no respira); (3) un grano fino que de paso mata el
+ * banding de los degradados.
+ *
+ * El oro toca mandos, estrellas y subrayados. Los versos, jamás.
+ *
+ * REGLA FIJA DE ESTA PANTALLA: aquí no existen --paper-3 ni --paper-4. Sobre
+ * fondo teñido no llegan a 4,5:1; el gris más oscuro permitido es --paper-2.
+ */
+
+html.lauds-cargado .escenario {
+  position: fixed; inset: 0 0 var(--bar) 0; z-index: 45;
+  background: var(--ink-0);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;   /* cabecera · cuerpo · consola */
+  grid-template-columns: 100%;
+  opacity: 0; pointer-events: none; transition: opacity .34s var(--ease-out);
+}
+html.lauds-cargado .escenario.abierto { opacity: 1; pointer-events: auto; }
+
+/* Con el escenario abierto la barra sobra: sus mandos están todos aquí, más
+ * grandes. Basta con poner --bar a cero: colapsa la fila de la retícula y, de
+ * paso, el `inset: 0 0 var(--bar) 0` de aquí arriba pasa a ser `inset: 0` sin
+ * tocar nada más. El panel de la cola y las tostadas se recolocan solos. */
+html.lauds-cargado .app.con-escenario { --bar: 0px; }
+html.lauds-cargado .app.con-escenario .barra { display: none; }
+
+html.lauds-cargado .escenario > * { position: relative; z-index: 1; }
+
+/* --- cabecera: rótulo a la izquierda, letra y cierre a la derecha --- */
+
+html.lauds-cargado .escenario-cab {
+  grid-row: 1;
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 22px 0 32px; min-height: 56px;
+}
+html.lauds-cargado.ventana-propia .escenario-cab { padding-right: calc(var(--ventana-botones) + 10px); }
+html.lauds-cargado .escenario-kicker {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--paper-2);
+}
+/* El único oro fijo de la mitad alta: una raya de sastre antes del rótulo. */
+html.lauds-cargado .escenario-kicker::before { content: ''; width: 20px; height: 1px; background: var(--ember); }
+
+html.lauds-cargado .escenario-letra {
+  margin-left: auto;
+  height: 36px; padding: 0 15px 0 12px; border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--paper) 24%, transparent);
+  color: var(--paper-2); font-size: 12px; font-weight: 500;
+  transition: color .12s, border-color .12s, background .12s;
+}
+html.lauds-cargado .escenario-letra svg { width: 15px; height: 15px; }
+html.lauds-cargado .escenario-letra:hover:not(:disabled) { color: var(--paper); border-color: color-mix(in srgb, var(--paper) 45%, transparent); }
+html.lauds-cargado .escenario-letra.on {
+  color: var(--ember-texto); border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+  background: color-mix(in srgb, var(--ink-0) 40%, var(--ember-soft));
+}
+html.lauds-cargado .escenario-letra:disabled { opacity: .3; cursor: default; }
+html.lauds-cargado .escenario-cerrar { width: 38px; height: 38px; color: var(--paper-2); }
+html.lauds-cargado .escenario-cerrar:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 10%, transparent); }
+
+/* --- cuerpo: portada y título, apoyados en la repisa ---
+ *
+ * La columna de la portada mide lo que la portada puede medir: el menor de un
+ * 44% del ancho, la altura que dejan cabecera + consola + barra, y un tope.
+ * Así el título arranca siempre a ras del borde derecho de la portada, a
+ * cualquier tamaño. Los 315 px son la suma de esas alturas y sus paddings: si
+ * se tocan, hay que retocar el número. */
+html.lauds-cargado .escenario-cuerpo {
+  grid-row: 2; min-height: 0;
+  display: grid;
+  /* La columna de la portada se mide sola (`auto`): la portada decide cuánto
+     ocupa y la columna la sigue. Antes se calculaba aquí con una constante
+     atada a las alturas de la cabecera y la consola, y era doblemente mala:
+     había que mantenerla a mano y, cuando no coincidía con la altura real,
+     dejaba la portada rectangular. */
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);   /* fila explícita: da altura definida a la portada */
+  align-items: end;                     /* todo se apoya en la repisa */
+  gap: clamp(28px, 4.5vw, 72px);
+  padding: 12px 48px 30px;
+}
+/* La ficha no existe como caja en escritorio: sus hijos van directos a la
+   retícula. Solo en modo letra se vuelve una columna de verdad. */
+html.lauds-cargado .escenario-ficha { display: contents; }
+
+/* LA PORTADA ES SIEMPRE CUADRADA, y esto es más delicado de lo que parece.
+ *
+ * `aspect-ratio` solo rellena las dimensiones que están en `auto`: si las dos
+ * son definidas, no corrige nada. Antes la altura era definida (`height:100%`)
+ * y el ancho lo recortaba un `max-width`, así que a 1920x1080 salía de 500x765
+ * y `object-fit: cover` se comía la carátula por arriba y por abajo.
+ *
+ * Ahora manda UNA sola dimensión —la altura, limitada por `max-height`— y el
+ * ancho se queda en `auto` para que lo deduzca la proporción. Así no hay dos
+ * números que puedan discrepar. */
+html.lauds-cargado .escenario-arte {
+  height: 100%; width: auto; aspect-ratio: 1;
+  max-height: min(46vw, 560px);
+  align-self: end; justify-self: start;
+  border-radius: var(--r); object-fit: cover; background: var(--ink-2);
+  /* Canto de imprenta: un filete POR ENCIMA de la imagen. Con `border` se
+     comería un píxel de carátula; `outline` pinta sobre el contenido. */
+  outline: 1px solid color-mix(in srgb, var(--paper) 9%, transparent); outline-offset: -1px;
+  box-shadow: 0 34px 80px -24px rgb(var(--sombra-rgb) / calc(.85 * var(--sombra-k))), 0 6px 18px rgb(var(--sombra-rgb) / calc(.4 * var(--sombra-k)));
+  translate: 0 0; transition: translate .5s var(--ease-out);
+}
+html.lauds-cargado .escenario:not(.abierto) .escenario-arte { translate: 0 16px; }
+
+html.lauds-cargado .escenario-txt {
+  min-width: 0; align-self: end; padding-bottom: 4px;
+  transition: translate .5s var(--ease-out) .04s;
+}
+html.lauds-cargado .escenario:not(.abierto) .escenario-txt { translate: 0 10px; }
+
+/* La firma: ARTISTA ——— estrellas, como el sumario de una revista. */
+html.lauds-cargado .escenario-firma {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: clamp(14px, 2.4dvh, 24px);
+}
+html.lauds-cargado .escenario-a {
+  min-width: 0; flex: 0 1 auto;
+  display: flex; align-items: center;
+  font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--paper);
+}
+/* El nombre es lo único que se recorta: el icono de la Wikipedia queda fuera del
+   recorte, en el contenedor, para que un nombre largo no se lo coma. */
+html.lauds-cargado .escenario-a-nombre {
+  min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-cargado .escenario-a a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ember); }
+/* El icono de la Wikipedia, pegado a la derecha del nombre del artista. Dentro
+   de `.escenario-a` la píldora `.accion` de la ficha se queda grande, así que
+   aquí va a la escala del nombre y sin caja. */
+html.lauds-cargado .escenario-a .accion {
+  height: auto; width: auto; padding: 0; margin-left: 8px; flex-shrink: 0;
+  border: 0; vertical-align: middle; color: inherit;
+}
+html.lauds-cargado .escenario-a .accion:hover { border: 0; background: none; color: var(--paper); }
+html.lauds-cargado .escenario-a .accion svg { width: 13px; height: 13px; }
+html.lauds-cargado .firma-filete { flex: 1 1 24px; min-width: 24px; height: 1px; background: var(--rule-2); }
+
+/* El título, a cuerpo de cartel. */
+html.lauds-cargado .escenario-h1 {
+  font-family: var(--sans); font-weight: 700;
+  font-size: 32px;
+  line-height: .96; letter-spacing: -.03em;
+  text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+
+/* --- consola: la repisa y lo que hay debajo --- */
+
+html.lauds-cargado .escenario-consola { grid-row: 3; padding-bottom: 16px; }
+html.lauds-cargado .consola-tiempos {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 0 20px 4px;
+}
+html.lauds-cargado .consola-tiempos .num { font-size: 12px; color: var(--paper-2); letter-spacing: .04em; }
+
+/* La repisa: la línea de tiempo, de borde a borde de la pantalla. El tirador
+   vive DENTRO del relleno, anclado a su borde derecho, así que viaja con él
+   sin que el JS tenga que moverlo. */
+html.lauds-cargado .escenario-seek { height: 26px; display: flex; align-items: center; cursor: pointer; position: relative; touch-action: none; }
+html.lauds-cargado .escenario-seek .riel {
+  width: 100%; height: 2px;
+  background: color-mix(in srgb, var(--paper) 30%, transparent);
+  position: relative; transition: height .12s var(--ease);
+}
+html.lauds-cargado .escenario-seek:hover .riel, html.lauds-cargado .escenario-seek.agarrando .riel { height: 5px; }
+html.lauds-cargado .escenario-seek .relleno { position: absolute; inset: 0 auto 0 0; background: var(--paper); width: 0; }
+html.lauds-cargado .escenario-seek:hover .relleno, html.lauds-cargado .escenario-seek.agarrando .relleno { background: var(--ember); }
+html.lauds-cargado .escenario-seek .tirador {
+  position: absolute; top: 50%; right: 0; translate: 50% -50%;
+  width: 13px; height: 13px; border-radius: 50%; background: var(--paper);
+  box-shadow: 0 1px 6px rgb(var(--sombra-rgb) / calc(.55 * var(--sombra-k)));
+  opacity: 0; transition: opacity .12s;
+}
+html.lauds-cargado .escenario-seek:hover .tirador, html.lauds-cargado .escenario-seek.agarrando .tirador { opacity: 1; }
+@media (hover: none) { html.lauds-cargado .escenario-seek .tirador { opacity: 1; } }
+
+/* Bajo la repisa: créditos a la izquierda, transporte al centro. La tercera
+   columna se queda vacía a propósito: es el aire del cartel. */
+html.lauds-cargado .consola-pie {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  gap: 18px; padding: 12px 32px 0;
+}
+html.lauds-cargado .consola-obra { grid-column: 1; min-width: 0; }
+html.lauds-cargado .escenario-al { font-size: 14px; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .escenario-al a { font-weight: 500; }
+html.lauds-cargado .escenario-al a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ember); }
+html.lauds-cargado .escenario-al .num { font-size: 12px; color: var(--paper-2); }
+/* La ficha técnica: mono, como el reverso de un sobre de vinilo. */
+html.lauds-cargado .escenario-tec {
+  margin-top: 3px; font-size: 12px; color: var(--paper-2); letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-cargado .escenario-mandos { grid-column: 2; display: flex; align-items: center; gap: 10px; }
+html.lauds-cargado .escenario-mandos .mando { width: 44px; height: 44px; color: var(--paper-2); }
+html.lauds-cargado .escenario-mandos .mando svg { width: 19px; height: 19px; }
+html.lauds-cargado .escenario-mandos .mando:hover { color: var(--paper); }
+html.lauds-cargado .escenario-mandos .mando-play {
+  width: 58px; height: 58px; margin: 0 8px;
+  background: var(--paper); color: var(--ink-0);
+}
+html.lauds-cargado .escenario-mandos .mando-play svg { width: 21px; height: 21px; }
+
+/* Las estrellas del escenario son las mismas de la barra (ui.starsHtml), con
+   otra escala y con el gris subido: aquí --paper-4 no pasa el contraste. */
+html.lauds-cargado .escenario .stars {
+  gap: 2px;
+  /* Aquí --paper-4 no llega a 4,5:1 sobre el fondo teñido: las vacías suben. */
+  --estrella-vacia: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+html.lauds-cargado .escenario .estrella { width: 26px; height: 26px; }
+html.lauds-cargado .escenario .estrella svg { width: 17px; height: 17px; }
+
+/* --- modo letra: la repisa y la consola NO se mueven; solo cambia lo que hay
+ *     encima. La ficha se recoge a la izquierda y los versos ocupan el resto.
+ *     La letra en sí —colores, máscara, scroll— es del módulo de la letra. */
+
+html.lauds-cargado .escenario.modo-letra .escenario-cuerpo {
+  grid-template-columns: minmax(240px, 330px) minmax(0, 1fr);
+  align-items: stretch;
+}
+html.lauds-cargado .escenario.modo-letra .escenario-ficha {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  gap: 20px; min-width: 0;
+}
+/* Ojo: al pasar a flex, los `align-self: end` de la base cambian de eje y
+   empujaban portada y texto a la derecha. Se reafirman aquí. */
+html.lauds-cargado .escenario.modo-letra .escenario-arte { height: auto; width: min(26dvh, 100%); align-self: flex-start; }
+html.lauds-cargado .escenario.modo-letra .escenario-txt { padding-bottom: 0; align-self: stretch; }
+html.lauds-cargado .escenario.modo-letra .escenario-firma { margin-bottom: 12px; }
+html.lauds-cargado .escenario.modo-letra .escenario-h1 {
+  font-size: 20px; line-height: 1.15; letter-spacing: -.02em;
+  -webkit-line-clamp: 2;
+}
+html.lauds-cargado #e-letra-caja { min-height: 0; }
+
+/* --- en el móvil: el mismo cartel, en columna. La portada llena el ancho, la
+ *     firma y el título se quedan a la izquierda —nada de centrar y llamarlo
+ *     diseño— y la consola gana zonas de toque de 44 px. --- */
+
+@media (max-width: 900px) {
+  html.lauds-cargado .escenario-cab { padding: 10px 12px 0 22px; min-height: 52px; }
+  html.lauds-cargado .escenario-cerrar { width: 44px; height: 44px; }
+  html.lauds-cargado .escenario-letra { height: 44px; border-radius: var(--r-sm); }
+
+  html.lauds-cargado .escenario-cuerpo {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
+    gap: 0; padding: 8px 22px 16px;
+  }
+  /* La portada se dimensiona por `flex-basis` con `width: auto`: si un título
+     de tres líneas pide sitio, encoge SIN dejar de ser cuadrada. Con anchura
+     fija, `object-fit` recortaba carátula. */
+  html.lauds-cargado .escenario-arte {
+    height: auto; width: auto; max-width: 100%;
+    /* Aquí manda `flex-basis`, que en una columna flex es la ALTURA; el ancho
+       sigue en auto para que lo deduzca la proporción. El `max-height` de la
+       regla base está calculado para el escritorio (46vw) y aquí valdría 179
+       px en un iPhone, así que se quita: si no, la portada se queda diminuta. */
+    max-height: none;
+    flex: 0 1 min(40dvh, 100vw - 44px); min-height: 0;
+    align-self: flex-start;
+  }
+  /* `align-self: stretch` NO sobra: la regla base lleva `align-self: end` para
+   * apoyar el texto en la repisa, y aquí el cuerpo pasa a columna flex, donde
+   * ese eje es el HORIZONTAL. Sin esto, el título se va contra el borde
+   * derecho y se encoge al ancho de su contenido. */
+  html.lauds-cargado .escenario-txt { margin-top: 22px; flex-shrink: 0; align-self: stretch; }
+  html.lauds-cargado .escenario-firma { margin-bottom: 12px; gap: 12px; }
+  /* Aquí sí salen las estrellas en el móvil: hay sitio y zona de toque. */
+  html.lauds-cargado .escenario .estrella { width: 34px; height: 44px; }
+  html.lauds-cargado .escenario .estrella svg { width: 18px; height: 18px; }
+  html.lauds-cargado .escenario-h1 { font-size: 32px; line-height: .98; }
+
+  html.lauds-cargado .consola-tiempos { padding: 0 14px 4px; }
+  html.lauds-cargado .escenario-seek { height: 34px; }
+  html.lauds-cargado .consola-pie { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 8px 22px 0; }
+  html.lauds-cargado .escenario-mandos { justify-content: center; gap: 6px; }
+  html.lauds-cargado .escenario-mandos .mando-play { width: 62px; height: 62px; }
+  html.lauds-cargado .escenario-consola { padding-bottom: 10px; }
+
+  /* Modo letra en el móvil: manda la letra. La identidad la pone la .letra-cab
+     que inyecta el módulo de la letra. */
+  html.lauds-cargado .escenario.modo-letra .escenario-cuerpo { padding: 0 22px; }
+  html.lauds-cargado .escenario.modo-letra .escenario-ficha { display: none; }
+}
+
+/* ---------------------------------------------------------------- favoritos
+ *
+ * La antología. Tres piezas propias; todo lo demás lo pone la casa.
+ *
+ *  - El cartel de la sesión del día, teñido con los colores del disco que la
+ *    abre pero PREMEZCLADOS con la noche a un máximo del 22%. Con ese techo,
+ *    ni una carátula blanca pura deja el texto por debajo de 4,5:1. Misma
+ *    doctrina que el escenario: sobre fondo teñido no hay --paper-3 ni -4.
+ *  - Las cintas: tarjetas apaisadas con un mosaico de cuatro carátulas. No
+ *    son álbumes y no deben parecerlo, de ahí la forma distinta de las
+ *    tarjetas cuadradas de la biblioteca.
+ *  - Los espectros: histogramas pulsables. Cada columna es zona de toque
+ *    entera, y la rejilla desborda hacia dentro con scroll propio para que la
+ *    página no se desborde nunca.
+ */
+
+html.lauds-activo .fav-hero { padding: 38px 0 10px; }
+html.lauds-activo .fav-lema {
+  margin-top: 12px; max-width: 62ch;
+  color: var(--paper-2); font-size: 14px; line-height: 1.6;
+}
+
+/* --- el cartel de la sesión --- */
+
+html.lauds-activo .sesion {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 24px;
+  margin-top: 26px; padding: 20px 24px;
+  border: 1px solid var(--rule-2); border-radius: var(--r-lg);
+  background: var(--ink-1);
+  transition: border-color .15s;
+}
+html.lauds-activo .sesion:hover { border-color: color-mix(in srgb, var(--paper) 26%, transparent); }
+/* Sobre el fondo teñido el rótulo no puede bajar de --paper-2. */
+html.lauds-activo .sesion .rotulo { color: var(--paper-2); }
+
+/* Las carátulas en abanico. Van en orden inverso en el DOM para que la
+   primera del lote quede encima del mazo. */
+html.lauds-activo .sesion-pilas { display: flex; align-items: center; padding-left: 8px; }
+html.lauds-activo .sesion-pilas .pila {
+  width: 76px; height: 76px; flex-shrink: 0; margin-left: -30px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-2);
+  outline: 1px solid color-mix(in srgb, var(--paper) 9%, transparent); outline-offset: -1px;
+  box-shadow: -8px 4px 18px -6px rgb(var(--sombra-rgb) / calc(.7 * var(--sombra-k)));
+}
+html.lauds-activo .sesion-pilas .pila:first-child { margin-left: 0; }
+html.lauds-activo .sesion-pilas .pila img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .sesion-pilas .pila .vacia, html.lauds-activo .cinta-mosaico .vacia, html.lauds-activo .hero-mosaico .vacia {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: var(--ink-2); color: var(--paper-2);
+}
+html.lauds-activo .sesion-pilas .pila .vacia svg { width: 20px; height: 20px; }
+
+html.lauds-activo .sesion-txt { min-width: 0; }
+html.lauds-activo .sesion-h {
+  margin-top: 7px;
+  font-family: var(--sans); font-weight: 700;
+  font-size: 32px; line-height: 1.06; letter-spacing: -.025em;
+  text-wrap: balance;
+}
+html.lauds-activo .sesion-rec { margin-top: 7px; font-size: 12px; color: var(--paper-2); }
+html.lauds-activo .sesion .play-grande { justify-self: end; }
+
+/* --- las cintas --- */
+
+html.lauds-activo .cintas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+html.lauds-activo .cinta {
+  display: flex; align-items: center; gap: 14px; padding: 12px;
+  border: 1px solid var(--rule); border-radius: var(--r);
+  transition: background .13s, border-color .13s;
+}
+html.lauds-activo .cinta:hover { background: color-mix(in srgb, var(--paper) 4%, transparent); border-color: var(--rule-2); }
+html.lauds-activo .cinta:hover .cinta-t { color: var(--ember-texto); }
+html.lauds-activo .cinta-mosaico {
+  width: 78px; height: 78px; flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-1);
+  box-shadow: 0 3px 12px -4px rgb(var(--sombra-rgb) / calc(.6 * var(--sombra-k)));
+}
+html.lauds-activo .cinta-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .cinta-mosaico .vacia svg, html.lauds-activo .hero-mosaico .vacia svg { width: 18px; height: 18px; }
+html.lauds-activo .cinta-txt { flex: 1; min-width: 0; }
+html.lauds-activo .cinta-t { font-size: 14px; font-weight: 500; transition: color .12s; }
+html.lauds-activo .cinta-s { font-size: 12px; color: var(--paper-3); margin-top: 3px; line-height: 1.5; }
+html.lauds-activo .cinta-play {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule-2); color: var(--paper-2);
+  transition: color .13s, background .13s, border-color .13s;
+}
+html.lauds-activo .cinta-play:hover { color: var(--sobre-ember); background: var(--ember); border-color: transparent; }
+html.lauds-activo .cinta-play svg { width: 16px; height: 16px; margin-left: 2px; }
+
+/* --- los espectros --- */
+
+html.lauds-activo .espectros { display: grid; gap: 26px 40px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+html.lauds-activo .espectro { min-width: 0; }
+html.lauds-activo .espectro-cab { margin-bottom: 10px; }
+/* Desborda hacia dentro, con scroll propio: la página nunca se desborda. */
+html.lauds-activo .esp-rejilla { display: flex; align-items: stretch; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+html.lauds-activo .esp-col {
+  flex: 1 0 44px; min-width: 44px;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 4px 3px 6px; border-radius: var(--r-xs);
+  transition: background .12s;
+}
+html.lauds-activo a.esp-col:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); }
+html.lauds-activo .esp-col.muda { cursor: default; }
+html.lauds-activo .esp-n { font-size: 12px; color: var(--paper-4); text-align: center; min-height: 12px; }
+html.lauds-activo .esp-b { height: 84px; display: flex; align-items: flex-end; }
+html.lauds-activo .esp-b i {
+  display: block; width: 100%;
+  height: max(2px, var(--h, 0%));
+  border-radius: var(--r-xs) var(--r-xs) 0 0;
+  background: color-mix(in srgb, var(--ember) 55%, var(--ink-3));
+  transition: background .12s;
+}
+html.lauds-activo .esp-col.muda .esp-b i { background: color-mix(in srgb, var(--paper) 8%, transparent); }
+html.lauds-activo a.esp-col:hover .esp-b i { background: var(--ember); }
+html.lauds-activo .esp-a { font-size: 12px; color: var(--paper-3); text-align: center; letter-spacing: .04em; }
+
+/* --- el pie y el capítulo --- */
+
+html.lauds-activo .fav-pie { padding: 30px 0 0; gap: 16px; flex-wrap: wrap; }
+html.lauds-activo .fav-todas {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 0 4px;
+  color: var(--paper-2); font-size: 14px; font-weight: 500;
+  transition: color .12s;
+}
+html.lauds-activo .fav-todas:hover { color: var(--ember-texto); }
+html.lauds-activo .fav-todas svg { width: 15px; height: 15px; }
+html.lauds-activo .fav-volver:hover { color: var(--ember-texto); }
+html.lauds-activo .fav-tipo { color: var(--paper-4); }
+
+/* La «carátula» de un capítulo es el mosaico de las suyas: mismas medidas y
+   misma sombra que el arte del encabezado, para que la página no cambie de
+   esqueleto al pasar de un álbum a un capítulo. */
+html.lauds-activo .hero-mosaico {
+  width: 216px; height: 216px; flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
+  border-radius: var(--r); overflow: hidden; background: var(--ink-1);
+  box-shadow: var(--sombra);
+}
+html.lauds-activo .hero-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ------------------------------------------------------------- utilidades */
+
+html.lauds-cargado .cargando { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 60px; color: var(--paper-4); }
+html.lauds-cargado .giro {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  border-top-color: var(--ember); animation: girar .7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+html.lauds-cargado .nada {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 70px 20px; color: var(--paper-4); text-align: center; line-height: 1.6;
+}
+html.lauds-cargado .nada svg { width: 34px; height: 34px; opacity: .45; }
+
+/* Carátulas por internet (T102): la lista de candidatas y sus opciones, que
+   comparten Procesar y el diálogo «Cambiar carátula» de Edición. */
+html.lauds-activo .car-lista { list-style: none; margin: 0; padding: 4px; display: flex; gap: 10px; overflow-x: auto; }
+html.lauds-activo .car-op { display: grid; gap: 6px; width: 124px; padding: 8px; background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm); cursor: pointer; text-align: left; }
+html.lauds-activo .car-op img { width: 108px; height: 108px; border-radius: var(--r-sm); background: var(--ink-2); object-fit: cover; }
+html.lauds-activo .car-op span { font-size: 12px; color: var(--paper-3); }
+html.lauds-activo .car-op[aria-pressed="true"] { border-color: var(--ember); }
+html.lauds-activo .car-op:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+html.lauds-cargado .tostadas, html.lauds-cargado #toasts {
+  position: fixed; bottom: calc(var(--bar) + 18px); left: 50%; translate: -50% 0;
+  display: flex; flex-direction: column; gap: 8px; align-items: center; z-index: 100; pointer-events: none;
+}
+html.lauds-cargado .tostada {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 17px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ink-3) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  font-size: 12px; pointer-events: auto;
+  animation: tost-in .24s var(--ease-out);
+}
+html.lauds-cargado .tostada.err { border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger-texto); }
+html.lauds-cargado .tostada button { color: var(--ember-texto); font-weight: 500; font-size: 12px; }
+html.lauds-cargado .tostada button:hover { text-decoration: underline; }
+html.lauds-cargado .tostada.fuera { animation: tost-out .2s ease forwards; }
+@keyframes tost-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes tost-out { to { opacity: 0; transform: translateY(8px); } }
+
+/* arrastre lateral ---------------------------------------------------------- */
+
+/* El fantasma que sigue al puntero al sacar una pista hacia la izquierda
+ * (`arrastre.js`). `pointer-events: none` no es un adorno: si lo recibiera,
+ * `elementFromPoint` vería el fantasma en vez de la fila de la barra lateral
+ * que hay debajo, que es justo lo que hace falta saber para señalar el
+ * destino. La posición la pone JavaScript con `left`/`top` en cada
+ * `pointermove`; el `translate` de aquí solo aparta el fantasma del punto
+ * exacto del puntero, para que no lo tape. */
+html.lauds-cargado .drag-ghost {
+  position: fixed; left: 0; top: 0; z-index: 200;
+  display: flex; align-items: center; gap: 8px; max-width: 260px;
+  padding: 7px 14px 7px 7px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ink-3) 94%, transparent);
+  border: 1px solid var(--rule-2); box-shadow: var(--sombra);
+  font-size: 12px; color: var(--paper);
+  translate: 18px -16px; pointer-events: none;
+}
+html.lauds-cargado .drag-ghost img { width: 28px; height: 28px; border-radius: var(--r-xs); object-fit: cover; flex-shrink: 0; }
+html.lauds-cargado .drag-ghost span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* menús ------------------------------------------------------------------- */
+
+html.lauds-cargado .ctx-root:not(:empty) { position: fixed; inset: 0; z-index: 95; }
+html.lauds-cargado .menu {
+  position: fixed; min-width: 208px; max-width: 330px;
+  background: color-mix(in srgb, var(--ink-3) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  box-shadow: var(--sombra); padding: 5px;
+  animation: menu-in .13s var(--ease-out); overflow: hidden auto; max-height: 72vh;
+}
+@keyframes menu-in { from { opacity: 0; transform: scale(.97) translateY(-3px); } }
+html.lauds-cargado .menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 10px; border-radius: var(--r-xs); text-align: left; font-size: 12px; color: var(--paper);
+}
+html.lauds-cargado .menu-item:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 9%, transparent); }
+html.lauds-cargado .menu-item:disabled { opacity: .4; cursor: default; }
+html.lauds-cargado .menu-item.danger { color: var(--danger-texto); }
+html.lauds-cargado .menu-item svg { width: 15px; height: 15px; color: var(--paper-3); flex-shrink: 0; }
+html.lauds-cargado .menu-item .mi-sub { margin-left: auto; color: var(--paper-4); font-size: 12px; }
+html.lauds-cargado .menu-sep { height: 1px; background: var(--rule); margin: 5px 8px; }
+html.lauds-cargado .menu-label { padding: 7px 10px 3px; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); }
+
+/* modales ----------------------------------------------------------------- */
+
+html:is(.lauds-cargado, .lauds-acerca) .modal-root:not(:empty) {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 7, 11, .62); backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px); animation: fade .16s ease;
+}
+@keyframes fade { from { opacity: 0; } }
+html:is(.lauds-cargado, .lauds-acerca) .modal {
+  width: 420px; max-width: calc(100vw - 40px); max-height: 85vh; overflow: auto;
+  background: var(--ink-2); border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg); box-shadow: var(--sombra);
+  padding: 22px; animation: modal-in .2s var(--ease-out);
+}
+@keyframes modal-in { from { opacity: 0; transform: scale(.97) translateY(8px); } }
+html.lauds-cargado .modal h3 { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
+html.lauds-cargado .modal p { color: var(--paper-2); line-height: 1.55; margin-bottom: 14px; }
+html.lauds-cargado .modal .field { margin-bottom: 13px; }
+html.lauds-cargado .modal label { display: block; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-4); margin-bottom: 6px; }
+html.lauds-cargado .modal input[type=text], html.lauds-cargado .modal input[type=url], html.lauds-cargado .modal input[type=password], html.lauds-cargado .modal input[type=email] {
+  width: 100%; height: 38px; padding: 0 12px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  transition: border-color .15s;
+}
+html.lauds-cargado .modal input:focus { border-color: var(--ember); outline: none; }
+html.lauds-cargado .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+:is(html.lauds-cargado, html.lauds-acerca :where(.modal-root)) .btn {
+  height: 36px; padding: 0 17px; border-radius: var(--r-sm); font-weight: 500; font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--ink-3); color: var(--paper);
+  transition: background .12s, transform .08s;
+}
+:is(html.lauds-cargado, html.lauds-acerca :where(.modal-root)) .btn:hover { background: color-mix(in srgb, var(--paper) 16%, var(--ink-3)); }
+:is(html.lauds-cargado, html.lauds-acerca :where(.modal-root)) .btn:active { transform: scale(.98); }
+html.lauds-cargado .btn.primary { background: var(--ember); color: var(--sobre-ember); font-weight: 700; }
+html.lauds-cargado .btn.primary:hover { background: var(--ember-2); }
+html.lauds-cargado .btn.danger { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-texto); }
+html.lauds-cargado .btn:disabled { opacity: .45; cursor: default; transform: none; }
+:is(html.lauds-cargado, html.lauds-acerca :where(.modal-root)) .btn svg { width: 15px; height: 15px; }
+
+/* interruptor de configuración --------------------------------------------- */
+
+/* El estado visual lo pinta el CSS desde `input:checked`; el JavaScript solo
+ * pone el atributo `checked` y el `disabled` mientras vuela el guardado. */
+html.lauds-cargado .interruptor { position: relative; display: inline-flex; flex-shrink: 0; cursor: pointer; }
+html.lauds-cargado .interruptor input { position: absolute; opacity: 0; width: 0; height: 0; }
+html.lauds-cargado .interruptor-caja {
+  width: 40px; height: 22px; border-radius: var(--r-sm);
+  background: var(--ink-3); border: 1px solid var(--rule-2);
+  transition: background .16s var(--ease);
+}
+html.lauds-cargado .interruptor-caja::after {
+  content: ''; display: block; width: 16px; height: 16px; margin: 2px;
+  border-radius: 50%; background: var(--paper-3);
+  transition: transform .16s var(--ease), background .16s var(--ease);
+}
+html.lauds-cargado .interruptor input:checked + .interruptor-caja { background: var(--ember); border-color: var(--ember); }
+html.lauds-cargado .interruptor input:checked + .interruptor-caja::after { transform: translateX(18px); background: var(--ink-0); }
+html.lauds-cargado .interruptor input:focus-visible + .interruptor-caja { outline: 2px solid var(--ember-2); outline-offset: 2px; }
+html.lauds-cargado .interruptor input:disabled + .interruptor-caja { opacity: .45; cursor: default; }
+html.lauds-activo .config { max-width: 640px; padding: 24px 4px; }
+html.lauds-activo .config-seccion { margin-bottom: 26px; }
+html.lauds-activo .config-titulo { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+html.lauds-activo .config-fila {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 14px 16px; background: var(--ink-1);
+  border: 1px solid var(--rule); border-radius: var(--r);
+}
+html.lauds-activo .config-etiqueta { font-size: 14px; }
+html.lauds-activo .config-ayuda { margin-top: 3px; color: var(--paper-3); font-size: 12px; }
+html.lauds-activo .config-atajo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+html.lauds-activo .config-atajo button {
+  padding: 6px 10px; border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm); background: var(--ink-2); color: var(--paper-2);
+}
+html.lauds-activo .config-atajo #cfg-atajo-ventana { font-family: var(--mono); min-width: 120px; }
+html.lauds-activo .config-atajo button:hover:not(:disabled) { color: var(--paper); background: var(--ink-3); }
+html.lauds-activo .config-atajo button:disabled { opacity: .4; cursor: default; }
+html.lauds-activo .config-atajo button.capturando { border-color: var(--ember); color: var(--ember-texto); }
+
+/* ayuda: la lista de atajos ------------------------------------------------
+ *
+ * Un sumario de revista: la acción a la izquierda, la tecla a la derecha y
+ * una línea de puntos que las une, como los números de página de un índice.
+ * Las teclas son teclas —una tapa con su labio inferior— y se hunden cuando
+ * se pulsan de verdad (`.pulsado`, que pone ayuda.js). La línea de puntos se
+ * dibuja de izquierda a derecha al entrar, cada fila un poco después que la
+ * anterior: es el único movimiento de la pantalla, y va DESPUÉS del fundido
+ * de la transición de vista para no pelearse con él.
+ */
+html.lauds-activo .ayuda-tema { background: var(--ink-1); border: 1px solid var(--rule); border-radius: var(--r); }
+html.lauds-activo .ayuda-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 14px 16px; border-radius: var(--r); cursor: pointer; list-style: none;
+}
+html.lauds-activo .ayuda-cab::-webkit-details-marker { display: none; }
+html.lauds-activo .ayuda-tema-t { font-size: 14px; font-weight: 500; }
+html.lauds-activo .ayuda-flecha { display: flex; flex-shrink: 0; color: var(--paper-3); transition: rotate .22s var(--ease-out), color .12s; }
+html.lauds-activo .ayuda-flecha svg { width: 17px; height: 17px; }
+html.lauds-activo .ayuda-cab:hover .ayuda-flecha { color: var(--paper); }
+html.lauds-activo .ayuda-tema[open] .ayuda-flecha { rotate: 180deg; }
+
+html.lauds-activo .atajos {
+  columns: 2 260px; column-gap: 36px; column-rule: 1px solid var(--rule);
+  padding: 0 16px 10px; border-top: 1px solid var(--rule);
+}
+html.lauds-activo .atajos-grupo { break-inside: avoid; padding: 14px 0 6px; }
+html.lauds-activo .atajos-rotulo {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 4px;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--paper-3);
+}
+/* la raya de sastre del escenario, antes del rótulo */
+html.lauds-activo .atajos-rotulo::before { content: ''; width: 14px; height: 1px; background: var(--ember); flex-shrink: 0; }
+html.lauds-activo .atajos-nota { margin: -2px 0 6px 23px; font-size: 12px; color: var(--paper-4); }
+html.lauds-activo .atajos-lista { list-style: none; }
+
+html.lauds-activo .atajo { display: flex; align-items: last baseline; padding: 5px 0; }
+html.lauds-activo .atajo-hace { font-size: 14px; color: var(--paper-2); transition: color .28s var(--ease-out); }
+/* la línea de puntos, entre la acción y la tecla; el retardo lo da --i, que
+   ayuda.js escribe en cada fila con su posición en la lista */
+html.lauds-activo .atajo::after {
+  content: ''; order: 1; flex: 1 1 14px; min-width: 14px; height: 2px; margin: 0 10px;
+  background: radial-gradient(circle, var(--paper-4) .7px, transparent .9px) 0 0 / 4px 2px repeat-x;
+  opacity: .8;
+  animation: guia-traza .55s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 24ms + .18s);
+}
+@keyframes guia-traza { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+html.lauds-activo .atajo-teclas { order: 2; display: inline-flex; align-items: baseline; flex-shrink: 0; font-family: var(--mono); }
+html.lauds-activo .atajo-mas { margin: 0 4px; font-size: 12px; color: var(--paper-4); }
+
+html.lauds-cargado .tecla {
+  display: inline-block; min-width: 22px; height: 22px; padding: 0 6px;
+  border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  background: linear-gradient(var(--ink-3), var(--ink-2));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 6%, transparent), inset 0 -2px 0 rgb(var(--sombra-rgb) / calc(.38 * var(--sombra-k)));
+  font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 20px;
+  letter-spacing: .04em; text-align: center; color: var(--paper-2);
+  transition: translate .28s var(--ease-out), box-shadow .28s var(--ease-out),
+              background .28s, border-color .28s, color .28s;
+}
+html.lauds-cargado .tecla svg { width: 12px; height: 12px; display: inline-block; vertical-align: -2px; }
+html.lauds-cargado .tecla svg + svg { margin-left: 2px; }
+/* el nombre de una tecla dibujada, solo para los lectores de pantalla */
+html.lauds-cargado .tecla-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* pulsada de verdad: se hunde rápido y vuelve despacio */
+html.lauds-activo .atajo.pulsado .tecla {
+  translate: 0 1px; color: var(--ember-texto-2);
+  border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--ember) 22%, var(--ink-3)), color-mix(in srgb, var(--ember) 12%, var(--ink-2)));
+  box-shadow: inset 0 -1px 0 rgb(var(--sombra-rgb) / calc(.38 * var(--sombra-k))), 0 0 14px color-mix(in srgb, var(--ember) 28%, transparent);
+  transition-duration: .06s;
+}
+html.lauds-activo .atajo.pulsado .atajo-hace { color: var(--paper); transition-duration: .06s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lauds-activo .atajo::after { animation: none; }
+}
+
+/* El editor de una playlist o una colección: la carátula a la izquierda, el
+ * nombre a la derecha. La carátula ES el botón —se pulsa encima para
+ * cambiarla—, con el velo apareciendo al pasar por encima, igual que el play
+ * en las portadas de la retícula: el gesto ya está aprendido. */
+html.lauds-activo .editor { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 4px; }
+html.lauds-activo .editor-arte {
+  position: relative; flex: 0 0 118px; width: 118px; height: 118px;
+  border-radius: var(--r-sm); overflow: hidden; background: var(--ink-0);
+  border: 1px solid var(--rule-2); padding: 0; cursor: pointer;
+}
+html.lauds-activo .editor-arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.lauds-activo .editor-arte-vacia { display: grid; place-items: center; height: 100%; color: var(--paper-4); }
+html.lauds-activo .editor-arte-vacia svg { width: 26px; height: 26px; }
+html.lauds-activo .editor-arte-velo {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px;
+  background: rgb(0 0 0 / .62); color: var(--sobre-foto);
+  font-size: 12px; font-weight: 500; letter-spacing: .04em; text-align: center;
+  opacity: 0; transition: opacity .14s var(--ease-out);
+}
+html.lauds-activo .editor-arte-velo svg { width: 17px; height: 17px; }
+html.lauds-activo .editor-arte:hover .editor-arte-velo, html.lauds-activo .editor-arte:focus-visible .editor-arte-velo { opacity: 1; }
+/* Elegida y sin guardar todavía: el borde ámbar es lo único que distingue
+   «esta es la que hay» de «esta es la que habrá si le das a guardar». */
+html.lauds-activo .editor-arte.cambiada { border-color: var(--ember); }
+html.lauds-activo .editor-campos { flex: 1; min-width: 0; }
+html.lauds-activo .editor-campos .field { margin-bottom: 8px; }
+html.lauds-activo .editor-pie { font-size: 12px; color: var(--paper-3); line-height: 1.45; margin: 0 !important; }
+
+/* apunte -------------------------------------------------------------------- */
+
+html.lauds-activo .apunte { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 18px; }
+html.lauds-activo .apunte-txt {
+  color: var(--paper-3); font-size: 14px; line-height: 1.5;
+  max-width: 64ch; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+html.lauds-activo .apunte-editar {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 28px; padding: 0 11px; border: 1px solid var(--rule);
+  border-radius: var(--r-sm); background: transparent; color: var(--paper-3);
+  font-size: 12px; cursor: pointer;
+}
+html.lauds-activo .apunte-editar:hover { color: var(--paper); border-color: var(--paper-3); }
+html.lauds-activo .apunte-editar.icono { width: 28px; padding: 0; justify-content: center; }
+html.lauds-activo .apunte-editar svg { width: 13px; height: 13px; }
+html.lauds-activo .apunte-error { color: var(--danger-texto); font-size: 12px; line-height: 1.5; }
+html.lauds-activo .apunte-campo {
+  width: 100%; min-height: 150px; padding: 10px 12px; resize: vertical;
+  background: var(--ink-0); border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm); color: var(--paper); font-size: 14px;
+  line-height: 1.5; transition: border-color .15s;
+}
+html.lauds-activo .apunte-campo:focus { border-color: var(--ember); outline: none; }
+
+html.lauds-activo .poster-drop {
+  border: 1.5px dashed var(--rule-2); border-radius: var(--r);
+  padding: 22px; text-align: center; color: var(--paper-4); cursor: pointer;
+  transition: border-color .15s, background .15s; line-height: 1.5;
+}
+html.lauds-activo .poster-drop:hover, html.lauds-activo .poster-drop.over { border-color: var(--ember); background: var(--ember-soft); color: var(--paper-2); }
+
+/* ---------------------------------------------------------------- arranque */
+
+html.lauds-activo .lauds-arranque:not([hidden]) { display: flex !important; }   /* gana al display:none en línea de modulo.js */
+html.lauds-activo .lauds-arranque {
+  position: absolute; inset: calc(var(--top) + var(--top2)) 0 var(--bar) var(--rail); z-index: 200;
+  align-items: center; justify-content: center;
+  transition: opacity .35s var(--ease);
+  background: var(--ink-0);
+}
+html.lauds-activo .arranque-icono { filter: drop-shadow(0 0 20px color-mix(in srgb, var(--ember) 30%, transparent)); }
+html.lauds-activo .lauds-arranque.fuera { opacity: 0; pointer-events: none; }
+/* Hasta que lauds arranca con sesión (html.lauds-cargado), su parte persistente
+ * no ocupa sitio: sin esto serían celdas sin estilo de la retícula de .app. */
+html:not(.lauds-cargado) .zona-modulo[data-modulo="lauds"] > :is(#barra, #panel, #escenario) { display: none; }
+/* El asistente y el panel de arranque solo en las rutas de lauds; los contenedores
+ * de diálogos y menús, solo cuando tienen algo dentro. */
+html:not(.lauds-activo) .zona-modulo[data-modulo="lauds"] > :is(#setup, #boot) { display: none; }
+.zona-modulo[data-modulo="lauds"] > :is(#modal-root, #ctx-root):empty { display: none; }
+/* En el móvil el carril es un cajón: el asistente y el arranque ocupan todo el ancho. */
+@media (max-width: 900px) {
+  html.lauds-activo .zona-modulo[data-modulo="lauds"] > :is(.setup, .lauds-arranque) { left: 0; }
+}
+html.lauds-activo .arranque-icono { width: 50px; height: 50px; color: var(--ember-texto); animation: pulso 1.7s var(--ease) infinite; }
+@keyframes pulso { 50% { opacity: .38; } }
+html.lauds-activo .arranque-msg { color: var(--paper-3); font-size: 12px; letter-spacing: .03em; }
+html.lauds-activo .arranque-riel { width: 230px; height: 2px; border-radius: 1px; background: var(--ink-3); overflow: hidden; }
+html.lauds-activo .arranque-fill { height: 100%; width: 0; background: var(--ember); border-radius: 1px; transition: width .3s var(--ease); }
+
+/* ------------------------------------------------------------------ setup */
+
+html.lauds-activo .setup {position: absolute; inset: calc(var(--top) + var(--top2)) 0 var(--bar) var(--rail);
+  
+  display: flex; justify-content: center; padding: 24px;
+  background: var(--ink-0);
+}
+html.lauds-activo .setup-card {
+  width: 396px; max-width: calc(100vw - 32px);
+  background: var(--ink-1); border: 1px solid var(--rule);
+  border-radius: var(--r-sm); padding: 34px 32px; box-shadow: var(--sombra);
+  animation: modal-in .28s var(--ease-out);
+}
+html.lauds-activo .setup-brand { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-bottom: 26px; color: var(--ember-texto); }
+html.lauds-activo .setup-brand svg { width: 44px; height: 44px; }
+html.lauds-activo .setup-brand .sb-name {
+  font-family: var(--sans); font-size: 32px; font-weight: 400; letter-spacing: .3em;
+  color: var(--paper);
+}
+html.lauds-activo .setup-brand svg { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ember) 35%, transparent)); }
+html.lauds-activo .setup-card .field { margin-bottom: 13px; }
+html.lauds-activo .setup-card label { display: block; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-3); margin-bottom: 6px; }
+html.lauds-activo .setup-card input {
+  width: 100%; height: 44px; padding: 0 13px;
+  background: var(--ink-0); border: 1px solid var(--rule-2); border-radius: var(--r-sm);
+  transition: border-color .15s;
+}
+html.lauds-activo .setup-card input:focus { border-color: var(--ember); outline: none; }
+html.lauds-activo .setup-err { color: var(--danger-texto); font-size: 12px; margin: 4px 0 10px; line-height: 1.45; }
+html.lauds-activo .setup-card .btn { width: 100%; height: 41px; margin-top: 6px; }
+html.lauds-activo .setup-note { text-align: center; color: var(--paper-3); font-size: 12px; margin-top: 16px; line-height: 1.55; }
+html.lauds-activo .server-opt {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px; border-radius: var(--r); border: 1px solid var(--rule);
+  margin-bottom: 8px; text-align: left; transition: border-color .12s, background .12s;
+}
+html.lauds-activo .server-opt:hover { border-color: var(--ember); background: var(--ember-soft); }
+html.lauds-activo .server-opt .so-icon {
+  width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--ink-3);
+  display: flex; align-items: center; justify-content: center; color: var(--paper-3); flex-shrink: 0;
+}
+html.lauds-activo .server-opt .so-icon svg { width: 16px; height: 16px; }
+html.lauds-activo .server-opt .so-name { font-weight: 500; }
+html.lauds-activo .server-opt .so-sub { font-size: 12px; color: var(--paper-3); margin-top: 1px; }
+html.lauds-activo .setup-back { background: none; color: var(--paper-3); font-size: 12px; margin-top: 10px; width: 100%; text-align: center; }
+html.lauds-activo .setup-back:hover { color: var(--paper); }
+html.lauds-activo .spinner {
+  width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border-top-color: currentColor; animation: girar .7s linear infinite;
+}
+html.lauds-activo .setup { position: absolute; inset: calc(var(--top) + var(--top2)) 0 var(--bar) var(--rail); overflow-y: auto; align-items: flex-start; } html.lauds-activo .setup-card { margin: auto; }
+html.lauds-activo .setup-card .btn { height: auto; min-height: 44px; padding: 8px 17px; line-height: 1.3; }
+html.lauds-activo .setup-back { min-height: 44px; margin-top: 2px; line-height: 1.3; }
+html.lauds-activo .setup-card.sin-entrada { animation: none; }
+html.lauds-activo .setup-err { overflow-wrap: anywhere; } html.lauds-activo .setup-err:empty { display: none; }
+html.lauds-activo .setup-card .btn.cargando:disabled { opacity: 1; background: var(--ember-soft); color: var(--ember-texto); }
+html.lauds-activo .setup-pin-estado { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 10px; font-size: 14px; font-weight: 500; color: var(--paper); }
+html.lauds-activo .setup-pin-estado .spinner, html.lauds-activo .setup-pin-estado.sin-red { color: var(--ember-texto); }
+html.lauds-activo .setup-pin-texto { margin-bottom: 8px; text-align: center; color: var(--paper-2); line-height: 1.55; } html.lauds-activo .setup-pin-queda { margin-bottom: 8px; text-align: center; color: var(--paper-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+html.lauds-activo .setup-ventana { position: fixed; inset: 0 0 auto 0; z-index: 5; height: 40px; display: flex; justify-content: flex-end; align-items: center; gap: 2px; padding: 0 4px; }
+html.lauds-activo.ventana-propia .setup { padding-top: 48px; }
+@media (prefers-reduced-motion: reduce) { html.lauds-activo .setup-pin-estado .spinner { animation: none !important; } }
+@media (max-width: 480px) { html.lauds-activo .setup { padding: 16px; } html.lauds-activo .setup-card { width: 100%; max-width: none; padding: 26px 20px; } }
+@media (max-width: 400px) { html.lauds-cargado .modal-actions { flex-wrap: wrap; } html.lauds-cargado .modal-actions .btn { flex: 1 1 auto; } } @media (pointer: coarse) { html.lauds-cargado .modal-actions .btn { height: 44px; } }
+
+/* --------------------------------------------------- transiciones de vista */
+
+/* Mientras dura la transición, la capa de instantáneas no se queda el puntero:
+ * un `pointerdown` justo tras teclear en el buscador tiene que llegar a la fila
+ * real para poder arrastrarla (tarea 51). */
+html.lauds-activo::view-transition { pointer-events: none; }
+html.lauds-activo::view-transition-old(vista) { animation: vt-out .16s var(--ease) both; }
+html.lauds-activo::view-transition-new(vista) { animation: vt-in .26s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(9px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lauds-activo *, html.lauds-activo *::before, html.lauds-activo *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ------------------------------------------------------------- adaptación */
+
+@media (max-width: 1180px) {
+  html.lauds-cargado .barra { grid-template-columns: minmax(150px, 1fr) minmax(300px, 1.9fr) minmax(150px, 1fr); }
+}
+
+/* ---------------------------------------------------------------- en el móvil
+ *
+ * La barra lateral no cabe, pero tampoco puede desaparecer: es por donde se
+ * llega a las playlists y a las colecciones, que es justo lo que más se abre.
+ * Así que pasa a ser un cajón que entra desde la izquierda con el botón de
+ * menú, y se cierra al elegir algo.
+ *
+ * La barra de abajo se queda en lo imprescindible —carátula, título y play— y
+ * el resto de mandos viven en la pantalla completa, que a un dedo le va mucho
+ * mejor que cinco botones de 32 px. Las zonas de toque suben a 44 px, que es el
+ * mínimo con el que se acierta sin mirar.
+ */
+@media (max-width: 900px) {
+  /* --rail, --top y --top2 son del armazón: lauds no los cambia. */
+  html.lauds-cargado, html.lauds-activo { --bar: 68px; }
+
+  
+
+  
+  
+  
+  
+
+  
+  
+  
+  
+  /* Una sola fila: los hijos de la primera vuelven a ser hijos directos de .top,
+     y la segunda queda como un grupo al final. */
+  html.lauds-activo .top-hist { display: none; }
+  html.lauds-activo .top { flex-direction: row; padding: 0 12px; gap: 8px; }
+  html.lauds-activo .top-fila { display: contents; }
+  html.lauds-activo .top-fila.top-herramientas { display: flex; align-items: center; gap: 2px; height: auto; padding: 0; }
+  html.lauds-activo .buscador { max-width: none; }
+  html.lauds-activo #q { height: 38px; }
+  html.lauds-cargado .recientes {
+    position: fixed; top: calc(var(--cabecera-sup) + var(--top) + 2px); left: 12px; right: 12px;
+    max-height: calc(100dvh - var(--cabecera-sup) - var(--top) - 12px); overflow-y: auto;
+  }
+  html.lauds-activo .reciente { height: 44px; font-size: 14px; }
+  html.lauds-activo .reciente > svg { width: 17px; height: 17px; }
+  html.lauds-activo .reciente-x { width: 44px; height: 44px; margin-right: -4px; opacity: 1; }
+  html.lauds-activo .reciente-x svg { width: 15px; height: 15px; }
+  html.lauds-activo .top-der { gap: 2px; order: 1; }
+  /* Fuera del .exe está vacío: como elemento flexible sumaría un hueco al final. */
+  html.lauds-activo .top-der:empty { display: none; }
+  html.lauds-cargado .usuario span:not(.usuario-av) { display: none; }
+  html.lauds-cargado .usuario { padding: 4px; }
+  html.lauds-cargado #section-switch { display: none; }
+
+  html.lauds-activo .vista-in { padding: 0 14px 28px; }
+  html.lauds-activo .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px 0 18px; }
+  html.lauds-activo .hero-arte, html.lauds-activo .hero-arte-caja { width: 168px; height: 168px; }
+  html.lauds-activo .hero-h1 { font-size: 32px; }
+  html.lauds-activo .hero-h1.largo { font-size: 32px; }
+  /* Con los seis botones del álbum, los 11 px de hueco piden 349 y en un móvil
+     de 375 caben 337: el de copiar la ruta se caía solo a un segundo renglón.
+     Con 8 px la fila entera mide 334 y cabe. El `wrap` se queda para las
+     pantallas más estrechas, donde ya no hay manera. */
+  /* En una fila de SEIS o más, el rótulo de «Aleatorio» sobra: con siete
+     botones —la ficha de una colección— hacen falta 376 px y hay 337, y el
+     último se caía solo a un segundo renglón. Sin la palabra caben todos. La
+     condición es el número de botones, no la vista, para que no haya que
+     acordarse de esto cada vez que se añade uno; donde hay pocos —el pie de
+     Favoritos, con dos— la palabra se queda, que es donde hace falta. */
+  html.lauds-activo .acciones { flex-wrap: wrap; gap: 8px; }
+  html.lauds-activo .acciones:has(> :nth-child(6)) .accion span { display: none; }
+  html.lauds-activo .acciones:has(> :nth-child(6)) .accion { width: 34px; padding: 0; justify-content: center; }
+  html.lauds-activo .rejilla, html.lauds-activo .rejilla.ancha { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 13px; }
+  /* Y con columna y media en pantalla, elegir el tamaño no es una decisión:
+     es un estorbo. Manda la medida de arriba y el control no sale. */
+  
+  html.lauds-activo .seccion { margin-top: 26px; }
+
+  /* en una lista de pistas sobran el álbum y los puntos: no hay sitio */
+  html.lauds-activo .pista, html.lauds-activo .pista-cab { grid-template-columns: 26px 1fr 52px !important; gap: 10px; padding: 0 6px; }
+  html.lauds-activo .pista { height: 54px; }
+  /* La nota se va con ellos: en 26px+1fr+52px no cabe, y además la fila
+     pasaría a dos renglones dentro de una altura fija de 54 px. Se puntúa
+     desde la pantalla completa, igual que en la barra. */
+  html.lauds-activo .pista-al, html.lauds-activo .pista-acc, html.lauds-activo .pista-nota, html.lauds-activo .pista-cab .cab-nota,
+  html.lauds-activo .pista-fecha, html.lauds-activo .pista-cab .cab-fecha,
+  html.lauds-activo .pista-repro, html.lauds-activo .pista-cab .cab-repro,
+  /* La celda vacía del final de la cabecera es la que le hace sitio a los
+     puntos suspensivos, y esos aquí no están: sin quitarla quedaban cuatro
+     celdas en una retícula de tres columnas, así que caía a un segundo renglón
+     y la cabecera crecía un `gap` entero sin que nada se viera. */
+  html.lauds-activo .pista-cab .cab-acc { display: none !important; }
+  html.lauds-activo .pista-cab > *:nth-child(3):not(.der) { display: none; }
+
+  /* barra inferior compacta: lo justo, y el resto en pantalla completa */
+  html.lauds-cargado .barra { grid-template-columns: 1fr auto; gap: 10px; padding: 0 10px; }
+  html.lauds-cargado .barra-centro { display: none; }
+  html.lauds-cargado .barra-arte { width: 46px; height: 46px; }
+  /* En 68 px de barra no caben tres renglones, y las estrellas a 13 px no son
+   * zona de toque. Se puntúa desde la pantalla completa, que es donde el móvil
+   * tiene sitio: mismo criterio que con el resto de mandos. */
+  html.lauds-cargado .barra-estrellas { display: none; }
+  html.lauds-cargado .barra-der { gap: 0; }
+  html.lauds-cargado .barra-der .volumen, html.lauds-cargado .barra-der #b-cola { display: none; }
+  html.lauds-cargado #b-expand { display: none; }
+  html.lauds-cargado .barra-movil { display: flex; align-items: center; gap: 2px; }
+  html.lauds-cargado .barra-movil .mando { width: 44px; height: 44px; }
+  html.lauds-cargado .barra-movil .mando svg { width: 20px; height: 20px; }
+  html.lauds-cargado .barra-movil .mando-play { width: 44px; height: 44px; }
+  html.lauds-cargado .barra-movil .mando-play svg { width: 16px; height: 16px; }
+  /* un filete de progreso en el borde superior de la barra */
+  html.lauds-cargado .barra-progreso {
+    display: block;
+    position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: var(--ember); width: 0; transition: width .2s linear;
+  }
+  html.lauds-cargado .barra { position: relative; }
+
+  html.lauds-cargado .panel { width: 100%; }
+
+  /* Favoritos: el cartel pasa a dos filas —abanico arriba, texto y play
+     debajo— para que el play no se separe del texto que lo explica. */
+  html.lauds-activo .sesion { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; padding: 16px; }
+  html.lauds-activo .sesion-pilas { grid-column: 1 / -1; }
+  html.lauds-activo .sesion .play-grande { align-self: end; }
+  html.lauds-activo .cintas { grid-template-columns: 1fr; }
+  html.lauds-activo .espectros { grid-template-columns: 1fr; }
+  html.lauds-activo .hero-mosaico { width: 168px; height: 168px; }
+  html.lauds-activo .doc-side { width: 42vw; min-width: 150px; }
+}
+
+/* --------------------------------------------- huecos seguros (notch e inicio)
+ *
+ * Con la barra de estado translúcida el contenido empieza pegado al techo de la
+ * pantalla, debajo de la hora y la batería. Y abajo está la raya del indicador
+ * de inicio, que se come los últimos milímetros. Se le devuelve a cada zona su
+ * aire con env(), que vale 0 en cualquier sitio donde no haga falta. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  html.lauds-cargado .app {
+    grid-template-rows: 1fr calc(var(--bar) + env(safe-area-inset-bottom));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  html.lauds-cargado .barra { padding-bottom: env(safe-area-inset-bottom); }
+  /* El hueco de arriba lo pone la cabecera; el cajón abierto la tapa. */
+
+  html.lauds-cargado .panel { bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
+  html.lauds-cargado .escenario {
+    bottom: calc(var(--bar) + env(safe-area-inset-bottom));
+    padding-top: env(safe-area-inset-top);
+  }
+  /* Con el escenario abierto --bar es 0, así que llega hasta abajo del todo y
+     el hueco del indicador de inicio lo pone él. */
+  html.lauds-cargado .app.con-escenario .escenario { padding-bottom: env(safe-area-inset-bottom); }
+  html.lauds-cargado .tostadas, html.lauds-cargado #toasts { bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 18px); }
+}
+
+@media (hover: none) {
+  /* sin ratón no hay «pasar por encima»: lo que se revela al hover, siempre */
+  html.lauds-activo .tarjeta-play { opacity: 1; translate: 0 0; }
+  html.lauds-activo .pista-acc button { opacity: 1; }
+  html.lauds-cargado .cola-x { opacity: 1; }
+  html.lauds-cargado .pista-barra .tirador, html.lauds-cargado .vol-barra .tirador { opacity: 1; }
+  html.lauds-activo .pista:hover .pista-n .n { opacity: 1; }
+  html.lauds-activo .pista:hover .pista-n .go { display: none; }
+}
+
+
+/* -------------------------------------------- revisión de metadatos (doctor) */
+
+html.lauds-activo .doc-anfitrion {
+  height: 100%; min-height: 0; padding: 0;
+  display: flex; flex-direction: column;
+}
+html.lauds-activo .doc-panel {
+  flex: 1 1 auto; height: 100%; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; background: var(--ink-0);
+  overflow: hidden;
+}
+html.lauds-activo .doc-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-bottom: 1px solid var(--rule); flex-shrink: 0;
+}
+html.lauds-activo .doc-title { display: flex; align-items: center; gap: 9px; font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+html.lauds-activo .doc-title svg { width: 17px; height: 17px; color: var(--ember-texto); }
+html.lauds-activo .doc-sub { color: var(--paper-4); font-size: 12px; }
+html.lauds-activo .doc-body { flex: 1; display: flex; min-height: 0; }
+html.lauds-activo .doc-side { width: 258px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid var(--rule); padding: 8px; }
+html.lauds-activo .doc-cat {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 10px; border-radius: var(--r-sm); text-align: left;
+  color: var(--paper-2); font-size: 12px; transition: background .12s, color .12s;
+}
+html.lauds-activo .doc-cat:hover { background: color-mix(in srgb, var(--paper) 5%, transparent); color: var(--paper); }
+html.lauds-activo .doc-cat.on { background: var(--ember-soft); color: var(--ember-texto); font-weight: 500; }
+html.lauds-activo .doc-cat-t { flex: 1; min-width: 0; }
+html.lauds-activo .doc-cat-n { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--paper-4); background: var(--ink-2); border-radius: var(--r-sm); padding: 1px 7px; }
+html.lauds-activo .doc-cat.on .doc-cat-n { background: color-mix(in srgb, var(--ember) 20%, transparent); color: var(--ember-texto); }
+html.lauds-activo .doc-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+html.lauds-activo .doc-toolbar { padding: 12px 18px 10px; border-bottom: 1px solid var(--rule); flex-shrink: 0; }
+html.lauds-activo .doc-ayuda { color: var(--paper-2); font-size: 12px; margin-bottom: 9px; line-height: 1.45; }
+html.lauds-activo .doc-acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html.lauds-activo .doc-acciones .chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px;
+  border-radius: var(--r-sm); background: var(--ink-2); color: var(--paper-2); font-size: 12px;
+  transition: background .12s, color .12s;
+}
+html.lauds-activo .doc-acciones .chip:hover { background: var(--ink-3); color: var(--paper); }
+html.lauds-activo .doc-acciones .toolbar-sep { width: 1px; height: 18px; background: var(--rule-2); margin: 0 4px; }
+html.lauds-activo .doc-list { flex: 1; overflow: auto; position: relative; outline: none; }
+html.lauds-activo .doc-row {
+  position: absolute; left: 0; top: 0; width: 100%;
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px;
+}
+html.lauds-activo .doc-row:hover { background: color-mix(in srgb, var(--paper) 3.5%, transparent); }
+html.lauds-activo .doc-row.doc-grupo { background: var(--ink-1); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+html.lauds-activo .doc-row.doc-grupo .doc-ctx { color: var(--paper); font-weight: 500; font-size: 12px; }
+html.lauds-activo .doc-chk { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
+html.lauds-activo .doc-chk input { width: 15px; height: 15px; accent-color: var(--ember); cursor: pointer; }
+html.lauds-activo .doc-cel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+html.lauds-activo .doc-ctx { font-size: 12px; color: var(--paper-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .doc-cambio { display: flex; align-items: center; gap: 8px; min-width: 0; }
+html.lauds-activo .doc-antes { flex: 0 1 42%; min-width: 0; font-size: 12px; color: var(--paper-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-activo .doc-antes.doc-sin-valor { color: var(--danger-texto); font-style: italic; }
+html.lauds-activo .doc-flecha { color: var(--paper-4); font-size: 12px; flex-shrink: 0; }
+html.lauds-activo .doc-nuevo {
+  flex: 1 1 45%; min-width: 0; height: 26px; padding: 0 9px;
+  background: var(--ink-1); border: 1px solid transparent; border-radius: var(--r-sm);
+  font-size: 12px; transition: border-color .12s, background .12s;
+}
+html.lauds-activo .doc-nuevo:hover { background: var(--ink-2); }
+html.lauds-activo .doc-nuevo:focus { border-color: var(--ember); background: var(--ink-2); outline: none; }
+html.lauds-activo .doc-nuevo.igual { color: var(--paper-4); }
+html.lauds-activo .doc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 11px 18px; border-top: 1px solid var(--rule); flex-shrink: 0;
+}
+html.lauds-activo .doc-foot-info { color: var(--paper-2); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+html.lauds-activo .doc-foot-info b { color: var(--ember-texto); }
+html.lauds-activo .doc-vacio {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; justify-content: center; color: var(--paper-4); text-align: center; line-height: 1.5;
+}
+html.lauds-activo .doc-vacio svg { width: 32px; height: 32px; opacity: .5; color: var(--ok-texto); }
+
+
+/* ---------------------------------------------------------------- la letra
+ *
+ * La letra es un MODO del escenario, no una pantalla nueva: hereda su fondo
+ * teñido por el disco, su transporte y su gestión de Esc y de huecos seguros.
+ *
+ * Tres decisiones que la separan de una plantilla:
+ *
+ *  - Las líneas futuras se ven MÁS que las pasadas (34% contra 20%). Se lee
+ *    hacia delante: quien canta necesita el verso que viene, no el que se fue.
+ *  - El oro NO canta. --ember queda para los mandos; los versos van solo en
+ *    escala de tinta. Sobre un fondo que cambia de color con cada disco, un
+ *    verso dorado vibraría distinto en cada uno.
+ *  - La línea activa no crece ni engorda. Cambiar el peso
+ *    recompone el párrafo entero: el salto se nota más que lo que aporta.
+ */
+
+html.lauds-cargado .letra {
+  position: relative; height: 100%; max-height: 100%; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  opacity: 0; animation: letra-entra .26s var(--ease-out) .06s forwards;
+}
+@keyframes letra-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html.lauds-cargado .letra.saliendo { animation: letra-sale .16s var(--ease) forwards; }
+@keyframes letra-sale { to { opacity: 0; } }
+html.lauds-cargado .letra-in { max-width: 560px; padding: 40% 0 46%; }
+html.lauds-cargado .letra-in.corta { padding: 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+html.lauds-cargado .letra-l {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.22;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+  padding: 8px 14px 8px 0;
+  color: color-mix(in srgb, var(--paper) 34%, transparent);
+  transition: color .28s var(--ease);
+  cursor: pointer;
+  -webkit-user-select: text; user-select: text;
+}
+html.lauds-cargado .letra-l.pasada { color: color-mix(in srgb, var(--paper) 20%, transparent); }
+html.lauds-cargado .letra-l.activa { color: var(--paper); cursor: default; }
+html.lauds-cargado .letra-l:not(.activa):hover { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+/* Al arrastrar la barra de tiempo la letra se convierte en un mapa de la
+   canción: sin transiciones, para que siga al dedo. */
+html.lauds-cargado .letra.buscando .letra-l { transition: none; }
+
+/* Interludio: tres puntos que se llenan mientras no hay nada que cantar. */
+html.lauds-cargado .letra-hueco { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 0 0 2px; }
+html.lauds-cargado .letra-hueco i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 20%, transparent);
+  transition: background .3s var(--ease);
+}
+html.lauds-cargado .letra-hueco.activa { animation: hueco-respira 2.4s var(--ease) infinite alternate; }
+@keyframes hueco-respira { to { transform: scale(1.08); } }
+html.lauds-cargado .letra-hueco i.lleno { background: var(--paper-2); }
+html.lauds-cargado .letra-hueco i.ahora { background: color-mix(in srgb, var(--ember) 60%, transparent); }
+
+/* Texto plano: esto se lee, no se canta. Otro registro tipográfico entero. */
+html.lauds-cargado .letra.plana .letra-in { max-width: 520px; }
+html.lauds-cargado .letra-chip {
+  display: inline-block; margin-bottom: 18px;
+  font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--paper-4); border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 3px 9px;
+}
+html.lauds-cargado .letra-p {
+  font-family: var(--sans); font-size: 16px; font-weight: 700; line-height: 1.65;
+  color: var(--paper-2); cursor: text;
+}
+html.lauds-cargado .letra-p.blanco { height: 22px; }
+html.lauds-cargado .letra-fuente { margin-top: 30px; font-size: 12px; color: var(--paper-4); }
+
+/* Volver a la línea actual tras hacer scroll a mano. */
+html.lauds-cargado .letra-volver {
+  position: absolute; bottom: 18px; left: 50%; translate: -50% 0; z-index: 3;
+  font-size: 12px; font-weight: 500; color: var(--paper);
+  background: color-mix(in srgb, var(--ink-3) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 7px 14px;
+  animation: chip-entra .18s var(--ease-out);
+}
+@keyframes chip-entra { from { opacity: 0; transform: translateY(8px); } }
+
+html.lauds-cargado .letra .nada { padding: 0; height: 100%; }
+html.lauds-cargado .letra .nada b { color: var(--paper-2); font-weight: 500; display: block; }
+html.lauds-cargado .letra .nada .pista-menor { font-size: 12px; color: var(--paper-4); }
+
+/* Traducción (tarea 118). Con la traducción disponible la caja deja de
+ * desplazarse: cabecera fija arriba y debajo un rollo, que es el que se
+ * desplaza y lleva la máscara. Sin traducción pintada la letra es la de
+ * siempre; con ella (.bilingue), dos columnas si la caja da para ello y, si
+ * no, la traducción debajo de cada verso. */
+html.lauds-cargado .letra.con-trad {
+  --letra-cols: minmax(0, 6fr) minmax(0, 5fr);
+  --letra-entre: 40px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  -webkit-mask-image: none; mask-image: none;
+  container: letra / inline-size;
+}
+html.lauds-cargado .letra-rollo {
+  position: relative;               /* offsetParent de las filas: llevarA mide contra él */
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 104px), transparent);
+}
+html.lauds-cargado .letra.con-trad.bilingue .letra-in { max-width: 1080px; }
+html.lauds-cargado .letra.con-trad.bilingue .letra-in[aria-busy="true"] .letra-t { opacity: .5; }
+
+html.lauds-cargado .letra-trad-cab {
+  flex: 0 0 auto; max-width: 1080px; height: 52px; padding-bottom: 8px;
+  display: grid; grid-template-columns: var(--letra-cols); column-gap: var(--letra-entre);
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+html.lauds-cargado .letra-trad-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html.lauds-cargado .letra-trad-origen {
+  min-width: 0; line-height: 15px;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--paper-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.lauds-cargado .letra-trad-origen.dudoso { color: var(--paper-3); }
+html.lauds-cargado .letra-trad-estado {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 18px;
+  font-size: 12px; line-height: 18px; font-weight: 500; color: var(--paper-2);
+}
+html.lauds-cargado .letra-trad-msg { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lauds-cargado .letra-trad-estado[data-estado="traduciendo"]::before {
+  content: ''; flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  border-top-color: var(--ember);
+  animation: girar .7s linear infinite;
+}
+html.lauds-cargado .letra-trad-estado[data-estado="error"]::before {
+  content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--danger);
+}
+html.lauds-cargado .letra-trad-reintentar {
+  position: relative; flex-shrink: 0;
+  font-weight: 500; color: var(--paper);
+  text-decoration: underline 1px var(--ember); text-underline-offset: 3px;
+}
+/* Zona de acierto de 44 px de alto sin mover la línea. */
+html.lauds-cargado .letra-trad-reintentar::after { content: ''; position: absolute; inset: -13px -8px; }
+html.lauds-cargado .letra-trad-reintentar:hover { text-decoration-thickness: 2px; }
+html.lauds-cargado .letra-trad-reintentar:active { color: var(--ember-texto-2); }
+html.lauds-cargado .letra-trad-mandos { display: flex; align-items: center; min-width: 0; }
+html.lauds-cargado .letra-trad-destino.campo-select { height: 36px; max-width: 168px; }
+@media (pointer: coarse) { html.lauds-cargado .letra-trad-destino.campo-select { height: 44px; } }
+
+html.lauds-cargado .letra.con-trad:not(.bilingue) .letra-t { display: none; }
+html.lauds-cargado .letra-t {
+  font-family: var(--sans);
+  font-weight: 400; font-size: 20px; line-height: 1.4; letter-spacing: 0;
+}
+html.lauds-cargado .letra-l.activa .letra-t { color: var(--paper-2); }
+html.lauds-cargado .letra.con-trad .letra-p .letra-t {
+  font-size: 16px; line-height: 1.65;
+  color: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+html.lauds-cargado .letra.bilingue .letra-t:not(:empty) { animation: letra-t-entra .24s var(--ease-out); }
+@keyframes letra-t-entra { from { opacity: 0; } }
+
+@container letra (min-width: 600px) {
+  html.lauds-cargado .letra.bilingue .letra-l, html.lauds-cargado .letra.bilingue .letra-p:not(.blanco) {
+    display: grid; grid-template-columns: var(--letra-cols); column-gap: var(--letra-entre);
+    align-items: baseline;
+  }
+  html.lauds-cargado .letra.bilingue .letra-l { font-size: 20px; padding-right: 0; }
+}
+@container letra (max-width: 599.98px) {
+  html.lauds-cargado .letra-trad-cab { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  html.lauds-cargado .letra.bilingue .letra-o, html.lauds-cargado .letra.bilingue .letra-t { display: block; }
+  html.lauds-cargado .letra.bilingue .letra-t:empty { display: none; }
+  html.lauds-cargado .letra.bilingue .letra-l .letra-t { font-size: 16px; margin-top: 3px; }
+  html.lauds-cargado .letra.bilingue .letra-p:not(.blanco) { padding-bottom: 8px; }
+  /* Estrecho: el error se queda en el punto rojo y «Reintentar»; el mensaje
+     sigue en la región viva para el lector de pantalla. */
+  html.lauds-cargado .letra-trad-estado[data-estado="error"] .letra-trad-msg {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  /* En el móvil la ficha se encoge a una cabecera de una línea: la letra manda. */
+  html.lauds-cargado .letra-cab {
+    display: flex; align-items: center; gap: 11px; height: 56px; flex-shrink: 0;
+  }
+  html.lauds-cargado .letra-cab img { width: 40px; height: 40px; border-radius: var(--r-xs); object-fit: cover; background: var(--ink-2); }
+  html.lauds-cargado .letra-cab .t { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.lauds-cargado .letra-cab .a { font-size: 12px; color: var(--paper-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.lauds-cargado .letra-l { font-size: 20px; line-height: 1.24; }
+  html.lauds-cargado .letra-in { padding: 36% 0 44%; }
+}
+html.lauds-cargado .letra-cab { display: none; }
+@media (max-width: 900px) { html.lauds-cargado .escenario.modo-letra .letra-cab { display: flex; } }
+
+/* la barra de reproducción ocupa la segunda fila de la retícula del armazón */
+html.lauds-cargado #barra { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 479px) { html.lauds-cargado .acciones .rail-tabs { flex-wrap: wrap; } }

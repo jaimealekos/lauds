@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lauds</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a0c12">
+<script>
+// Día o noche antes de pintar, para que no se vea un destello del otro modo. Igual que js/apariencia.js.
+(function () {
+  var elegida = localStorage.getItem('lauds.apariencia');
+  var dia = elegida === 'dia' || (elegida !== 'noche' && matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.dataset.mode = dia ? 'day' : 'night';
+  document.querySelector('meta[name="theme-color"]').content = dia ? '#f2f0e9' : '#0a0c12';
+})();
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Todos los módulos a la vez: sin esto llegan en oleadas (armazón → vistas → datos). Al añadir un módulo, añadirlo aquí. -->
+<link rel="modulepreload" href="/js/api.js">
+<link rel="modulepreload" href="/js/apariencia.js">
+<link rel="modulepreload" href="/js/armazon.js">
+<link rel="modulepreload" href="/js/formato.js">
+<link rel="modulepreload" href="/js/graficas.js">
+<link rel="modulepreload" href="/js/fuente-compartida.js">
+<link rel="modulepreload" href="/js/lauds.js">
+<link rel="modulepreload" href="/js/huecos.js">
+<link rel="modulepreload" href="/js/instantanea.js">
+<link rel="modulepreload" href="/js/modos.js">
+<link rel="modulepreload" href="/js/cambio-menu.js">
+<link rel="modulepreload" href="/js/pieza-modo.js">
+<link rel="modulepreload" href="/js/pestanas.js">
+<link rel="modulepreload" href="/js/web-nueva.js">
+<link rel="modulepreload" href="/js/modulos.js">
+<link rel="modulepreload" href="/js/galerias.js">
+<link rel="modulepreload" href="/js/rutas.js">
+<link rel="modulepreload" href="/js/textos.js">
+<link rel="modulepreload" href="/js/vidriera.js">
+<link rel="modulepreload" href="/js/virtual.js">
+<link rel="modulepreload" href="/js/vistas/ajustes.js">
+<link rel="modulepreload" href="/js/vistas/comun.js">
+<link rel="modulepreload" href="/js/vistas/estado.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/almacen.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/buscar.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/indices.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/normalizar.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/paquetes.js">
+<link rel="modulepreload" href="/biblioteca/js/datos/troceo.js">
+<link rel="modulepreload" href="/biblioteca/js/portada.js">
+<link rel="modulepreload" href="/biblioteca/js/publico.js">
+<link rel="modulepreload" href="/biblioteca/js/rutas.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/biblioteca.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/borrados.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/busqueda.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/duplicado.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/ficha.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/musica.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/salud.js">
+<link rel="modulepreload" href="/biblioteca/js/vistas/serie.js">
+<link rel="modulepreload" href="/biblioteca/modulo.js">
+<link rel="modulepreload" href="/scriptorium/js/computo.js">
+<link rel="modulepreload" href="/scriptorium/js/exentos.js">
+<link rel="modulepreload" href="/scriptorium/js/ficha.js">
+<link rel="modulepreload" href="/scriptorium/js/rutas.js">
+<link rel="modulepreload" href="/scriptorium/js/vistas/compresion.js">
+<link rel="modulepreload" href="/scriptorium/modulo.js">
+<link rel="modulepreload" href="/vespers/modulo.js">
+<link rel="modulepreload" href="/vigilia/js/estadisticas/graficas.js">
+<link rel="modulepreload" href="/vigilia/js/estadisticas/ideas.js">
+<link rel="modulepreload" href="/vigilia/js/estadisticas/piezas.js">
+<link rel="modulepreload" href="/vigilia/js/estadisticas/secciones.js">
+<link rel="modulepreload" href="/vigilia/js/ficha.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/capacidades.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/controles.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/linea.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/menus.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/progreso.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/sesion.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/subtitulos.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/util.js">
+<link rel="modulepreload" href="/vigilia/js/reproductor/vtt.js">
+<link rel="modulepreload" href="/vigilia/js/rutas.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/cine.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/estadisticas.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/inicio.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/persona.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/reproductor.js">
+<link rel="modulepreload" href="/vigilia/js/vistas/titulo.js">
+<link rel="modulepreload" href="/vigilia/modulo.js">
+<script>
+// Adelanta la bajada de los paquetes «top» del manifiesto guardado mientras se cargan los módulos.
+// almacen.js recoge cada respuesta una sola vez (tomarPrecarga); si algo falla aquí, pide el paquete como siempre.
+(function () {
+  var precarga = new Map();
+  window.__bibPrecarga = precarga;
+  var manifiesto;
+  try {
+    manifiesto = JSON.parse(localStorage.getItem('bibliotecario.manifiesto'));
+  } catch (error) {
+    console.warn('Precarga de paquetes descartada: manifiesto guardado ilegible', error);
+    return;
+  }
+  if (!manifiesto || !Array.isArray(manifiesto.libraries)) return;
+  manifiesto.libraries.forEach(function (biblioteca) {
+    (Array.isArray(biblioteca.top) ? biblioteca.top : []).forEach(function (ref) {
+      if (!ref || typeof ref.hash !== 'string' || precarga.has(ref.hash)) return;
+      precarga.set(ref.hash, fetch('/api/biblioteca/sync/chunk/' + ref.hash).catch(function () { return null; }));
+    });
+  });
+})();
+</script>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/vidriera.css">
+<link rel="stylesheet" href="/css/vistas.css">
+<link rel="stylesheet" href="/css/reproductor.css">
+<link rel="stylesheet" href="/css/estadisticas.css">
+<style>
+/* Fondo del modo elegido mientras llega app.css, que lleva el resto. */
+html { background: #0a0c12; }
+html[data-mode="day"] { background: #f2f0e9; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#vista-in" data-i18n="core.index.saltar">Saltar al contenido</a>
+<header class="cabecera">
+  <!-- Copia exacta de marca/titulo.svg. -->
+  <h1 class="titulo-app"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -714 3072.5 728" role="img" aria-label="lauds" fill="currentColor" overflow="visible"><svg x="0" y="-714" width="579.5" height="714" viewBox="16 3.72 96 118.28"><path fill="var(--vidrio-cielo)" d="M22 118V73L43 44H85L106 73V118Z"/><path fill="var(--vidrio-alba)" stroke="var(--marca-plomo)" stroke-width="3" stroke-linejoin="round" d="M22 118V78A58 58 0 0 1 106 78V118Z"/><path fill="var(--vidrio-horizonte)" stroke="var(--marca-plomo)" stroke-width="3" stroke-linejoin="round" d="M22 118V104.9A44 44 0 0 1 106 104.9V118Z"/><path fill="var(--vidrio-sol)" stroke="var(--marca-plomo)" stroke-width="3" stroke-linejoin="round" d="M34 118A30 30 0 0 1 94 118Z"/><path fill="none" stroke="var(--marca-junta)" stroke-width="4" d="M50.54 69.58L50.89 67.97L51.12 66.24L51.04 64.57L50.8 62.92L50.39 61.3L49.82 59.7L49.09 58.12L48.2 56.56L47.14 55.03L45.92 53.52L44.54 52.03L43 50.56L41.46 52.03L40.08 53.52L38.86 55.03L37.8 56.56L36.91 58.12L36.18 59.7L35.61 61.3L35.2 62.92L34.96 64.57L34.88 66.24L35.11 67.97L35.46 69.58L35.62 70.04L34.61 70.28L33.43 70.77L32.35 71.43L31.38 72.26L30.55 73.23L29.89 74.31L29.4 75.49L29.1 76.73L29 78L29 110L57 110L57 78L56.9 76.73L56.6 75.49L56.11 74.31L55.45 73.23L54.62 72.26L53.65 71.43L52.57 70.77L51.39 70.28L50.38 70.04ZM92.54 69.58L92.89 67.97L93.12 66.24L93.04 64.57L92.8 62.92L92.39 61.3L91.82 59.7L91.09 58.12L90.2 56.56L89.14 55.03L87.92 53.52L86.54 52.03L85 50.56L83.46 52.03L82.08 53.52L80.86 55.03L79.8 56.56L78.91 58.12L78.18 59.7L77.61 61.3L77.2 62.92L76.96 64.57L76.88 66.24L77.11 67.97L77.46 69.58L77.62 70.04L76.61 70.28L75.43 70.77L74.35 71.43L73.38 72.26L72.55 73.23L71.89 74.31L71.4 75.49L71.1 76.73L71 78L71 110L99 110L99 78L98.9 76.73L98.6 75.49L98.11 74.31L97.45 73.23L96.62 72.26L95.65 71.43L94.57 70.77L93.39 70.28L92.38 70.04Z"/><path fill="var(--vidrio-cruz)" d="M59 13H69V24H81V34H69V64H59V34H47V24H59Z"/><path fill="currentColor" fill-rule="evenodd" d="M16 122V73A74 74 0 0 1 64 3.72A74 74 0 0 1 112 73V122ZM59 13H69V24H81V34H69V64H59V34H47V24H59ZM50.54 69.58L50.89 67.97L51.12 66.24L51.04 64.57L50.8 62.92L50.39 61.3L49.82 59.7L49.09 58.12L48.2 56.56L47.14 55.03L45.92 53.52L44.54 52.03L43 50.56L41.46 52.03L40.08 53.52L38.86 55.03L37.8 56.56L36.91 58.12L36.18 59.7L35.61 61.3L35.2 62.92L34.96 64.57L34.88 66.24L35.11 67.97L35.46 69.58L35.62 70.04L34.61 70.28L33.43 70.77L32.35 71.43L31.38 72.26L30.55 73.23L29.89 74.31L29.4 75.49L29.1 76.73L29 78L29 110L57 110L57 78L56.9 76.73L56.6 75.49L56.11 74.31L55.45 73.23L54.62 72.26L53.65 71.43L52.57 70.77L51.39 70.28L50.38 70.04ZM92.54 69.58L92.89 67.97L93.12 66.24L93.04 64.57L92.8 62.92L92.39 61.3L91.82 59.7L91.09 58.12L90.2 56.56L89.14 55.03L87.92 53.52L86.54 52.03L85 50.56L83.46 52.03L82.08 53.52L80.86 55.03L79.8 56.56L78.91 58.12L78.18 59.7L77.61 61.3L77.2 62.92L76.96 64.57L76.88 66.24L77.11 67.97L77.46 69.58L77.62 70.04L76.61 70.28L75.43 70.77L74.35 71.43L73.38 72.26L72.55 73.23L71.89 74.31L71.4 75.49L71.1 76.73L71 78L71 110L99 110L99 78L98.9 76.73L98.6 75.49L98.11 74.31L97.45 73.23L96.62 72.26L95.65 71.43L94.57 70.77L93.39 70.28L92.38 70.04Z"/></svg><path d="M737.5 -714H879.5V0H737.5ZM1268.5 -253Q1252.5 -239 1206 -232Q1159.5 -225 1134.5 -220Q1109.5 -215 1088 -199Q1066.5 -183 1066.5 -147Q1066.5 -110 1090 -95.5Q1113.5 -81 1153.5 -81Q1224.5 -81 1246.5 -119Q1268.5 -157 1268.5 -200ZM940.5 -358Q940.5 -449 1011.5 -490Q1082.5 -531 1183.5 -531Q1279.5 -531 1345 -499.5Q1410.5 -468 1410.5 -384V-115Q1410.5 -77 1415 -46Q1419.5 -15 1428.5 0H1284.5Q1279.5 -17 1277 -27Q1274.5 -37 1274.5 -50Q1243.5 -18 1197 -2Q1150.5 14 1100.5 14Q1021.5 14 973 -25Q924.5 -64 924.5 -141Q924.5 -220 972 -253.5Q1019.5 -287 1089 -296.5Q1158.5 -306 1217.5 -315Q1268.5 -328 1268.5 -366Q1268.5 -408 1245 -422Q1221.5 -436 1176.5 -436Q1134.5 -436 1110.5 -417Q1086.5 -398 1082.5 -358ZM1960.5 0H1825.5V-72Q1796.5 -29 1754.5 -7.5Q1712.5 14 1664.5 14Q1557.5 14 1516.5 -40Q1475.5 -94 1475.5 -199V-517H1617.5V-225Q1617.5 -98 1708.5 -98Q1767.5 -98 1793 -132.5Q1818.5 -167 1818.5 -246V-517H1960.5ZM2392.5 -66Q2367.5 -25 2326 -5.5Q2284.5 14 2233.5 14Q2123.5 14 2062.5 -67Q2001.5 -148 2001.5 -263Q2001.5 -375 2061.5 -453Q2121.5 -531 2230.5 -531Q2277.5 -531 2319 -511.5Q2360.5 -492 2384.5 -454H2385.5V-714H2527.5V0H2392.5ZM2268.5 -424Q2203.5 -424 2173.5 -377Q2143.5 -330 2143.5 -259Q2143.5 -191 2175 -142Q2206.5 -93 2268.5 -93Q2333.5 -93 2362 -140Q2390.5 -187 2390.5 -260Q2390.5 -331 2361.5 -377.5Q2332.5 -424 2268.5 -424ZM2699.5 -168Q2699.5 -124 2730.5 -102.5Q2761.5 -81 2808.5 -81Q2845.5 -81 2873.5 -96.5Q2901.5 -112 2901.5 -147Q2901.5 -192 2782.5 -218Q2663.5 -244 2620 -273Q2576.5 -302 2576.5 -365Q2576.5 -455 2641 -493Q2705.5 -531 2801.5 -531Q2897.5 -531 2959.5 -493Q3021.5 -455 3029.5 -366H2894.5Q2894.5 -404 2867.5 -420Q2840.5 -436 2797.5 -436Q2765.5 -436 2742 -426Q2718.5 -416 2718.5 -388Q2718.5 -355 2747.5 -345Q2776.5 -335 2867 -314Q2957.5 -293 3000.5 -262.5Q3043.5 -232 3043.5 -166Q3043.5 -71 2976 -28.5Q2908.5 14 2807.5 14Q2704.5 14 2634.5 -29.5Q2564.5 -73 2564.5 -168Z"/></svg></h1>
+  <div id="modos" class="modos"></div>
+</header>
+<div id="app" class="app" hidden>
+  <aside class="rail" id="rail" aria-label="Navegación" data-i18n-aria-label="core.index.navegacion"></aside>
+
+  <main class="centro">
+    <header class="top" id="top">
+      <div class="top-fila">
+        <button class="menu-movil" id="menu-movil" type="button" aria-label="Mostrar bibliotecas" data-i18n-aria-label="core.index.mostrar_bibliotecas" aria-expanded="false"></button>
+        <div class="top-hist">
+          <button id="atras" type="button" title="Atrás" data-i18n-title="core.index.atras" aria-label="Atrás" data-i18n-aria-label="core.index.atras" disabled></button>
+          <button id="adelante" type="button" title="Adelante" data-i18n-title="core.index.adelante" aria-label="Adelante" data-i18n-aria-label="core.index.adelante" disabled></button>
+        </div>
+        <div class="buscador" id="buscador">
+          <span class="lupa"></span>
+          <input id="q" type="search" placeholder="Buscar títulos, personas o ficheros…" data-i18n-placeholder="core.index.buscador_placeholder" aria-label="Buscar" data-i18n-aria-label="core.index.buscar" autocomplete="off" spellcheck="false">
+          <kbd class="q-esc" id="q-atajo">/</kbd>
+        </div>
+        <input class="tam-rejilla" type="range" min="112" max="240" step="4" value="158" id="tam-tarjeta" aria-label="Tamaño de las portadas" data-i18n-aria-label="core.index.tamano_portadas" title="Tamaño de las portadas" data-i18n-title="core.index.tamano_portadas">
+      </div>
+      <div class="top-fila top-herramientas">
+        <div class="migas" id="migas"></div>
+        <div class="controles-vista" id="controles-vista" hidden>
+          <div class="conmutador" id="conmutador" role="group" aria-label="Vista" data-i18n-aria-label="core.index.vista">
+            <button type="button" data-vista="rejilla" aria-label="Mostrar como rejilla" data-i18n-aria-label="core.index.mostrar_rejilla" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.9"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.9"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.9"/><rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.9"/></svg></button>
+            <button type="button" data-vista="lista" aria-label="Mostrar como lista" data-i18n-aria-label="core.index.mostrar_lista" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          </div>
+          <button type="button" class="accion btn-orden" id="btn-orden" aria-haspopup="menu" aria-expanded="false" data-i18n="core.index.orden">Título ↑</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="vista" id="vista" tabindex="-1">
+      <div class="vista-in" id="vista-in" tabindex="-1"></div>
+    </div>
+  </main>
+
+  <div id="persistente" class="persistente"></div>
+
+  <div class="velo" id="velo" hidden></div>
+  <div class="tostadas" id="tostadas" role="status" aria-live="polite"></div>
+</div>
+
+<div id="arranque" class="arranque">
+  <div class="arranque-in">
+    <div class="arranque-msg" data-i18n="core.index.cargando">Cargando…</div>
+  </div>
+</div>
+
+<script>
+// Instantánea de la última biblioteca (/js/instantanea.js): se pinta ya, antes de cargar los módulos,
+// si la ruta coincide y se abre desde arriba. lauds.js la quita al pintar la pantalla real, que es la misma.
+(function () {
+  var instantanea;
+  try {
+    instantanea = JSON.parse(localStorage.getItem('bibliotecario.instantanea'));
+  } catch (error) {
+    console.warn('Instantánea ilegible; se arranca sin ella', error);
+    return;
+  }
+  if (!instantanea || typeof instantanea.html !== 'string') return;
+  var ruta = location.pathname + location.search;
+  if (ruta !== '/' && ruta !== instantanea.ruta) return;
+  if (ruta === '/' && localStorage.getItem('lauds.modo') === 'musica') return;
+  var estado = history.state;
+  if (estado && estado.scroll > 0) return;
+  var copia = document.createElement('div');
+  copia.id = 'instantanea';
+  copia.className = 'app';
+  copia.inert = true;
+  copia.setAttribute('aria-hidden', 'true');
+  copia.innerHTML = instantanea.html;
+  if (instantanea.tamano > 0) document.documentElement.style.setProperty('--tam-tarjeta', instantanea.tamano + 'px');
+  document.getElementById('app').before(copia);
+  document.getElementById('arranque').hidden = true;
+  performance.mark('bib:instantanea-pintada');
+})();
+</script>
+<script type="module" src="/js/lauds.js"></script>
+</body>
+</html>

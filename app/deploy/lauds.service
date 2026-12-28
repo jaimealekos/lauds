@@ -1,0 +1,21 @@
+[Unit]
+Description=lauds (núcleo y módulos: biblioteca, vigilia, scriptorium, vespers y música)
+# Después de Plex (paquete de DSM, en syno-low-priority-packages.target del
+# arranque): así lauds no abre su base antes que él y no le crea el -wal ni el
+# -shm a nombre de usuario. Sin
+# Wants= ni Requires=: lauds no debe arrancar Plex. La defensa de verdad es la
+# guarda de plexsource, que no lee la base si falta el -wal o el -shm.
+After=network-online.target pkgctl-PlexMediaServer.service
+
+[Service]
+Type=simple
+User=usuario
+WorkingDirectory=/volume1/apps/lauds
+ExecStart=/volume1/apps/lauds/lauds servir -config /volume1/apps/lauds/lauds.json
+Restart=on-failure
+RestartSec=10
+# Margen de descriptores para la red de pares de Soulseek de lauds.
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,51 @@
+name: lauds-motores
+
+services:
+  descargas:
+    image: lauds-motores:latest
+    network_mode: host
+    user: "1026:100"
+    restart: unless-stopped
+    working_dir: /app/descargas
+    command: ["python3", "-m", "orxata"]
+    environment:
+      ORXATA_CONFIG: /volume1/apps/lauds/datos/vespers/config.toml
+    volumes:
+      - /volume1/apps/lauds/datos/vespers:/volume1/apps/lauds/datos/vespers:rw
+      - /volume1/media:/volume1/media:rw
+      - /volume2/media2:/volume2/media2:ro
+
+  compresion:
+    image: lauds-motores:latest
+    network_mode: host
+    user: "1026:100"
+    restart: unless-stopped
+    working_dir: /app/compresion
+    command: ["nice", "-n", "10", "python3", "-m", "servicio"]
+    environment:
+      XDG_DATA_HOME: /volume1/apps/lauds/datos/scriptorium/datos
+      COMPRESION_SONDAS: /volume1/apps/lauds/datos/scriptorium/sondas
+      COMPRESION_RAICES: /volume1/media:/volume2/media2
+      COMPRESION_ESTACION: /volume1/apps/lauds/datos/scriptorium/estacion.json
+      COMPRESION_ESTACION_TOKEN: /volume1/apps/lauds/datos/scriptorium/estacion.token
+      COMPRESION_TRABAJO: /volume1/media/.bibliotecario/compresion/trabajo
+    volumes:
+      - /volume1/apps/lauds/datos/scriptorium:/volume1/apps/lauds/datos/scriptorium:rw
+      - /volume1/media:/volume1/media:rw
+      - /volume2/media2:/volume2/media2:rw
+
+  reproduccion:
+    image: lauds-motores:latest
+    network_mode: host
+    user: "1026:100"
+    restart: unless-stopped
+    working_dir: /app/reproduccion
+    command: ["python3", "-m", "reproduccion"]
+    environment:
+      REPRODUCCION_RAICES: /volume1/media:/volume2/media2:/volume1/@appdata/ContainerManager/all_shares/media2
+      REPRODUCCION_CACHE: /volume1/apps/lauds/datos/vigilia/reproduccion/subtitulos
+    volumes:
+      - /volume1/apps/lauds/datos/vigilia/reproduccion:/volume1/apps/lauds/datos/vigilia/reproduccion:rw
+      - /volume1/media:/volume1/media:ro
+      - /volume2/media2:/volume2/media2:ro
+      - /volume1/@appdata/ContainerManager/all_shares/media2:/volume1/@appdata/ContainerManager/all_shares/media2:ro

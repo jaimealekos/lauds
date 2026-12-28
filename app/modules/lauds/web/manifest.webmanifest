@@ -1,0 +1,21 @@
+{
+  "name": "lauds",
+  "short_name": "lauds",
+  "description": "Web player for your Plex music libraries",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/lauds/",
+  "scope": "/",
+  "id": "/lauds/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0c12",
+  "theme_color": "#0a0c12",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "/lauds/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/lauds/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/lauds/icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/lauds/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

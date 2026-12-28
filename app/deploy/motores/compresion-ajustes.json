@@ -1,0 +1,10 @@
+{
+  "rutas": {
+    "ffmpeg": "/opt/ffmpeg/bin/ffmpeg",
+    "ffprobe": "/opt/ffmpeg/bin/ffprobe",
+    "trabajo": "/volume1/apps/lauds/datos/scriptorium/trabajo"
+  },
+  "plex": {
+    "usar": false
+  }
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="static/js/apariencia.js"></script>
+  <title>orxata</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a63c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12l-1.6 15.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8z'/%3E%3Cpath d='M6.6 9.5h10.8'/%3E%3Cpath d='M13 4l2.5-2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 4h12l-1.6 15.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8z"/><path d="M6.6 9.5h10.8"/><path d="M13 4l2.5-2.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16.5c.6-1.6 1.6-2.4 3-2.4s2.4.8 3 2.4"/><path d="M14 10h4M14 14h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.75" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.75" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/></symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24"><circle cx="5.5" cy="18.5" r="1.5" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3 21 21"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"/><path d="M21 12a9 9 0 0 0-9-9"/></symbol>
+  </svg>
+
+  <a class="skip-btn sr-only" href="#view">Saltar a la lista</a>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#/" aria-label="orxata, ir a la lista">
+      <svg class="i i-logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="brand-text">orxata</span>
+    </a>
+    <nav class="mainnav" aria-label="Torrents y búsqueda">
+      <a href="#/lista/descargando" data-nav="descargando"><span class="mainnav-label">Descargando</span><span class="counter" data-count="descargando">–</span></a>
+      <a href="#/lista/descargado" data-nav="descargado"><span class="mainnav-label">Descargado</span><span class="counter" data-count="descargado">–</span></a>
+      <a href="#/lista/compartiendo" data-nav="compartiendo"><span class="mainnav-label">Compartiendo</span><span class="counter" data-count="compartiendo">–</span></a>
+      <a href="#/lista/errores" data-nav="errores"><span class="mainnav-label">Errores</span><span class="counter" data-count="errores">–</span></a>
+      <span class="mainnav-sep" aria-hidden="true"></span>
+      <a href="#/buscar" data-nav="buscar">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="mainnav-label">Buscar</span>
+      </a>
+    </nav>
+    <div class="speeds" role="group" aria-label="Velocidad total" aria-live="off" title="Bajada / subida totales">
+      <span class="speed"><svg class="i i-sm down" aria-hidden="true"><use href="#i-down"/></svg><output class="num" id="speed-down">—</output></span>
+      <span class="speed"><svg class="i i-sm up" aria-hidden="true"><use href="#i-up"/></svg><output class="num" id="speed-up">—</output></span>
+    </div>
+    <nav class="topnav" aria-label="Secciones">
+      <a href="#/estadisticas" data-nav="estadisticas" aria-label="Estadísticas" title="Estadísticas">
+        <svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span class="topnav-label">Estadísticas</span>
+      </a>
+      <a href="#/rss" data-nav="rss" aria-label="RSS" title="RSS">
+        <svg class="i" aria-hidden="true"><use href="#i-rss"/></svg><span class="topnav-label">RSS</span>
+      </a>
+      <a href="#/ajustes" data-nav="ajustes" aria-label="Ajustes" title="Ajustes">
+        <svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span class="topnav-label">Ajustes</span>
+      </a>
+      <button type="button" id="nav-keys" aria-haspopup="dialog" aria-label="Atajos de teclado" title="Atajos de teclado">
+        <svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>
+      </button>
+      <button type="button" id="nav-logout" aria-label="Cerrar sesión" title="Cerrar sesión" hidden>
+        <svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span class="topnav-label">Cerrar sesión</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="band conn" id="conn" role="status" hidden>
+    <svg class="i spinner" aria-hidden="true"><use href="#i-spinner"/></svg>
+    <span id="conn-text">Sin conexión con el servidor. Reintentando…</span>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-secondary" id="conn-retry">Reintentar ahora</button>
+  </div>
+
+  <div class="band guard" id="guard" role="alert" hidden>
+    <svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>
+    <span id="guard-text"></span>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-secondary" id="guard-action">Ver afectados</button>
+  </div>
+
+  <main id="view" aria-busy="true"></main>
+
+  <aside id="details" class="details" role="dialog" aria-modal="false" aria-labelledby="details-title" hidden></aside>
+
+  <div id="selbar" class="selbar" role="toolbar" aria-label="Acciones de selección" hidden>
+    <span class="num" id="selbar-count">0 seleccionados</span>
+    <div class="spacer"></div>
+    <div class="selbar-actions" id="selbar-actions"></div>
+    <button type="button" class="icon-btn" id="selbar-clear" aria-label="Quitar selección" title="Quitar selección">
+      <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+
+  <div id="toasts" role="region" aria-label="Avisos" aria-live="polite"></div>
+
+  <div id="drop" class="drop" hidden>
+    <div class="drop-inner">
+      <svg class="i drop-icon" aria-hidden="true"><use href="#i-drop"/></svg>
+      <p>Suelta para añadir</p>
+    </div>
+  </div>
+
+  <dialog id="add" class="dialog" aria-labelledby="add-title">
+    <form id="add-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="add-title">Añadir torrents</h2>
+        <button type="button" class="icon-btn" id="add-close" aria-label="Cerrar" title="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog-body">
+        <section class="add-block">
+          <h3 class="add-block-title"><span class="step">1</span>Qué añadir</h3>
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Suelta ficheros .torrent o elige ficheros">
+            <svg class="i drop-icon" aria-hidden="true"><use href="#i-drop"/></svg>
+            <p>Suelta aquí ficheros .torrent o <button type="button" class="linklike" id="pick-files">elige ficheros</button></p>
+            <input type="file" id="file-input" accept=".torrent,application/x-bittorrent" multiple hidden>
+          </div>
+          <label class="field magnet-field" for="magnets"><span class="field-label">Magnets</span>
+            <textarea id="magnets" rows="3" placeholder="Pega aquí uno o varios magnets, uno por línea"></textarea>
+          </label>
+          <div class="row-end"><button type="button" class="btn btn-secondary" id="read-magnets" disabled>Leer magnets</button></div>
+          <div id="add-reading" class="reading" hidden><svg class="i i-sm spinner" aria-hidden="true"><use href="#i-spinner"/></svg><span id="add-reading-text"></span></div>
+          <ul id="add-errors" class="error-list" hidden></ul>
+        </section>
+        <section class="add-block" id="add-items-block" hidden>
+          <h3 class="add-block-title"><span class="step">2</span>Elementos (<span id="add-count">0</span>)</h3>
+          <ul id="add-items" class="add-items"></ul>
+        </section>
+        <section class="add-block">
+          <h3 class="add-block-title"><span class="step">3</span>Dónde</h3>
+          <div class="segmented" id="kind-seg" role="radiogroup" aria-label="Tipo de torrent">
+            <button type="button" role="radio" data-kind="compartir" aria-checked="false">Compartir</button>
+            <button type="button" role="radio" data-kind="puntual" aria-checked="true">Puntual</button>
+          </div>
+          <p id="kind-help" class="help"></p>
+          <div id="share-block" hidden>
+            <span class="field-label">Subcarpeta</span>
+            <div id="share-subs" class="chips"></div>
+            <p id="share-help" class="help"></p>
+          </div>
+          <div id="punctual-block">
+            <span class="field-label">Al terminar</span>
+            <label class="radio-line"><input type="radio" name="after" value="keep" checked> Dejarlo en puntual</label>
+            <label class="radio-line"><input type="radio" name="after" value="move"> Moverlo a:</label>
+            <div id="move-row" class="row" hidden>
+              <input type="text" id="move-path" class="mono" readonly>
+              <button type="button" class="btn btn-secondary" id="pick-folder">Elegir carpeta…</button>
+            </div>
+            <div id="explorer" class="explorer" hidden></div>
+          </div>
+        </section>
+      </div>
+      <footer class="dialog-foot">
+        <label class="check-line"><input type="checkbox" id="add-paused"> Añadir en pausa</label>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" id="add-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="add-submit" disabled>Añadir</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" class="dialog dialog-sm" aria-labelledby="confirm-title">
+    <form id="confirm-form">
+      <header class="dialog-head">
+        <h2 id="confirm-title">Confirmar</h2>
+      </header>
+      <div class="dialog-body">
+        <p id="confirm-text" class="muted"></p>
+        <p id="confirm-queue" class="muted" hidden></p>
+        <label class="check-line"><input type="checkbox" id="confirm-files"> Borrar también los ficheros del disco</label>
+      </div>
+      <footer class="dialog-foot">
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-danger" id="confirm-accept">Borrar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="process" class="dialog dialog-process" aria-labelledby="process-title">
+    <form id="process-form" novalidate>
+      <header class="dialog-head">
+        <button type="button" class="icon-btn" id="process-back" aria-label="Volver" title="Volver" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="process-title">Procesar película</h2>
+        <button type="button" class="icon-btn" id="process-close" aria-label="Cerrar" title="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog-body">
+        <div id="process-view">
+          <div id="process-single">
+            <p id="process-name" class="process-name"></p>
+            <div class="field">
+              <label class="field-label" for="process-year">Año</label>
+              <input type="text" id="process-year" inputmode="numeric" maxlength="4" autocomplete="off" class="num">
+              <p class="help" id="process-year-help" hidden>No se encontró el año en el nombre: escríbelo.</p>
+              <p class="field-error" id="process-year-error" role="alert" hidden></p>
+            </div>
+          </div>
+          <div id="process-batch" hidden>
+            <div class="field">
+              <span class="field-label" id="process-list-label">Películas</span>
+              <ul class="process-list" id="process-list" aria-label="Películas que se van a procesar"></ul>
+              <p class="help" id="process-skipped" hidden></p>
+              <p class="process-noyear" id="process-noyear" hidden><svg class="i i-sm" aria-hidden="true"><use href="#i-warning"/></svg><span>Ninguna tiene año en el nombre: procésalas de una en una.</span></p>
+            </div>
+          </div>
+          <div class="field">
+            <div class="process-field-head">
+              <span class="field-label" id="process-dest-label">Destino</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="process-manage-open">Gestionar destinos</button>
+            </div>
+            <div class="segmented" id="process-dest-group" role="radiogroup" aria-labelledby="process-dest-label" hidden></div>
+            <p class="help" id="process-dest-loading">Cargando destinos…</p>
+            <p class="help" id="process-dest-empty" hidden>Aún no hay carpetas de destino.</p>
+            <button type="button" class="btn btn-secondary" id="process-add-dest" hidden><svg class="i i-sm" aria-hidden="true"><use href="#i-plus"/></svg><span>Añadir destino</span></button>
+          </div>
+          <div class="field">
+            <span class="field-label">Ruta final</span>
+            <div class="process-dest" id="process-dest" aria-live="polite"></div>
+          </div>
+          <p class="process-warn"><svg class="i i-sm" aria-hidden="true"><use href="#i-clock"/></svg><span id="process-warn-sync"></span></p>
+          <p class="process-warn"><svg class="i i-sm" aria-hidden="true"><use href="#i-info"/></svg><span>En la carpeta solo quedarán el vídeo y su .srt con el mismo nombre; el resto se borra.</span></p>
+        </div>
+        <div id="process-manage" hidden>
+          <div id="process-dest-list"></div>
+          <button type="button" class="btn btn-secondary" id="process-dest-add"><svg class="i i-sm" aria-hidden="true"><use href="#i-plus"/></svg><span>Añadir destino</span></button>
+          <div id="process-dest-form" hidden>
+            <div class="field">
+              <label class="field-label" for="dest-label">Etiqueta</label>
+              <input type="text" id="dest-label" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <span class="field-label" id="dest-kind-label">Tipo</span>
+              <div class="segmented" id="dest-kind" role="radiogroup" aria-labelledby="dest-kind-label">
+                <button type="button" role="radio" data-kind="local" aria-checked="true" tabindex="0">Carpeta local</button>
+                <button type="button" role="radio" data-kind="smb" aria-checked="false" tabindex="-1">Carpeta compartida (Samba)</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="dest-path">Ruta</label>
+              <input type="text" id="dest-path" placeholder="/mnt/peliculas" autocomplete="off">
+              <p class="help" id="dest-path-help">Ruta en el servidor donde corre orxata.</p>
+            </div>
+            <div id="dest-smb-fields" hidden>
+              <div class="field">
+                <label class="field-label" for="dest-username">Usuario</label>
+                <input type="text" id="dest-username" autocomplete="username">
+              </div>
+              <div class="field">
+                <label class="field-label" for="dest-password">Contraseña</label>
+                <input type="password" id="dest-password" autocomplete="new-password">
+              </div>
+            </div>
+            <p class="field-error" id="dest-error" role="alert" hidden></p>
+            <footer class="dialog-foot process-manage-foot">
+              <span class="spacer"></span>
+              <button type="button" class="btn btn-secondary" id="dest-cancel">Cancelar</button>
+              <button type="button" class="btn btn-primary" id="dest-save">Guardar</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+      <p class="process-error" id="process-error" role="alert" hidden></p>
+      <footer class="dialog-foot" id="process-foot">
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" id="process-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="process-submit" disabled title="Elige el destino y escribe el año"><svg class="i i-sm" aria-hidden="true"><use href="#i-film"/></svg><span>Procesar</span></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="keys" class="dialog dialog-keys" aria-labelledby="keys-title">
+    <header class="dialog-head">
+      <h2 id="keys-title">Atajos de teclado</h2>
+      <button type="button" class="icon-btn" id="keys-close" aria-label="Cerrar" title="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body">
+      <table class="keys-table">
+        <tbody>
+          <tr><td><kbd>a</kbd></td><td>Abrir el diálogo Añadir</td></tr>
+          <tr><td><kbd>/</kbd></td><td>Ir a Buscar con una búsqueda nueva</td></tr>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Pestaña Descargando / Descargado / Compartiendo / Errores</td></tr>
+          <tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>Fila siguiente / anterior</td></tr>
+          <tr><td><kbd>Intro</kbd></td><td>Abrir el panel de la fila enfocada</td></tr>
+          <tr><td><kbd>Espacio</kbd> <kbd>x</kbd></td><td>Marcar o desmarcar la fila enfocada</td></tr>
+          <tr><td><kbd>p</kbd></td><td>En Descargado, procesar la selección o la película enfocada; en el resto, pausar o reanudar</td></tr>
+          <tr><td><kbd>Supr</kbd></td><td>Borrar</td></tr>
+          <tr><td><kbd>c</kbd></td><td>Copiar la ruta de Windows</td></tr>
+          <tr><td><kbd>g</kbd> luego <kbd>e</kbd> / <kbd>r</kbd> / <kbd>j</kbd> / <kbd>b</kbd></td><td>Ir a Estadísticas / RSS / Ajustes / Buscar</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Abrir esta ayuda</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar lo de más arriba</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script type="module" src="static/js/app.js"></script>
+</body>
+</html>

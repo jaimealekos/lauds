@@ -1,0 +1,32 @@
+# Configuración de orxata en el servidor.
+# Valores por defecto de modules/vespers/engine/orxata/config.py escritos explícitamente.
+
+web_host = "0.0.0.0"
+web_port = 8096
+bt_port = 6882
+connections_limit = 200
+state_dir = "/volume1/apps/lauds/datos/vespers/estado"
+data_root = "/volume1/media/.bibliotecario/descargas"
+mount_point = "/volume1/media"
+browse_roots = ["/volume1/media", "/volume2/media2"]
+trusted_networks = ["127.0.0.0/8", "::1/128", "100.64.0.0/10", "fd7a:115c:a1e0::/48"]
+
+[[path_map]]
+linux = "/volume1/media"
+windows = "\\\\nas\\media"
+
+[[path_map]]
+linux = "/volume2/media2"
+windows = "\\\\nas\\media2"
+
+tls_cert = ""
+tls_key = ""
+ntfy_url = ""
+search_timeout_s = 30
+yts_url = "https://yts.gg"
+subs_url = "https://yts-subs.com"
+subs_timeout_s = 20
+subs_sources = ["yts-subs", "opensubtitles", "subdl"]
+subs_min_coverage = 0.8
+subs_max_candidates = 5
+log_level = "INFO"

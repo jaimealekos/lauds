@@ -1,0 +1,426 @@
+/* La piel de las dos páginas de estadísticas, la de música y la de vídeo: la
+ * misma malla, tarjetas y gráficas. `html:root` pesa lo mismo que el prefijo de
+ * las hojas de música, para que sus reglas generales no la pisen. */
+
+html:root .ls-eje {
+  fill: var(--paper-4);
+  font-family: var(--sans);
+  font-size: 12px;
+  stroke: none;
+}
+
+html:root .ls-viz svg text:not(.ls-eje) { fill: var(--paper); }
+html:root line.ls-eje {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+html:root .ls-zona {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* En vídeo no hay rótulo al pasar por la línea: el cursor no debe prometerlo. */
+html:root .ls-video .ls-zona { cursor: default; }
+
+html:root .ls-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--paper-2);
+}
+
+html:root .ls-tabla th, html:root .ls-tabla td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+html:root .ls-tabla th {
+  color: var(--paper);
+  font-weight: 500;
+}
+
+html:root .ls-tabla td {
+  
+  font-variant-numeric: tabular-nums;
+}
+
+html:root .ls-ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html:root .ls-ranking li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+html:root .ls-pos {
+  min-width: 18px;
+  color: var(--paper-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* .ls-quien es el contenedor de posición relativa de nombre + barra (como
+ * .quien en charts.js:211-213): el width:<pct>% de .ls-barra es relativo a
+ * SU ancho, no al del <li> entero, así la barra del primer puesto (100%) no
+ * sangra por encima del valor. */
+html:root .ls-quien {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+html:root .ls-nombre {
+  font-size: 14px;
+  color: var(--paper);
+}
+
+/* radio-laudstats: el logo de 20 px de cada emisora en las barras de la
+ * sección «Radio» (radio-grafico §K). */
+html:root .ls-quien:has(.ls-logo) { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
+html:root .ls-logo {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  background: var(--ink-3);
+}
+html:root .ls-logo .radio-logo { padding: 8%; }
+
+html:root .ls-barra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ember);
+  opacity: .9;
+}
+
+html:root .ls-valor {
+  font-size: 12px;
+  
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-3);
+}
+
+
+
+html:root .ls {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  padding: 4px 0 40px;
+  font-family: var(--sans);
+  color: var(--paper);
+}
+
+html:root .ls-lat {
+  position: sticky;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 172px;
+}
+
+html:root .ls-enlace {
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--paper-3);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color .15s ease-out, background .15s ease-out;
+}
+
+html:root .ls-enlace:hover { color: var(--paper); background: var(--rule); }
+html:root .ls-enlace.activa { color: var(--ember-texto); background: var(--ember-soft); }
+
+html:root .ls-cuerpo { flex: 1 1 auto; min-width: 0; }
+
+html:root .ls-filtros, html:root .ls-det-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+html:root .ls-grupo { display: flex; flex-wrap: wrap; gap: 4px; }
+
+html:root .ls-chip, html:root .ls-boton, html:root .ls-mas, html:root .ls-btn-tabla {
+  border: 1px solid var(--rule-2);
+  background: transparent;
+  color: var(--paper-3);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: color .15s ease-out, border-color .15s ease-out;
+}
+
+html:root .ls-chip:hover, html:root .ls-boton:hover, html:root .ls-mas:hover, html:root .ls-btn-tabla:hover { color: var(--paper); border-color: var(--paper-4); }
+
+html:root .ls-chip.activa {
+  color: var(--sobre-ember);
+  background: var(--ember);
+  border-color: var(--ember);
+}
+
+html:root .ls-boton[disabled] { opacity: .35; cursor: default; }
+
+html:root .ls select {
+  background: var(--ink-2);
+  color: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+html:root .ls-sync { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+html:root .ls-ultimo { font-size: 12px; color: var(--paper-4); font-variant-numeric: tabular-nums; }
+html:root .ls-nav { display: flex; align-items: center; gap: 8px; }
+html:root .ls-etiqueta { font-size: 14px; color: var(--paper); min-width: 9em; text-align: center; }
+html:root .ls-apunte { font-size: 12px; color: var(--paper-4); font-weight: 400; }
+
+html:root .ls-titulo {
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+html:root .ls-malla {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px;
+}
+
+html:root .ls-tarjeta {
+  grid-column: span 12;
+  background: var(--ink-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+html:root .ls-tarjeta.t3 { grid-column: span 3; }
+html:root .ls-tarjeta.t4 { grid-column: span 4; }
+html:root .ls-tarjeta.t6 { grid-column: span 6; }
+html:root .ls-tarjeta.t8 { grid-column: span 8; }
+html:root .ls-tarjeta.ancha { grid-column: span 12; }
+
+html:root .ls-tarjeta h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+html:root .ls-tarjeta h3 .ls-btn-tabla { margin-left: auto; flex: none; white-space: nowrap; letter-spacing: 0; text-transform: none; }
+html:root .ls-tarjeta h5 { margin: 18px 0 8px; font-size: 12px; color: var(--paper-3); font-weight: 500; }
+
+html:root .ls-hero { grid-column: span 12; text-align: center; padding: 26px 16px; }
+html:root .ls-gran {
+  font-family: var(--sans);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ember-texto);
+  font-variant-numeric: tabular-nums;
+}
+html:root .ls-unidad { font-size: 12px; color: var(--paper-3); margin-top: 6px; }
+html:root .ls-contexto { font-size: 12px; color: var(--paper-4); margin-top: 4px; }
+
+html:root .ls-kpi { text-align: center; }
+html:root .ls-cifra {
+  
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  color: var(--paper);
+}
+html:root .ls-rotulo { font-size: 12px; color: var(--paper-3); margin-top: 4px; }
+html:root .ls-delta { font-size: 12px; margin-top: 4px; color: var(--paper-4); }
+html:root .ls-delta.sube { color: var(--ok-texto); }
+html:root .ls-delta.baja { color: var(--danger-texto); }
+
+html:root .ls-dato-grande { margin: 2px 0 12px; font-size: 14px; color: var(--paper); }
+html:root .ls-parrafo { margin: 0; font-size: 14px; line-height: 1.55; color: var(--paper-2); }
+html:root .ls-generos { margin: 2px 0 10px; font-size: 12px; color: var(--paper-3); }
+
+html:root .ls-viz { min-height: 40px; }
+html:root .ls-viz svg { width: 100%; height: auto; display: block; }
+
+html:root .ls-cargando, html:root .ls-vacio {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--paper-4);
+}
+
+/* La tabla de escuchas: alta, con su propio scroll y la cabecera pegada. */
+html:root .ls-escuchas { max-height: 460px; overflow: auto; }
+html:root .ls-escuchas-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--paper-2);
+}
+html:root .ls-escuchas-tabla th {
+  position: sticky;
+  top: 0;
+  background: var(--ink-1);
+  text-align: left;
+  font-weight: 500;
+  color: var(--paper-4);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule-2);
+}
+html:root .ls-escuchas-tabla td { padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+html:root .ls-escuchas-tabla .ls-dia-sep td {
+  color: var(--ember-texto);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  padding-top: 12px;
+  border-bottom: 1px solid var(--rule-2);
+}
+html:root .ls-cuando, html:root .ls-dur {
+  
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+html:root .ls-mas { display: block; margin: 12px auto 0; }
+
+html:root .ls-inspiracion {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+html:root .ls-insp {
+  background: var(--ink-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+html:root .ls-insp h4 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--paper); }
+html:root .ls-lista-caja { max-height: 320px; overflow: auto; }
+html:root .ls-lista { list-style: none; margin: 10px 0 0; padding: 0; }
+html:root .ls-lista li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+}
+html:root .ls-lista li span:first-child { flex: 1 1 auto; min-width: 0; }
+html:root .ls-dato {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+html:root .ls-portada { text-align: center; padding: 26px 0 30px; }
+html:root .ls-portada p { margin: 6px 0 14px; font-size: 14px; color: var(--paper-3); }
+html:root .ls-portada .ls-grupo { justify-content: center; }
+html:root .ls-anyo {
+  font-family: var(--sans);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ember-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+html:root .ls-ficha { max-height: 72vh; overflow: auto; padding-right: 4px; }
+html:root .ls-ficha h3 { margin: 0 0 2px; font-size: 20px; font-weight: 700; }
+html:root .ls-ficha .ls-malla { gap: 10px; }
+
+/* Piezas que solo usan las de vídeo. */
+.ls-video a.ls-ir, .ls-video button.ls-ir, .ls-video .ls-nudo {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+.ls-video .ls-ir:hover { color: var(--ember-texto); }
+.ls-video .ls-pulsable { cursor: pointer; }
+.ls-video .ls-pulsable:hover .ls-nombre { color: var(--ember-texto); }
+.ls-video .ls-punto { opacity: .55; cursor: pointer; transition: opacity .15s ease-out; }
+.ls-video .ls-punto:hover { opacity: 1; }
+.ls-video small { font-size: 12px; color: var(--paper-4); }
+.ls-video .ls-nota { margin: -4px 0 12px; font-size: 12px; line-height: 1.5; color: var(--paper-4); }
+.ls-video .ls-dato-grande + .ls-nota { margin: 0; }
+.ls-video .ls-insp .ls-ir + small { display: block; margin-top: 2px; }
+.ls-video .ls-lista small { display: block; }
+.ls-video .ls-lista li span:first-child { overflow-wrap: anywhere; }
+.ls-video .ls-lista .ls-dato { max-width: 55%; white-space: normal; text-align: right; }
+
+.ls-video .ls-leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 8px; font-size: 12px; color: var(--paper-3); }
+.ls-video .ls-leyenda i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+
+.ls-video .ls-franjas, .ls-video .ls-hitos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.ls-video .ls-franja { display: flex; flex-direction: column; gap: 2px; }
+.ls-video .ls-franja b { font-size: 12px; font-weight: 500; color: var(--ember-texto); }
+
+/* El hilo: carteles unidos por la persona que comparten. */
+.ls-video .ls-hilo { display: flex; gap: 0; margin: 0; padding: 0 0 10px; list-style: none; overflow-x: auto; }
+.ls-video .ls-hilo li { display: flex; flex: 0 0 auto; }
+.ls-video .ls-hilo .ls-ir { display: block; width: 92px; }
+.ls-video .ls-hilo .ls-nudo {
+  position: relative; width: 104px; height: 138px; padding: 82px 8px 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  font-size: 12px; line-height: 1.3; text-align: center; color: var(--ember-texto);
+}
+.ls-video .ls-hilo .ls-nudo::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--ember); opacity: .5; }
+.ls-video .ls-cartel { display: block; width: 92px; height: 138px; border-radius: var(--r-sm); overflow: hidden; background: var(--ink-3); }
+.ls-video .ls-cartel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ls-video .ls-cartel-t { display: block; margin-top: 6px; font-size: 12px; line-height: 1.3; }
+.ls-video .ls-cartel-s { display: block; font-size: 12px; color: var(--paper-4); }
+
+.ls-video .ls-dobles { margin: 0; padding: 0; list-style: none; }
+.ls-video .ls-dobles li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.ls-video .ls-dobles .ls-dato { min-width: 92px; }
+.ls-video .ls-dobles i { color: var(--ember-texto); font-style: normal; }
+
+.ls-video .ls-sellos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ls-video .ls-sellos li { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px dashed var(--rule-2); border-radius: var(--r-sm); font-size: 12px; color: var(--paper-2); }
+.ls-video .ls-sellos b { font-size: 14px; font-weight: 500; color: var(--ember-texto); }
+
+.modal.modal-estadisticas { width: 640px; }
+.modal-estadisticas h5 { margin: 18px 0 8px; font-size: 12px; font-weight: 500; color: var(--paper-3); }
+
+/* Ventanas estrechas: la barra lateral se tumba y la malla se parte en dos. */
+@media (max-width: 900px) {
+  html:root .ls { flex-direction: column; }
+  html:root .ls-lat { position: static; flex-direction: row; flex-wrap: wrap; flex: 0 0 auto; }
+  html:root .ls-tarjeta.t3, html:root .ls-tarjeta.t4 { grid-column: span 6; }
+  html:root .ls-tarjeta.t6, html:root .ls-tarjeta.t8 { grid-column: span 12; }
+  html:root .ls-lat { max-width: 100%; }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>lauds</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, sans-serif; background: #14161a; color: #e6e8ec; }
+  p { font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<p id="mensaje">Preparando lauds…</p>
+<script>
+(function () {
+  var fuente = new EventSource('/api/local/events');
+  fuente.addEventListener('web', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>
